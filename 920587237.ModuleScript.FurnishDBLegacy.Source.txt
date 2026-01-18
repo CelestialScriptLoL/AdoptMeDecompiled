@@ -1,0 +1,651 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_furnituredb = require(game.ReplicatedStorage.Fsys).load("FurnitureDB")
+local v1 = {}
+local v2 = {
+	["name"] = "Pride",
+	["contents"] = {
+		{
+			["name"] = "Furniture",
+			["contents"] = {
+				v_furnituredb.pride_2022_pride_food_bowl,
+				v_furnituredb.pride_2022_pride_water_bowl,
+				v_furnituredb.pride_2022_pride_crib,
+				v_furnituredb.pride_2022_pride_bed,
+				v_furnituredb.pride_2022_pride_fridge,
+				v_furnituredb.pride_2022_pride_shower,
+				v_furnituredb.pride_2022_pride_sofa,
+				v_furnituredb.pride_2022_pride_table,
+				v_furnituredb.pride_2022_pride_lamp
+			}
+		},
+		{
+			["name"] = "Flags",
+			["contents"] = {
+				v_furnituredb.pride_flag,
+				v_furnituredb.agender_flag,
+				v_furnituredb.aromantic_flag,
+				v_furnituredb.asexual_flag,
+				v_furnituredb.bisexual_flag,
+				v_furnituredb.demisexual_flag,
+				v_furnituredb.gay_man_flag,
+				v_furnituredb.genderfluid_flag,
+				v_furnituredb.lesbian_flag,
+				v_furnituredb.nonbinary_flag,
+				v_furnituredb.pansexual_flag,
+				v_furnituredb.transgender_flag,
+				v_furnituredb.lgbtq_flag,
+				v_furnituredb.genderqueer_flag,
+				v_furnituredb.intersex_flag,
+				v_furnituredb.omnisexual_flag
+			}
+		}
+	}
+}
+__set_list(v1, 1, {v2, {
+	["name"] = "Driftwood",
+	["contents"] = {
+		v_furnituredb.driftwood_bed,
+		v_furnituredb.driftwood_chair,
+		v_furnituredb.driftwood_crib,
+		v_furnituredb.driftwood_foodbowl,
+		v_furnituredb.driftwood_fridge,
+		v_furnituredb.driftwood_hanginglamp,
+		v_furnituredb.driftwood_petbed,
+		v_furnituredb.driftwood_shower,
+		v_furnituredb.driftwood_sofa,
+		v_furnituredb.driftwood_waterbowl,
+		v_furnituredb.driftwood_lamp
+	}
+}, {
+	["name"] = "Rattan",
+	["contents"] = {
+		v_furnituredb.rattan_bed,
+		v_furnituredb.rattan_chair,
+		v_furnituredb.rattan_crib,
+		v_furnituredb.rattan_foodbowl,
+		v_furnituredb.rattan_fridge,
+		v_furnituredb.rattan_petbed,
+		v_furnituredb.rattan_shower,
+		v_furnituredb.rattan_sofa,
+		v_furnituredb.rattan_table,
+		v_furnituredb.rattan_waterbowl
+	}
+}, {
+	["name"] = "Island House",
+	["contents"] = {
+		v_furnituredb.island_rock,
+		v_furnituredb.large_island_rock,
+		v_furnituredb.mound,
+		v_furnituredb.rocky_mound,
+		v_furnituredb.small_island_tree,
+		v_furnituredb.medium_island_tree,
+		v_furnituredb.lit_island_tree,
+		v_furnituredb.board_walk,
+		v_furnituredb.board_walk_turn
+	}
+}, {
+	["name"] = "Cozy House",
+	["furniture_tags"] = { "cozy" },
+	["contents"] = {
+		v_furnituredb.cozy_2021_log_bed,
+		v_furnituredb.cozy_2021_log_crib,
+		v_furnituredb.cozy_2021_log_sofa,
+		v_furnituredb.cozy_2021_log_chair,
+		v_furnituredb.cozy_2021_log_stool,
+		v_furnituredb.cozy_2021_log_large_table,
+		v_furnituredb.cozy_2021_log_shower,
+		v_furnituredb.cozy_2021_log_food_bowl,
+		v_furnituredb.cozy_2021_log_water_bowl,
+		v_furnituredb.cozy_2021_log_fridge
+	}
+}, {
+	["name"] = "Spooky House",
+	["furniture_tags"] = { "scary" },
+	["contents"] = {
+		v_furnituredb.scary_2021_slime_cauldron_bath,
+		v_furnituredb.scary_2021_stone_dragon_statue,
+		v_furnituredb.scary_2021_squat_potion_mushroom,
+		v_furnituredb.scary_2021_short_potion_mushroom,
+		v_furnituredb.scary_2021_tall_potion_mushroom,
+		v_furnituredb.scary_2021_metal_hanging_chain,
+		v_furnituredb.scary_2021_metal_hanging_chains,
+		v_furnituredb.scary_2021_stone_human_pillar,
+		v_furnituredb.scary_2021_scary_branch_mounted_lantern,
+		v_furnituredb.scary_2021_scary_pillar_mounted_lantern,
+		v_furnituredb.scary_2021_scary_wall_mounted_lantern,
+		v_furnituredb.scary_2021_stay_out_sign_raven,
+		v_furnituredb.scary_2021_stay_out_sign_skull,
+		v_furnituredb.scary_2021_stone_throne,
+		v_furnituredb.scary_2021_stone_pedestal_table,
+		v_furnituredb.scary_2021_stone_dining_table,
+		v_furnituredb.scary_2021_scattered_skulls,
+		v_furnituredb.scary_2021_stone_tomb_table,
+		v_furnituredb.scary_2021_spider_web_bed,
+		v_furnituredb.scary_2021_cage_crib,
+		v_furnituredb.scary_2021_toxic_waste_shower,
+		v_furnituredb.scary_2021_pumpkin_pet_food_bowl,
+		v_furnituredb.scary_2021_pumpkin_pet_water_bowl,
+		v_furnituredb.scary_2021_coffin_fridge,
+		v_furnituredb.scary_2021_grave_pet_bed
+	}
+}, {
+	["name"] = "Baby Shop",
+	["contents"] = {
+		v_furnituredb.a_block,
+		v_furnituredb.b_block,
+		v_furnituredb.c_block,
+		v_furnituredb.baby_shop_mobile,
+		v_furnituredb.small_cloud_light,
+		v_furnituredb.large_cloud_light,
+		v_furnituredb.baby_shop_counter,
+		v_furnituredb.baby_pink_hanging_shelf,
+		v_furnituredb.neon_rainbow_light,
+		v_furnituredb.baby_bottle_sign,
+		v_furnituredb.baby_shop_wall_sconce,
+		v_furnituredb.cloud
+	}
+}, {
+	["name"] = "Artsy",
+	["contents"] = {
+		v_furnituredb.sasquatch_wall_art,
+		v_furnituredb.ocean_friends_wall_art,
+		v_furnituredb.owl_garden_wall_art,
+		v_furnituredb.bat_friends_wall_art,
+		v_furnituredb.imagination_wall_art,
+		v_furnituredb.the_petverse_wall_art,
+		v_furnituredb.to_the_stars_wall_art,
+		v_furnituredb.skelerex_wall_art,
+		v_furnituredb.lazy_days_wall_art,
+		v_furnituredb.shiba_fields_wall_art,
+		v_furnituredb.raincloud_shower,
+		v_furnituredb.dog_table,
+		v_furnituredb.banana_pet_bed,
+		v_furnituredb.frosty_fridge,
+		v_furnituredb.toilet_water_bowl,
+		v_furnituredb.tire_food_bowl,
+		v_furnituredb.box_trap_bed,
+		v_furnituredb.moon_crib,
+		v_furnituredb.sub_sofa,
+		v_furnituredb.long_cat_wardrobe,
+		v_furnituredb.bookish_book_case,
+		v_furnituredb.tree_lamp
+	}
+}, {
+	["name"] = "Easter",
+	["contents"] = {
+		v_furnituredb.chick_fridge,
+		v_furnituredb.egg_shower,
+		v_furnituredb.bunny_bed,
+		v_furnituredb.cracked_egg_water_bowl,
+		v_furnituredb.cracked_egg_food_bowl,
+		v_furnituredb.plush_bunny_pet_bed,
+		v_furnituredb.egg_crib
+	}
+}, {
+	["name"] = "Retro Aquatic",
+	["contents"] = {
+		v_furnituredb.retro_aquatic_bed,
+		v_furnituredb.retro_aquatic_crib,
+		v_furnituredb.retro_aquatic_pet_bed,
+		v_furnituredb.retro_aquatic_pet_bowl,
+		v_furnituredb.retro_aquatic_shower,
+		v_furnituredb.retro_aquatic_table,
+		v_furnituredb.retro_aquatic_fridge
+	}
+}, {
+	["name"] = "Lunar Furniture",
+	["furniture_tags"] = { "lunar" },
+	["contents"] = {
+		v_furnituredb.lacquer_crib,
+		v_furnituredb.lacquer_day_bed,
+		v_furnituredb.lacquer_dragon_lamp,
+		v_furnituredb.lacquer_fridge,
+		v_furnituredb.lacquer_moon_display,
+		v_furnituredb.lacquer_pagoda_bed,
+		v_furnituredb.lacquer_pet_bed,
+		v_furnituredb.lacquer_scroll_chair,
+		v_furnituredb.lacquer_cabinet,
+		v_furnituredb.lacquer_dresser,
+		v_furnituredb.porcelain_food_bowl,
+		v_furnituredb.porcelain_water_bowl,
+		v_furnituredb.wooden_shower,
+		v_furnituredb.wooden_tub
+	}
+}, {
+	["name"] = "Winter",
+	["furniture_tags"] = { "winter" },
+	["contents"] = {
+		v_furnituredb.ice_pedestal,
+		v_furnituredb.frost_fury_statue,
+		v_furnituredb.snowflake,
+		v_furnituredb.sconce,
+		v_furnituredb.ice_flower
+	}
+}, {
+	["name"] = "Fall",
+	["contents"] = {
+		v_furnituredb.umbrella,
+		v_furnituredb.big_lantern,
+		v_furnituredb.planted_bamboo,
+		v_furnituredb.small_lantern,
+		v_furnituredb.small_red_panda_statue,
+		v_furnituredb.big_red_panda_statue,
+		v_furnituredb.wooden_fence,
+		v_furnituredb.tall_pumpkin,
+		v_furnituredb.stubby_pumpkin,
+		v_furnituredb.pumpkin,
+		v_furnituredb.fall_bed,
+		v_furnituredb.cozy_table,
+		v_furnituredb.fall_dining_chair,
+		v_furnituredb.poofy_chair,
+		v_furnituredb.vintage_lantern,
+		v_furnituredb.wood_rail,
+		v_furnituredb.hot_spring,
+		v_furnituredb.vintage_lamp_post,
+		v_furnituredb.tombstone
+	}
+}, {
+	["name"] = "Pirate",
+	["furniture_tags"] = { "pirate" },
+	["contents"] = {
+		v_furnituredb.ship_bed,
+		v_furnituredb.boat_crib,
+		v_furnituredb.ship_couch,
+		v_furnituredb.plank_chair,
+		v_furnituredb.barrel_table,
+		v_furnituredb.shark_desk,
+		v_furnituredb.pirate_jukebox,
+		v_furnituredb.barrel_tv,
+		v_furnituredb.crate_fridge,
+		v_furnituredb.pirate_food_bowl,
+		v_furnituredb.pirate_water_bowl,
+		v_furnituredb.scroll_closed,
+		v_furnituredb.scroll_open,
+		v_furnituredb.bottled_ship,
+		v_furnituredb.skull_candle_01,
+		v_furnituredb.skull_candle_02,
+		v_furnituredb.globe_stand,
+		v_furnituredb.pirate_telescope
+	}
+}, {
+	["name"] = "Modern",
+	["furniture_tags"] = { "modern" },
+	["contents"] = {
+		v_furnituredb.modern_bed_2,
+		v_furnituredb.modern_chair_2,
+		v_furnituredb.modern_coffee_table_2,
+		v_furnituredb.modern_couch,
+		v_furnituredb.modern_dining_chair,
+		v_furnituredb.modern_dining_table,
+		v_furnituredb.modern_feature_tv,
+		v_furnituredb.modern_lamp,
+		v_furnituredb.modern_fridge,
+		v_furnituredb.modern_toilet,
+		v_furnituredb.walk_in_shower
+	}
+}, {
+	["name"] = "Sleek",
+	["contents"] = {
+		v_furnituredb.sleek_bed,
+		v_furnituredb.sleek_chair,
+		v_furnituredb.sleek_couch,
+		v_furnituredb.sleek_fridge,
+		v_furnituredb.sleek_floor_lamp,
+		v_furnituredb.sleek_feeder,
+		v_furnituredb.small_terrarium,
+		v_furnituredb.medium_terrarium,
+		v_furnituredb.large_terrarium
+	}
+}})
+__set_list(v1, 17, {{
+	["name"] = "Magic",
+	["contents"] = {
+		v_furnituredb.magic_coffee_table,
+		v_furnituredb.magic_cupboard,
+		v_furnituredb.magic_nightstand,
+		v_furnituredb.magic_dining_table,
+		v_furnituredb.magic_wardrobe,
+		v_furnituredb.magic_fridge,
+		v_furnituredb.magic_floor_lamp,
+		v_furnituredb.magic_bed,
+		v_furnituredb.magic_sofa,
+		v_furnituredb.magic_arm_chair,
+		v_furnituredb.magic_dining_chair,
+		v_furnituredb.magic_suitcase,
+		v_furnituredb.magic_stool,
+		v_furnituredb.magic_candles,
+		v_furnituredb.magic_short_candle,
+		v_furnituredb.magic_medium_candle,
+		v_furnituredb.magic_tall_candle,
+		v_furnituredb.magic_book_stack,
+		v_furnituredb.magic_tall_book_stack,
+		v_furnituredb.magic_open_book,
+		v_furnituredb.magic_closed_book
+	}
+}, {
+	["name"] = "Eastern",
+	["contents"] = {
+		v_furnituredb.bamboo_plant,
+		v_furnituredb.shoji_screen,
+		v_furnituredb.drum,
+		v_furnituredb.drum_sticks,
+		v_furnituredb.lantern,
+		v_furnituredb.eastern_table,
+		v_furnituredb.eastern_couch,
+		v_furnituredb.eastern_sofa,
+		v_furnituredb.eastern_coffee_table,
+		v_furnituredb.green_tea_cup,
+		v_furnituredb.green_tea_kettle,
+		v_furnituredb.oolong_tea_cup,
+		v_furnituredb.oolong_tea_kettle,
+		v_furnituredb.jasmine_tea_cup,
+		v_furnituredb.jasmine_tea_kettle
+	}
+}, {
+	["name"] = "Gingerbread",
+	["furniture_tags"] = { "gingerbread" },
+	["contents"] = {
+		v_furnituredb.gingerbread_shower,
+		v_furnituredb.gingerbread_tv,
+		v_furnituredb.gingerbread_jukebox,
+		v_furnituredb.gingerbread_bed,
+		v_furnituredb.gingerbread_sofa,
+		v_furnituredb.gingerbread_chair,
+		v_furnituredb.gingerbread_floor_lamp,
+		v_furnituredb.gingerbread_table,
+		v_furnituredb.gingerbread_fridge
+	}
+}, {
+	["name"] = "Tropical",
+	["contents"] = {
+		v_furnituredb.rolling_ball,
+		v_furnituredb.tiki_torch,
+		v_furnituredb.volcano_food_bowl,
+		v_furnituredb.island_water_bowl,
+		v_furnituredb.large_palm_tree,
+		v_furnituredb.small_palm_tree,
+		v_furnituredb.ancient_staircase,
+		v_furnituredb.legendary_crystal,
+		v_furnituredb.fairy_tree,
+		v_furnituredb.pirate_bed,
+		v_furnituredb.coconut_chair,
+		v_furnituredb.sand_castle_throne,
+		v_furnituredb.treasure_chest_sofa,
+		v_furnituredb.golden_cash_register,
+		v_furnituredb.hammock,
+		v_furnituredb.floating_balloon,
+		v_furnituredb.human_cannon,
+		v_furnituredb.confetti_cannon
+	}
+}, {
+	["name"] = "Fairy",
+	["furniture_tags"] = { "fairy" },
+	["contents"] = {
+		v_furnituredb.flowerbed,
+		v_furnituredb.royalfairybench,
+		v_furnituredb.flowerbench,
+		v_furnituredb.royalfairychair,
+		v_furnituredb.royalfairythrone,
+		v_furnituredb.tulipchair,
+		v_furnituredb.flowerchair,
+		v_furnituredb.logseat,
+		v_furnituredb.royalfairytable,
+		v_furnituredb.butterflytable,
+		v_furnituredb.flowertable,
+		v_furnituredb.petaltable,
+		v_furnituredb.leaftv,
+		v_furnituredb.flowerlamp,
+		v_furnituredb.tinyfairytree,
+		v_furnituredb.largefairytree,
+		v_furnituredb.smallfairytree
+	}
+}, {
+	["name"] = "Forest",
+	["contents"] = {
+		v_furnituredb.star_sleeping_bag,
+		v_furnituredb.grill,
+		v_furnituredb.royal_tent,
+		v_furnituredb.forest_chair,
+		v_furnituredb.forest_bench,
+		v_furnituredb.stump_chair,
+		v_furnituredb.tree_house_bed,
+		v_furnituredb.forest_arch,
+		v_furnituredb.magical_forest_bench,
+		v_furnituredb.big_rock,
+		v_furnituredb.bird_bath,
+		v_furnituredb.forest_well
+	}
+}, {
+	["name"] = "Mermaid",
+	["furniture_tags"] = { "mermaid" },
+	["contents"] = {
+		v_furnituredb.mermaidtreasurechest,
+		v_furnituredb.mermaidthrone,
+		v_furnituredb.mermaidtv,
+		v_furnituredb.mermaidhottub,
+		v_furnituredb.mermaidfridge,
+		v_furnituredb.fishtank,
+		v_furnituredb.shellseat,
+		v_furnituredb.shellcouch,
+		v_furnituredb.mermaidlamp,
+		v_furnituredb.mermaidcouch,
+		v_furnituredb.mermaidchair,
+		v_furnituredb.mermaidcrib,
+		v_furnituredb.mermaidbed
+	}
+}, {
+	["name"] = "The Future",
+	["furniture_tags"] = { "future" },
+	["contents"] = {
+		v_furnituredb.cinemascreen,
+		v_furnituredb.futuristichottub,
+		v_furnituredb.curvedseat,
+		v_furnituredb.futuristicbed,
+		v_furnituredb.futuristiccrib,
+		v_furnituredb.spaceshipcouch,
+		v_furnituredb.futuristictv,
+		v_furnituredb.futuristicsofa,
+		v_furnituredb.floatingchair,
+		v_furnituredb.futuristicchair,
+		v_furnituredb.futuristicfridge
+	}
+}, {
+	["name"] = "Donut Shop",
+	["furniture_tags"] = { "donutshop" },
+	["contents"] = {
+		v_furnituredb.donuts,
+		v_furnituredb.donutrug,
+		v_furnituredb.vanilla_icing,
+		v_furnituredb.chocolate_icing,
+		v_furnituredb.strawberry_icing,
+		v_furnituredb.donut_oven,
+		v_furnituredb.donut_fountain,
+		v_furnituredb.donut_table,
+		v_furnituredb.small_donut_chair,
+		v_furnituredb.donut_lamp,
+		v_furnituredb.donut_bed,
+		v_furnituredb.donut_craft_table,
+		v_furnituredb.donut_crib,
+		v_furnituredb.cute_donut_sofa,
+		v_furnituredb.basic_donut_table,
+		v_furnituredb.donut_chair,
+		v_furnituredb.donut_sofa,
+		v_furnituredb.circular_donut_seat,
+		v_furnituredb.donut_crib_bed
+	}
+}, {
+	["name"] = "Pizza Place",
+	["furniture_tags"] = { "pizzaplace" },
+	["contents"] = {
+		v_furnituredb.pizzadough,
+		v_furnituredb.tomato_topping,
+		v_furnituredb.cheese_topping,
+		v_furnituredb.pepperoni_topping,
+		v_furnituredb.peppers_topping,
+		v_furnituredb.squarewoodpagoda,
+		v_furnituredb.firepit,
+		v_furnituredb.hangingpots,
+		v_furnituredb.pot,
+		v_furnituredb.largepot,
+		v_furnituredb.pagoda,
+		v_furnituredb.pizzaoven,
+		v_furnituredb.pizzabench,
+		v_furnituredb.placemat,
+		v_furnituredb.circulareatingtable,
+		v_furnituredb.longdiningbench,
+		v_furnituredb.squarediningbench,
+		v_furnituredb.sculpture,
+		v_furnituredb.towelrack,
+		v_furnituredb.woodbowl,
+		v_furnituredb.kettle,
+		v_furnituredb.cashregister,
+		v_furnituredb.modesteatingtable,
+		v_furnituredb.largeeatingtable,
+		v_furnituredb.choppingboard,
+		v_furnituredb.pan,
+		v_furnituredb.plate,
+		v_furnituredb.smallplate,
+		v_furnituredb.bowl,
+		v_furnituredb.blender
+	}
+}, {
+	["name"] = "Party",
+	["furniture_tags"] = { "party" },
+	["contents"] = {
+		v_furnituredb.discoball,
+		v_furnituredb.piano,
+		v_furnituredb.dj,
+		v_furnituredb.trusslights,
+		v_furnituredb.star,
+		v_furnituredb.ballpit,
+		v_furnituredb.balloons,
+		v_furnituredb.truss,
+		v_furnituredb.photowall,
+		v_furnituredb.bouncycastle,
+		v_furnituredb.dancefloor,
+		v_furnituredb.catwalk,
+		v_furnituredb.thickfloorplate,
+		v_furnituredb.mediumfloorplate,
+		v_furnituredb.thinfloorplate,
+		v_furnituredb.catwalkstairs,
+		v_furnituredb.mic,
+		v_furnituredb.glassbarrier,
+		v_furnituredb.barrier,
+		v_furnituredb.sodafountain,
+		v_furnituredb.fogmachine,
+		v_furnituredb.jukebox,
+		v_furnituredb.podium,
+		v_furnituredb.chocolatefountain,
+		v_furnituredb.neonarrow,
+		v_furnituredb.cashregister,
+		v_furnituredb.ropebarrier,
+		v_furnituredb.boombox,
+		v_furnituredb.boxofted,
+		v_furnituredb.tent,
+		v_furnituredb.fireplace,
+		v_furnituredb.bigdrawing,
+		v_furnituredb.metaldrawing,
+		v_furnituredb.woodendrawing
+	}
+}, {
+	["name"] = "Castle",
+	["furniture_tags"] = { "castle" },
+	["contents"] = {
+		v_furnituredb.mushroomchair,
+		v_furnituredb.heartchair,
+		v_furnituredb.standingmirror,
+		v_furnituredb.heartrug,
+		v_furnituredb.heartlamp,
+		v_furnituredb.royalrug,
+		v_furnituredb.heartthrone,
+		v_furnituredb.parentchildthrone,
+		v_furnituredb.treasurechest,
+		v_furnituredb.podium,
+		v_furnituredb.decorativearch,
+		v_furnituredb.flowerpot,
+		v_furnituredb.goldenthrone,
+		v_furnituredb.dragonthrone,
+		v_furnituredb.twokidsthrone,
+		v_furnituredb.twinthrone,
+		v_furnituredb.royalcrib,
+		v_furnituredb.walltourch,
+		v_furnituredb.wheel,
+		v_furnituredb.rickshaw,
+		v_furnituredb.axemount,
+		v_furnituredb.banner,
+		v_furnituredb.shieldmount,
+		v_furnituredb.royalchair,
+		v_furnituredb.royalbed,
+		v_furnituredb.flatbook,
+		v_furnituredb.standingbook,
+		v_furnituredb.openbook,
+		v_furnituredb.largecandlestick,
+		v_furnituredb.smallcandlestick,
+		v_furnituredb.feasttable,
+		v_furnituredb.earthpotion,
+		v_furnituredb.fairyspotion,
+		v_furnituredb.mermaidspotion,
+		v_furnituredb.dragonbreathpotion,
+		v_furnituredb.godlypotion,
+		v_furnituredb.levitationpotion,
+		v_furnituredb.mysticpotion,
+		v_furnituredb.rollingpin,
+		v_furnituredb.tinyfairytree,
+		v_furnituredb.smallfairytree,
+		v_furnituredb.largefairytree
+	}
+}, {
+	["name"] = "Fashion",
+	["contents"] = {
+		v_furnituredb.clothingrack,
+		v_furnituredb.hairdresserstall,
+		v_furnituredb.bleachers,
+		v_furnituredb.sewingmachine,
+		v_furnituredb.makeupbench,
+		v_furnituredb.hairdryerchair,
+		v_furnituredb.directorschair,
+		v_furnituredb.parentchildchair,
+		v_furnituredb.massiveheartwindow,
+		v_furnituredb.bigheartwindow,
+		v_furnituredb.smallheartwindow,
+		v_furnituredb.tinyheartwindow,
+		v_furnituredb.superglassdoor,
+		v_furnituredb.parentchildtable,
+		v_furnituredb.circularvanitymirror,
+		v_furnituredb.vanitymirror,
+		v_furnituredb.parentchildmirror,
+		v_furnituredb.catwalk,
+		v_furnituredb.catwalkstairs,
+		v_furnituredb.voting_paddle,
+		v_furnituredb.voting_table,
+		v_furnituredb.voting_chair,
+		v_furnituredb.boombox,
+		v_furnituredb.glassbarrier,
+		v_furnituredb.ropebarrier,
+		v_furnituredb.mic,
+		v_furnituredb.fogmachine,
+		v_furnituredb.jukebox,
+		v_furnituredb.dancefloor,
+		v_furnituredb.dj,
+		v_furnituredb.photowall,
+		v_furnituredb.photographylight,
+		v_furnituredb.stagelight,
+		v_furnituredb.truss,
+		v_furnituredb.star,
+		v_furnituredb.neonarrow,
+		v_furnituredb.trusslights
+	}
+}, {
+	["name"] = "Cute",
+	["contents"] = {
+		v_furnituredb.rocking_crib,
+		v_furnituredb.cloud_chair,
+		v_furnituredb.unicorn_lamp,
+		v_furnituredb.penguin_lamp,
+		v_furnituredb.puppy_high_chair,
+		v_furnituredb.cloud_bed,
+		v_furnituredb.cloud_tv
+	}
+}})
+return v1

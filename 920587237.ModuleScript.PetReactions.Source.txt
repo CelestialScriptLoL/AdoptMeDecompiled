@@ -1,0 +1,22 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load("AdoptMeEnums/PetEntities/StimulusType")
+local v1 = {}
+for _, v2 in ipairs(script:GetChildren()) do
+	v1[v2.Name] = require(v2)
+end
+local v3 = {}
+for _, v4 in pairs(v_load) do
+	v3[v4] = {}
+end
+for _, v5 in pairs(v1) do
+	if v5.trigger_stimuli then
+		for _, v6 in ipairs(v5.trigger_stimuli) do
+			table.insert(v3[v6], v5)
+		end
+	end
+end
+return {
+	["reactions"] = v1,
+	["by_stimulus"] = v3
+}

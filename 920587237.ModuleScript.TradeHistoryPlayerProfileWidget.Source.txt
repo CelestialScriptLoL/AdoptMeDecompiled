@@ -1,0 +1,321 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_class = v_load("Class")
+local v_u_platformm = v_load("PlatformM")
+local v_u_routerclient = v_load("RouterClient")
+local v_u_sharedconstants = v_load("SharedConstants")
+local v_u_playerprofilehelper = v_load("PlayerProfileHelper")
+local v_u_gui = game:GetService("GuiService")
+local v_u1 = v_load("package:Sift")
+local v2 = v_class("TradeHistoryPlayerProfileWidget", v_load("BasePlayerProfileWidget"))
+local v_u_localplayer = game.Players.LocalPlayer
+local v_u_max_trades_per_widget = v_u_sharedconstants.player_profiles.max_trades_per_widget
+local v_u3 = {
+	["DESKTOP"] = {
+		["W"] = "rbxassetid://18208117076",
+		["F"] = "rbxassetid://18208117211",
+		["L"] = "rbxassetid://18208120213"
+	},
+	["MOBILE"] = {
+		["W"] = "rbxassetid://17589861010",
+		["F"] = "rbxassetid://17589861067",
+		["L"] = "rbxassetid://17589861153"
+	}
+}
+function v2._add_trade(arg1, arg2)
+	-- upvalues: (copy) v_u_playerprofilehelper, (copy) v_u_localplayer
+	local v_pick_trade = arg1.UIManager.apps.TradeHistoryApp:pick_trade(function(arg1)
+		-- upvalues: (copy) arg1
+		for _, v1 in arg1.trades do
+			if v1.trade_id == arg1.trade_id then
+				return false
+			end
+		end
+		return true
+	end)
+	if v_pick_trade then
+		v_pick_trade = v_pick_trade.trade_record
+	end
+	if v_pick_trade then
+		local v_trim_trade_record = v_u_playerprofilehelper.trim_trade_record(v_pick_trade, v_u_localplayer)
+		table.insert(arg1.trades, arg2, v_trim_trade_record)
+		arg1:_render_trade(arg2)
+	end
+end
+function v2._remove_trade(arg1, arg2)
+	if arg1.trades[arg2] ~= nil then
+		table.remove(arg1.trades, arg2)
+		arg1:_render_trade(arg2)
+	end
+end
+function v2._render_trade(arg1, arg2)
+	-- upvalues: (copy) v_u_gui, (copy) v_u_max_trades_per_widget, (copy) v_u_localplayer
+	local v_selectedobject = v_u_gui.SelectedObject
+	local v1
+	if arg1.editing then
+		v1 = #arg1.trades + 1
+	else
+		v1 = #arg1.trades
+	end
+	local v_clamp = math.clamp(v1, 1, v_u_max_trades_per_widget)
+	local v2
+	if v_clamp < arg2 then
+		v2 = v_clamp
+	else
+		v2 = arg2 < 1 and 1 or arg2
+	end
+	arg1.trade_index = v2
+	arg1.previous_trade_button.instance.Visible = v2 > 1
+	arg1.next_trade_button.instance.Visible = v2 < v_clamp
+	local v3 = arg1.trades[v2]
+	if v3 then
+		local v4 = v3.sender_items or {}
+		local v5 = v3.recipient_items or {}
+		if v3.recipient_name == arg1.player_profile.username then
+			local v6 = v5
+			v5 = v4
+			v4 = v6
+		end
+		arg1.my_offer_pane:set_items(v4)
+		arg1.partner_offer_pane:set_items(v5)
+		local v_slots = arg1.my_offer_pane.instance.Slots
+		local v_y = v_slots.SlotsGridLayout.AbsoluteCellCount.Y
+		local v7 = 23
+		if v_y > 3 then
+			v7 = v7 - 1
+			arg1.my_offer_pane.instance.Slots.CanvasSize = UDim2.fromOffset(0, (v7 + 1) * v_y)
+		else
+			arg1.my_offer_pane.instance.Slots.CanvasSize = UDim2.fromOffset(0, 0)
+		end
+		arg1.my_offer_pane.props.fixed_property_size = v7 / 4
+		arg1.my_offer_pane:_refresh()
+		v_slots.SlotsGridLayout.CellSize = UDim2.fromOffset(v7, v7)
+		arg1.trade_frame.TradeIcon.Position = arg1.trade_icon_position
+		if v_slots.AbsoluteCanvasSize.Y > v_slots.AbsoluteWindowSize.Y then
+			local v_tradeicon = arg1.trade_frame.TradeIcon
+			v_tradeicon.Position = v_tradeicon.Position + UDim2.fromOffset(-2, 0)
+		end
+		local v_slots = arg1.partner_offer_pane.instance.Slots
+		local v_y = v_slots.SlotsGridLayout.AbsoluteCellCount.Y
+		local v8 = 23
+		if v_y > 3 then
+			v8 = v8 - 1
+			v_slots.CanvasSize = UDim2.fromOffset(0, (v8 + 1) * v_y)
+		else
+			v_slots.CanvasSize = UDim2.fromOffset(0, 0)
+		end
+		arg1.partner_offer_pane.props.fixed_property_size = v8 / 4
+		arg1.partner_offer_pane:_refresh()
+		v_slots.SlotsGridLayout.CellSize = UDim2.fromOffset(v8, v8)
+		arg1.trade_frame.TradeIcon.Position = arg1.trade_icon_position
+		if v_slots.AbsoluteCanvasSize.Y > v_slots.AbsoluteWindowSize.Y then
+			local v_tradeicon = arg1.trade_frame.TradeIcon
+			v_tradeicon.Position = v_tradeicon.Position + UDim2.fromOffset(-2, 0)
+		end
+		local v__can_vote = arg1:_can_vote(v2)
+		local v_voters = v3.voters
+		if v_voters then
+			v_voters = v3.voters[tostring(v_u_localplayer.UserId)]
+		end
+		local v9 = not v__can_vote or v_voters ~= nil
+		arg1.vote_ui.TitleLabel.Text = v9 and "VOTES" or "VOTE"
+		local v10 = v3.votes or {}
+		for v11, v12 in arg1.vote_buttons do
+			v11.VoteLabel.Text = v10[v11.Name] or "0"
+			v11.VoteLabel.Visible = v9
+			v12.instance.Selectable = v__can_vote
+			local v13
+			if v_voters == nil then
+				v13 = false
+			else
+				v13 = v11.name ~= v_voters
+			end
+			v12.instance.Face.ImageTransparency = v13 and 0.4 or 0
+			v12.instance.Shadow.ImageTransparency = v13 and 0.8 or 0.55
+			if v__can_vote then
+				v12:enable()
+			else
+				v12:disable()
+			end
+		end
+	end
+	local v14 = v3 ~= nil
+	local v_instance = arg1.add_trade_button.instance
+	local v_editing = arg1.editing
+	if v_editing then
+		v_editing = not v14
+	end
+	v_instance.Visible = v_editing
+	arg1.remove_trade_button.instance.Visible = arg1.editing and v14
+	arg1.trade_frame.Visible = v14
+	arg1.view_trade_button.instance.Visible = v14
+	arg1.vote_ui.Visible = v14
+	arg1.vote_ui.Position = UDim2.new(1, arg1.next_trade_button.instance.Visible and -30 or -15, 0.5, 0)
+	if v_selectedobject and not (v_selectedobject.Visible and v_selectedobject.Selectable) then
+		local v_player_profile_app = arg1.player_profile_app
+		local v15
+		if v3 then
+			v15 = arg1.view_trade_button.instance
+		else
+			v15 = arg1.add_trade_button.instance
+		end
+		v_player_profile_app:set_gamepad_selection(v15)
+	end
+end
+function v2._can_vote(arg1, arg2)
+	-- upvalues: (copy) v_u_localplayer, (copy) v_u1, (copy) v_u_sharedconstants
+	local v_player = arg1.player_profile.player
+	if v_player == nil then
+		return false
+	end
+	if v_player == v_u_localplayer then
+		return false
+	end
+	local v1 = arg1.trades[arg2]
+	if not v1 then
+		return false
+	end
+	if v1.can_vote ~= nil then
+		return v1.can_vote
+	end
+	if v_u1.Dictionary.count(v1 and (v1.voters or {}) or {}) < v_u_sharedconstants.player_profiles.max_trade_votes then
+		return true
+	end
+	v1.can_vote = false
+	return false
+end
+function v2._cast_vote(arg1, arg2, arg3)
+	-- upvalues: (copy) v_u_routerclient, (copy) v_u_localplayer
+	if arg1:_can_vote(arg2) then
+		local v1 = arg1.trades[arg2]
+		if v1 then
+			v_u_routerclient.get("PlayerProfileAPI/CastTradeVote"):FireServer(arg1.player_profile.player, arg1.page, arg1.slot, arg2, v1.trade_id, arg3)
+			v1.votes = v1.votes or {}
+			v1.voters = v1.voters or {}
+			local v2 = v1.voters[tostring(v_u_localplayer.UserId)]
+			v1.votes[arg3] = (v1.votes[arg3] or 0) + 1
+			v1.voters[tostring(v_u_localplayer.UserId)] = arg3
+			if v2 and v1.votes[v2] then
+				v1.votes[v2] = v1.votes[v2] - 1
+			end
+			arg1:render()
+		end
+	else
+		return
+	end
+end
+function v2.select(arg1)
+	if arg1.view_trade_button.instance.Visible then
+		return arg1.view_trade_button.instance
+	elseif arg1:_can_vote(arg1.trade_index) then
+		return arg1.vote_ui:FindFirstChild("W").EmojiButton
+	else
+		return nil
+	end
+end
+function v2.render(arg1)
+	arg1:_render_trade(arg1.trade_index)
+end
+function v2.get_save_data(arg1)
+	return {
+		["trades"] = arg1.trades,
+		["title"] = arg1.title:to_save()
+	}
+end
+function v2.get_temp_data(arg1)
+	return {
+		["index"] = arg1.trade_index,
+		["temp_trades"] = arg1.trades
+	}
+end
+function v2.start(arg1, arg2, arg3)
+	-- upvalues: (copy) v_u1, (copy) v_u_max_trades_per_widget, (copy) v_u_platformm, (copy) v_u3
+	local v1 = arg3 or {}
+	local v2 = arg2 or {}
+	arg1.trade_index = v1.index or 1
+	arg1.trades = v_u1.List.slice(v1.temp_trades or (v2.trades or {}), 1, v_u_max_trades_per_widget)
+	arg1.trade_frame = arg1.instance.Body.Trade
+	arg1.vote_ui = arg1.instance.Body.Vote
+	arg1.trade_icon_position = arg1.trade_frame.TradeIcon.Position
+	arg1.title = arg1.UIManager.wrap(arg1.instance.Title, "WidgetText"):start(arg1, {
+		["default_text"] = "Trade History",
+		["editable"] = true
+	})
+	arg1.title:set(v2.title)
+	local v3
+	if v_u_platformm.get_platform() == "phone" or v_u_platformm.get_platform() == "tablet" then
+		v3 = v_u3.MOBILE
+		arg1.trade_frame.TradeIcon.Image = "rbxassetid://5560368350"
+	else
+		v3 = v_u3.DESKTOP
+		arg1.trade_frame.TradeIcon.Image = "rbxassetid://2925181065"
+	end
+	arg1.vote_buttons = {}
+	for _, v_u4 in arg1.vote_ui:GetChildren() do
+		if v_u4:IsA("Frame") then
+			arg1.vote_buttons[v_u4] = arg1.UIManager.wrap(v_u4.EmojiButton, "IconButton"):start({
+				["mouse_button1_click"] = function()
+					-- upvalues: (copy) arg1, (copy) v_u4
+					arg1:_cast_vote(arg1.trade_index, v_u4.Name)
+				end
+			})
+			v_u4.EmojiButton.Face.Image = v3[v_u4.Name] or v_u4.EmojiButton.Face.Image
+		end
+	end
+	arg1.previous_trade_button = arg1.UIManager.wrap(arg1.instance.Body.Left, "IconButton"):start({
+		["mouse_button1_click"] = function()
+			-- upvalues: (copy) arg1
+			arg1:_render_trade(arg1.trade_index - 1)
+		end
+	})
+	arg1.next_trade_button = arg1.UIManager.wrap(arg1.instance.Body.Right, "IconButton"):start({
+		["mouse_button1_click"] = function()
+			-- upvalues: (copy) arg1
+			arg1:_render_trade(arg1.trade_index + 1)
+		end
+	})
+	arg1.add_trade_button = arg1.UIManager.wrap(arg1.instance.Body.AddButton, "IconButton"):start({
+		["mouse_button1_click"] = function()
+			-- upvalues: (copy) arg1
+			arg1:_add_trade(arg1.trade_index)
+		end
+	})
+	arg1.remove_trade_button = arg1.UIManager.wrap(arg1.instance.Body.RemoveButton, "IconButton"):start({
+		["mouse_button1_click"] = function()
+			-- upvalues: (copy) arg1
+			arg1:_remove_trade(arg1.trade_index)
+		end
+	})
+	local v5 = {
+		["num_condensed_slots"] = 9,
+		["num_slots"] = 9,
+		["can_add_and_remove_items"] = false,
+		["optional_xbox_tablet_parent_override"] = arg1.player_profile_app.tooltip.tooltip:get_container().Parent,
+		["app"] = arg1.player_profile_app,
+		["scrollbar_thickness"] = 3
+	}
+	arg1.my_offer_pane = arg1.UIManager.wrap(arg1.trade_frame.MyOffer, "OfferPane"):start(v5)
+	arg1.my_offer_pane:set_accepted(false)
+	arg1.my_offer_pane.tooltip.tooltip:get_container().ZIndex = 15
+	arg1.partner_offer_pane = arg1.UIManager.wrap(arg1.trade_frame.PartnerOffer, "OfferPane"):start(v5)
+	arg1.partner_offer_pane:set_accepted(false)
+	arg1.partner_offer_pane.tooltip.tooltip:get_container().ZIndex = 15
+	arg1.view_trade_button = arg1.UIManager.wrap(arg1.instance.Body.ViewTradeButton, "CustomButton"):start({
+		["mouse_button1_click"] = function()
+			-- upvalues: (copy) arg1
+			local v1 = arg1.trades[arg1.trade_index]
+			if v1 then
+				local v2 = v1.sender_items or {}
+				local v3 = v1.recipient_items or {}
+				if v1.recipient_name == arg1.player_profile.username then
+					local v4 = v3
+					v3 = v2
+					v2 = v4
+				end
+				arg1.UIManager.apps.TradePreviewApp:preview_trade(v2, v3, arg1.player_profile.username)
+			end
+		end
+	})
+end
+return v2

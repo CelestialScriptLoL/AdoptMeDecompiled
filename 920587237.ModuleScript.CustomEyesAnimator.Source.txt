@@ -1,0 +1,215 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u_peteyesdb = v_load("PetEyesDB")
+local v_u_utilities = v_load("Utilities")
+local v_u_resizem = v_load("ResizeM")
+local v_u_characterscale = v_load("CharacterScale")
+local v_u1 = v_load("new:PetEntryHelper")
+local v_u_replicatedstorage = game:GetService("ReplicatedStorage")
+local function v_u2(arg1, arg2)
+	local v_getdescendants = arg1:GetDescendants()
+	table.insert(v_getdescendants, arg1)
+	for _, v1 in ipairs(v_getdescendants) do
+		if v1:IsA("BasePart") then
+			local v_basetransparency = v1:GetAttribute("BaseTransparency")
+			if v_basetransparency == nil then
+				v1:SetAttribute("BaseTransparency", v1.Transparency)
+				v_basetransparency = v1.Transparency
+			end
+			v1.Transparency = 1 - (1 - v_basetransparency) * (1 - arg2)
+		end
+	end
+end
+local v_u3 = {
+	["optimization_prioritize"] = "near",
+	["setup"] = function(arg1)
+		-- upvalues: (copy) v_u1
+		if arg1.base.entry.is_egg then
+			return
+		elseif not arg1.base.entry.no_eyes then
+			local v_get_attachments_ancestor = v_u1.get_attachments_ancestor(arg1)
+			local v_custom_eye_left_attachment = v_get_attachments_ancestor:FindFirstChild("custom_eye_left_attachment", true)
+			local v_custom_eye_right_attachment = v_get_attachments_ancestor:FindFirstChild("custom_eye_right_attachment", true)
+			if v_custom_eye_left_attachment and v_custom_eye_right_attachment then
+				arg1.custom_eyes.supports_custom_eyes = true
+			end
+			arg1.custom_eyes.left_eye_attachment = v_custom_eye_left_attachment
+			arg1.custom_eyes.right_eye_attachment = v_custom_eye_right_attachment
+		end
+	end,
+	["cleanup"] = function(arg1)
+		if arg1.custom_eyes.current_model then
+			arg1.custom_eyes.current_model:Destroy()
+		end
+	end,
+	["swap_eyes"] = function(arg1, arg2, arg3, arg4)
+		-- upvalues: (copy) v_u_peteyesdb, (copy) v_u_replicatedstorage, (copy) v_u_resizem, (copy) v_u_utilities, (copy) v_u_characterscale, (copy) v_u2
+		local v_custom_eyes = arg1.custom_eyes
+		if v_custom_eyes.current_model then
+			v_custom_eyes.current_model:Destroy()
+			v_custom_eyes.current_model = nil
+		end
+		if arg2 ~= "default" then
+			local v_left_eye_attachment = arg1.custom_eyes.left_eye_attachment
+			local v_right_eye_attachment = arg1.custom_eyes.right_eye_attachment
+			local v1 = v_u_peteyesdb[arg2]
+			local v_model_id = v1.model_id
+			local v2 = v_u_replicatedstorage.Resources.PetEyes:FindFirstChild(v_model_id)
+			assert(v2 ~= nil, "Eye model " .. v_model_id .. " for custom eyes " .. arg2 .. " is missing.")
+			local v_model = Instance.new("Model")
+			v_model.Name = v_model_id
+			v_model.Parent = arg1.base.pet_model
+			for _, v3 in pairs({ "Left", "Right" }) do
+				local v_clone = v2:Clone()
+				v_clone.Name = v3 .. "Eye"
+				v_clone.Parent = v_model
+				local v4
+				if v_clone:IsA("Model") then
+					v4 = v_clone.PrimaryPart
+					assert(v_clone.PrimaryPart, "Eye model " .. v_model_id .. " for custom eyes " .. arg2 .. " needs a PrimaryPart.")
+				else
+					v4 = v_clone
+				end
+				local v5 = v3 == "Left" and v_left_eye_attachment and v_left_eye_attachment or v_right_eye_attachment
+				local v6 = v_clone:FindFirstChild(v5.Name, true)
+				assert(v6 ~= nil, "Eye model " .. v_model_id .. " for custom eyes " .. arg2 .. " is missing " .. v5.Name .. ".")
+				local v_eyescale = v5:FindFirstChild("EyeScale")
+				v_u_resizem.scale(v_clone, (v_eyescale == nil and 1 or v_eyescale.Value) * arg3, v4.Position)
+				if v_clone:IsA("Model") then
+					for _, v7 in pairs(v_clone:GetDescendants()) do
+						if v7:IsA("BasePart") then
+							v7.Anchored = false
+							v7.CanCollide = false
+							v7:SetAttribute("OriginalEyeColor", v7.Color)
+							if v7 ~= v_clone.PrimaryPart then
+								v_u_utilities.Weld(v7, v_clone.PrimaryPart)
+							end
+						end
+					end
+				else
+					v_clone.Anchored = false
+					v_clone.CanCollide = false
+					v_clone:SetAttribute("OriginalEyeColor", v_clone.Color)
+				end
+				local v_rigidconstraint = Instance.new("RigidConstraint")
+				v_rigidconstraint.Attachment0 = v5
+				v_rigidconstraint.Attachment1 = v6
+				v_rigidconstraint.Parent = v4
+				if not v1.override_rig_appearance then
+					local v_default_eyes = arg1.default_eyes
+					v4.Color = v_default_eyes.rig_appearance.color
+					v4.Material = v_default_eyes.rig_appearance.material
+				end
+			end
+			v_u_characterscale.register_prescaled_instance(v_model, arg3)
+			v_u2(v_model, arg4)
+			if arg1.base.entry.is_left_eye_hidden then
+				v_u2(v_model.LeftEye, 1)
+			end
+			if arg1.base.entry.is_right_eye_hidden then
+				v_u2(v_model.RightEye, 1)
+			end
+			v_custom_eyes.current_model = v_model
+		end
+	end,
+	["get_eye_transparency"] = function(arg1)
+		local v_char_transparency_attribute = arg1.shared_cache.char_transparency_attribute
+		local v1 = 0
+		if arg1.custom_eyes.visible then
+			local v2 = arg1.base.entry.eye_transparency or arg1.default_eyes.rig_appearance.transparency
+			if v_char_transparency_attribute and v2 then
+				return math.max(v_char_transparency_attribute, v2)
+			else
+				return v_char_transparency_attribute or (v2 or v1)
+			end
+		else
+			return 1
+		end
+	end,
+	["force_rerender"] = function(self)
+		-- upvalues: (copy) v_u_characterscale, (copy) v_u3, (copy) v_u1
+		local v_get_eye_transparency = v_u3.get_eye_transparency(self)
+		local v1, v2 = (function()
+			-- upvalues: (copy) self, (ref) v_u1
+			local v_entry = self.base.entry
+			local v_pet_model = self.base.pet_model
+			local v_get_form = v_u1.get_form(self)
+			local v1 = v_entry.transforming_pet and v_entry.transforming_pet.forms
+			if v1 then
+				v1 = v_entry.transforming_pet.forms[v_get_form]
+			end
+			if not v1 then
+				return nil
+			end
+			local v_humanoidrootpart = v_pet_model:FindFirstChild("HumanoidRootPart")
+			if v_humanoidrootpart and v1.root_bone then
+				v_humanoidrootpart = v_humanoidrootpart:FindFirstChild(v1.root_bone, true) or v_humanoidrootpart
+			end
+			return v_humanoidrootpart:FindFirstChild("custom_eye_left_attachment", true), v_humanoidrootpart:FindFirstChild("custom_eye_right_attachment", true)
+		end)()
+		self.custom_eyes.left_eye_attachment = v1 or self.base.pet_model:FindFirstChild("custom_eye_left_attachment", true)
+		self.custom_eyes.right_eye_attachment = v2 or self.base.pet_model:FindFirstChild("custom_eye_right_attachment", true)
+		v_u3.swap_eyes(self, self.custom_eyes.eyes_id, v_u_characterscale.get_scale_param(self.base.char, "scale") or 1, v_get_eye_transparency)
+	end,
+	["step"] = function(arg1)
+		-- upvalues: (copy) v_u_characterscale, (copy) v_u3, (copy) v_u2, (copy) v_u_peteyesdb
+		if arg1.base.entry.is_egg then
+			return
+		elseif arg1.base.entry.no_eyes then
+			return
+		elseif arg1.base.entry.has_non_standard_eyes then
+			return
+		else
+			local v_custom_eyes = arg1.custom_eyes
+			local v1 = v_u_characterscale.get_scale_param(arg1.base.char, "scale") or 1
+			local v_get_eye_transparency = v_u3.get_eye_transparency(arg1)
+			v_custom_eyes.eyes_id = arg1.modifier_values_from_performances.eyes_id or "default"
+			if v_custom_eyes.supports_custom_eyes then
+				if v_custom_eyes.eyes_id ~= v_custom_eyes.last_eyes_id then
+					v_u3.swap_eyes(arg1, v_custom_eyes.eyes_id, v1, v_get_eye_transparency)
+					v_custom_eyes.last_eyes_id = v_custom_eyes.eyes_id
+					v_custom_eyes.last_eyes_color = nil
+				end
+				if v1 ~= v_custom_eyes.last_scale and v_custom_eyes.current_model ~= nil then
+					v_u_characterscale.apply_scale_to_instance(v_custom_eyes.current_model, v1)
+				end
+				v_custom_eyes.last_scale = v1
+				v_custom_eyes.eyes_color = arg1.modifier_values_from_performances.eye_color
+				if v_custom_eyes.current_model ~= nil and v_custom_eyes.eyes_color ~= v_custom_eyes.last_eyes_color then
+					for _, v2 in v_custom_eyes.current_model:GetDescendants() do
+						if v2:IsA("BasePart") then
+							v2.Color = v_custom_eyes.eyes_color or (v2:GetAttribute("OriginalEyeColor") or v2.Color)
+						end
+					end
+				end
+				v_custom_eyes.last_eyes_color = v_custom_eyes.eyes_color
+				if v_get_eye_transparency ~= v_custom_eyes.eye_transparency and v_custom_eyes.current_model ~= nil then
+					v_u2(v_custom_eyes.current_model, v_get_eye_transparency)
+					if arg1.base.entry.is_left_eye_hidden then
+						v_u2(v_custom_eyes.current_model.LeftEye, 1)
+					end
+					if arg1.base.entry.is_right_eye_hidden then
+						v_u2(v_custom_eyes.current_model.RightEye, 1)
+					end
+				end
+				v_custom_eyes.eye_transparency = v_get_eye_transparency
+				if v_custom_eyes.eyes_id ~= "default" then
+					local v3 = v_u_peteyesdb[v_custom_eyes.eyes_id]
+					if v3.on_step then
+						if not arg1.base.entry.is_left_eye_hidden then
+							v3.on_step(v_custom_eyes.current_model.LeftEye)
+						end
+						if not arg1.base.entry.is_right_eye_hidden then
+							v3.on_step(v_custom_eyes.current_model.RightEye)
+						end
+					end
+				end
+			elseif v_custom_eyes.eyes_id ~= "default" and not v_custom_eyes.already_threw_warning then
+				warn("Missing custom_eye_left or _right attachment for pet " .. arg1.base.entry.name .. ". Animated / custom eyes will be disabled.")
+				v_custom_eyes.already_threw_warning = true
+			end
+		end
+	end
+}
+return v_u3

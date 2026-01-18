@@ -1,0 +1,77 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_u_characterscale = require(game.ReplicatedStorage:WaitForChild("Fsys")).load("CharacterScale")
+local v_u_players = game:GetService("Players")
+return {
+	["setup"] = function(self)
+		-- upvalues: (copy) v_u_players, (copy) v_u_characterscale
+		local v_u_shared_cache = self.shared_cache
+		local function v_u1(arg1, arg2, arg3)
+			-- upvalues: (copy) v_u_shared_cache
+			local function v1(arg1)
+				-- upvalues: (copy) arg2, (ref) v_u_shared_cache, (copy) arg3
+				if arg1 and arg1.Name == arg2 then
+					v_u_shared_cache[arg2] = arg1
+					if arg3 then
+						arg3(arg1)
+					end
+				end
+			end
+			local v2 = arg1:FindFirstChild(arg2)
+			if v2 and v2.Name == arg2 then
+				v_u_shared_cache[arg2] = v2
+				if arg3 then
+					arg3(v2)
+				end
+			end
+			arg1.ChildAdded:Connect(v1)
+			arg1.ChildRemoved:Connect(function(arg1)
+				-- upvalues: (copy) arg2, (ref) v_u_shared_cache
+				if arg1.Name == arg2 and v_u_shared_cache[arg2] == arg1 then
+					v_u_shared_cache[arg2] = nil
+				end
+			end)
+		end
+		v_u1(self.base.char, "Wings")
+		v_u1(self.base.pet_model, "temp_wings_equipped")
+		v_u1(self.base.pet_model, "AnimationController", function(arg1)
+			-- upvalues: (copy) v_u1
+			v_u1(arg1, "Animator")
+		end)
+		v_u1(self.base.pet_model, "Humanoid", function(arg1)
+			-- upvalues: (copy) v_u1
+			v_u1(arg1, "Animator")
+		end)
+		local function v2()
+			-- upvalues: (copy) v_u_shared_cache, (copy) self, (ref) v_u_players
+			v_u_shared_cache.WorldRoot = self.base.char:FindFirstAncestorWhichIsA("WorldRoot")
+			local v_playergui = v_u_players.LocalPlayer:FindFirstChild("PlayerGui")
+			local v1 = self
+			local v2 = v_u_shared_cache.WorldRoot == nil or (v_u_shared_cache.WorldRoot == workspace or self.base.char:IsDescendantOf(workspace))
+			if not v2 then
+				if v_playergui then
+					v2 = self.base.char:IsDescendantOf(v_playergui)
+				else
+					v2 = v_playergui
+				end
+			end
+			v1.visible = v2
+			self.in_game = self.base.char:IsDescendantOf(game) or self.base.root:IsDescendantOf(game)
+			self.in_gui = v_playergui and self.base.char:IsDescendantOf(v_playergui) or false
+		end
+		self.base.char.AncestryChanged:Connect(v2)
+		v2()
+		v_u_shared_cache.humanoid_state = self.base.humanoid:GetState()
+		self.base.humanoid.StateChanged:Connect(function(_, arg2)
+			-- upvalues: (copy) v_u_shared_cache
+			v_u_shared_cache.humanoid_state = arg2
+		end)
+		v_u_shared_cache.char_transparency_attribute = self.base.char:GetAttribute("Transparency")
+		self.base.char:GetAttributeChangedSignal("Transparency"):Connect(function()
+			-- upvalues: (copy) v_u_shared_cache, (copy) self
+			v_u_shared_cache.char_transparency_attribute = self.base.char:GetAttribute("Transparency")
+		end)
+		v_u_characterscale.cache_scale_param(self.base.char, "scale")
+	end,
+	["step"] = function() end
+}

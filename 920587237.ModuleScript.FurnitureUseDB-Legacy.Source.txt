@@ -1,0 +1,3364 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_u_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_furnitureusehelperdb = v_u_load("FurnitureUseHelperDB")
+local v_developerproductdb = v_u_load("DeveloperProductDB")
+local v_u_animationmanager = v_u_load("AnimationManager")
+local v_u_sharedconstants = v_u_load("SharedConstants")
+local v_u_inventorydb = v_u_load("InventoryDB")
+local v_gamepassdb = v_u_load("GamepassDB")
+local v_u_utilities = v_u_load("Utilities")
+local v_u_signal = v_u_load("Signal")
+local v_u1 = v_u_load("new:PlayerText")
+local v_u_players = game:GetService("Players")
+local v_u_run = game:GetService("RunService")
+local v_u_http = game:GetService("HttpService")
+local v_u_tween = game:GetService("TweenService")
+local v2 = {
+	["doctor"] = v_furnitureusehelperdb.DOCTOR("doctor"),
+	["pet_trainer"] = v_furnitureusehelperdb.PET_TRAINER("pet_trainer"),
+	["nurse"] = v_furnitureusehelperdb.NPC_SIMPLE("nurse"),
+	["doug"] = v_furnitureusehelperdb.NPC_SIMPLE("doug"),
+	["holly"] = v_furnitureusehelperdb.NPC_SIMPLE("holly"),
+	["chef"] = v_furnitureusehelperdb.NPC_SIMPLE("chef"),
+	["eda"] = v_furnitureusehelperdb.NPC_SIMPLE("eda"),
+	["rich"] = v_furnitureusehelperdb.NPC_SIMPLE("rich"),
+	["anna"] = v_furnitureusehelperdb.NPC_SIMPLE("anna"),
+	["brad"] = v_furnitureusehelperdb.NPC_SIMPLE("brad"),
+	["santa"] = v_furnitureusehelperdb.NPC_SIMPLE("santa"),
+	["archer"] = v_furnitureusehelperdb.NPC_SIMPLE("archer"),
+	["elsa"] = v_furnitureusehelperdb.NPC_SIMPLE("elsa"),
+	["captainarg"] = v_furnitureusehelperdb.NPC_SIMPLE("captainarg"),
+	["sophie"] = v_furnitureusehelperdb.NPC_SIMPLE("sophie"),
+	["justin"] = v_furnitureusehelperdb.NPC_SIMPLE("justin"),
+	["burt"] = v_furnitureusehelperdb.NPC_SIMPLE("burt"),
+	["javier"] = v_furnitureusehelperdb.NPC_SIMPLE("javier"),
+	["emma"] = v_furnitureusehelperdb.NPC_SIMPLE("emma"),
+	["ella"] = v_furnitureusehelperdb.NPC_SIMPLE("ella"),
+	["sean"] = v_furnitureusehelperdb.NPC_SIMPLE("sean"),
+	["agent_lily"] = v_furnitureusehelperdb.TRADE_HISTORY_NPC("agent_lily"),
+	["agent_jake"] = v_furnitureusehelperdb.LICENSE_TEST_INFORMATION_NPC("agent_jake"),
+	["agent_alex"] = v_furnitureusehelperdb.BEGIN_LICENSE_TEST_NPC("agent_alex"),
+	["agent_ruhi"] = v_furnitureusehelperdb.NPC_SIMPLE("agent_ruhi"),
+	["nixie"] = v_furnitureusehelperdb.NPC_SIMPLE("nixie"),
+	["tom"] = v_furnitureusehelperdb.NPC_SIMPLE("tom"),
+	["bonny"] = v_furnitureusehelperdb.NPC_SIMPLE("bonny"),
+	["beetrice"] = v_furnitureusehelperdb.NPC_SIMPLE("beetrice", {
+		["talking_to_anim"] = v_u_inventorydb.pets.queen_bee.anims.idle,
+		["idle_anim"] = v_u_inventorydb.pets.queen_bee.anims.idle
+	}),
+	["horse"] = v_furnitureusehelperdb.GAMEPASS_PET("horse", {
+		["talking_to_anim"] = v_u_inventorydb.pets.horse.anims.idle,
+		["idle_anim"] = v_u_inventorydb.pets.horse.anims.sit
+	}),
+	["griffin"] = v_furnitureusehelperdb.GAMEPASS_PET("griffin", {
+		["talking_to_anim"] = v_u_inventorydb.pets.griffin.anims.idle,
+		["idle_anim"] = v_u_inventorydb.pets.griffin.anims.sit
+	}),
+	["sloth"] = v_furnitureusehelperdb.GAMEPASS_PET("sloth", {
+		["talking_to_anim"] = v_u_inventorydb.pets.sloth.anims.idle,
+		["idle_anim"] = v_u_inventorydb.pets.sloth.anims.sit
+	}),
+	["panda"] = v_furnitureusehelperdb.GAMEPASS_PET("panda", {
+		["talking_to_anim"] = v_u_inventorydb.pets.panda.anims.idle,
+		["idle_anim"] = v_u_inventorydb.pets.panda.anims.sit
+	}),
+	["kitsune"] = v_furnitureusehelperdb.GAMEPASS_PET("kitsune", {
+		["talking_to_anim"] = v_u_inventorydb.pets.kitsune.anims.idle,
+		["idle_anim"] = v_u_inventorydb.pets.kitsune.anims.sit
+	}),
+	["fogmachine"] = v_furnitureusehelperdb.FOGMACHINE("fogmachine"),
+	["fireplace"] = v_furnitureusehelperdb.FIREPLACE("fireplace"),
+	["christmasfireplace"] = v_furnitureusehelperdb.FIREPLACE("fireplace"),
+	["discoball"] = v_furnitureusehelperdb.TOGGLEABLE("discoball"),
+	["modernhanginglight"] = v_furnitureusehelperdb.LIGHT("modernhanginglight"),
+	["basicceilinglight"] = v_furnitureusehelperdb.LIGHT("basicceilinglight"),
+	["coneceilinglight"] = v_furnitureusehelperdb.LIGHT("coneceilinglight"),
+	["lightbulb"] = v_furnitureusehelperdb.LIGHT("lightbulb"),
+	["stagelight"] = v_furnitureusehelperdb.LIGHT("stagelight"),
+	["photographylight"] = v_furnitureusehelperdb.LIGHT("photographylight"),
+	["stylishhanginglamp"] = v_furnitureusehelperdb.LIGHT("stylishhanginglamp"),
+	["poshlamp"] = v_furnitureusehelperdb.LIGHT("poshlamp"),
+	["curvedlamp"] = v_furnitureusehelperdb.LIGHT("curvedlamp"),
+	["expensivelamp"] = v_furnitureusehelperdb.LIGHT("expensivelamp"),
+	["trihanginglights"] = v_furnitureusehelperdb.LIGHT("trihanginglights"),
+	["cheaptablelamp"] = v_furnitureusehelperdb.LIGHT("cheaptablelamp"),
+	["cheapfloorlamp"] = v_furnitureusehelperdb.LIGHT("cheapfloorlamp"),
+	["fancyfloorlamp"] = v_furnitureusehelperdb.LIGHT("fancyfloorlamp"),
+	["dogfloorlamp"] = v_furnitureusehelperdb.LIGHT("dogfloorlamp"),
+	["basictablelamp"] = v_furnitureusehelperdb.LIGHT("basictablelamp"),
+	["basicfloorlamp"] = v_furnitureusehelperdb.LIGHT("basicfloorlamp"),
+	["fancytablelamp"] = v_furnitureusehelperdb.LIGHT("fancytablelamp"),
+	["dogtablelamp"] = v_furnitureusehelperdb.LIGHT("dogtablelamp"),
+	["moderntablelamp"] = v_furnitureusehelperdb.LIGHT("moderntablelamp"),
+	["modernfloorlamp"] = v_furnitureusehelperdb.LIGHT("modernfloorlamp"),
+	["heartlamp"] = v_furnitureusehelperdb.LIGHT("heartlamp"),
+	["jackolantern"] = v_furnitureusehelperdb.LIGHT("jackolantern"),
+	["donut_lamp"] = v_furnitureusehelperdb.LIGHT("donut_lamp"),
+	["mermaidlamp"] = v_furnitureusehelperdb.LIGHT("mermaidlamp"),
+	["flowerlamp"] = v_furnitureusehelperdb.LIGHT("flowerlamp"),
+	["gingerbread_floor_lamp"] = v_furnitureusehelperdb.LIGHT("gingerbread_floor_lamp"),
+	["pride_2022_pride_lamp"] = v_furnitureusehelperdb.LIGHT("pride_2022_pride_lamp"),
+	["japan_2022_japanese_lamp"] = v_furnitureusehelperdb.LIGHT("pride_2022_pride_lamp"),
+	["steampunk_2022_light"] = v_furnitureusehelperdb.LIGHT("steampunk_2022_light"),
+	["steampunk_2022_lamp"] = v_furnitureusehelperdb.LIGHT("steampunk_2022_lamp"),
+	["winter_2022_lollipop_light"] = v_furnitureusehelperdb.LIGHT("winter_2022_lollipop_light"),
+	["poshtv"] = v_furnitureusehelperdb.TV_SCREEN("poshtv"),
+	["moderntv"] = v_furnitureusehelperdb.TV_SCREEN("moderntv"),
+	["stylishtv"] = v_furnitureusehelperdb.TV_SCREEN("stylishtv"),
+	["normaltv"] = v_furnitureusehelperdb.TV_SCREEN("normaltv"),
+	["cheaptv"] = v_furnitureusehelperdb.TV_SCREEN("cheaptv"),
+	["schooltv"] = v_furnitureusehelperdb.TV_SCREEN("schooltv"),
+	["vampiretv"] = v_furnitureusehelperdb.TV_SCREEN("vampiretv"),
+	["cinemascreen"] = v_furnitureusehelperdb.TV_SCREEN("cinemascreen"),
+	["futuristictv"] = v_furnitureusehelperdb.TV_SCREEN("futuristictv"),
+	["mermaidtv"] = v_furnitureusehelperdb.TV_SCREEN("mermaidtv"),
+	["leaftv"] = v_furnitureusehelperdb.TV_SCREEN("leaftv"),
+	["gingerbread_tv"] = v_furnitureusehelperdb.TV_SCREEN("gingerbread_tv"),
+	["fifties_2022_tv"] = v_furnitureusehelperdb.TV_SCREEN("fifties_2022_tv"),
+	["laptop"] = v_furnitureusehelperdb.SCREEN("laptop"),
+	["dancefloor"] = v_furnitureusehelperdb.DANCE_FLOOR,
+	["bigdancefloor"] = v_furnitureusehelperdb.DANCE_FLOOR,
+	["rounddancefloor"] = v_furnitureusehelperdb.DANCE_FLOOR,
+	["smallfan"] = v_furnitureusehelperdb.FAN_ANIMATION,
+	["cheapfan"] = v_furnitureusehelperdb.FAN_ANIMATION,
+	["nicefan"] = v_furnitureusehelperdb.FAN_ANIMATION,
+	["expensivefan"] = v_furnitureusehelperdb.FAN_ANIMATION,
+	["fancyfan"] = v_furnitureusehelperdb.FAN_ANIMATION,
+	["bouncycastle"] = {
+		["render"] = function(_, arg2)
+			-- upvalues: (copy) v_u_load
+			v_u_load("Trampoline").hook_up_trampoline(arg2.TrampolinePart, {
+				["upwards_velocity"] = 50,
+				["time_length"] = 0.1,
+				["upper_height_cutoff"] = 3
+			})
+		end
+	},
+	["dumbbell"] = {
+		["use_text"] = "Take Dumbbell",
+		["use_permissions"] = "EVERYONE",
+		["client_use"] = function(_, _, _)
+			-- upvalues: (copy) v_u_load
+			v_u_load("ShopM").buy_item(nil, {
+				["category"] = "toys",
+				["id"] = "dumbbell",
+				["purchase_confirmation"] = false
+			})
+		end
+	},
+	["bigdrawing"] = v_furnitureusehelperdb.DRAWING_BOARD(""),
+	["metaldrawing"] = v_furnitureusehelperdb.DRAWING_BOARD(""),
+	["woodendrawing"] = v_furnitureusehelperdb.DRAWING_BOARD(""),
+	["chalkboard"] = v_furnitureusehelperdb.DRAWING_BOARD(""),
+	["moneytree"] = {
+		["use_text"] = "Collect Bucks",
+		["post_render"] = function(_, arg2, _)
+			-- upvalues: (copy) v_u_animationmanager
+			arg2.AnimationController:LoadAnimation(v_u_animationmanager.get_track("MoneyTreeDance")):Play()
+		end,
+		["server_use"] = function(arg1, arg2, _)
+			-- upvalues: (copy) v_u_load
+			local v_datam = v_u_load("DataM")
+			local v_grammarutil = v_u_load("GrammarUtil")
+			local v1 = v_u_load("new:CurrencyServer")
+			local v_msgbridge = v_u_load("MsgBridge")
+			local v_notificationmanager = v_u_load("NotificationManager")
+			local v_daily_login_manager = v_datam.get_store(arg1):get("daily_login_manager")
+			local v_floor = math.floor((os.time() - (arg2.last_collected_time or 0)) / 75)
+			local v_clamp = math.clamp(v_floor, 0, 8)
+			local v2 = v_daily_login_manager:get("money_tree_bucks_collected") or 0
+			if v2 >= 100 then
+				v_msgbridge.hint(arg1, {
+					["text"] = "You\'ve collected the maximum Bucks for today. Come back tomorrow for more!",
+					["length"] = 6,
+					["overridable"] = true
+				})
+			else
+				if v_clamp > 0 then
+					arg2.last_collected_time = os.time()
+					v_daily_login_manager:set("money_tree_bucks_collected", v2 + v_clamp)
+					v1.modify_bucks(arg1, v_clamp, "Income", "MoneyTree")
+					local v3 = {
+						["name"] = "money_tree_bucks_collected",
+						["player"] = arg1,
+						["options"] = {
+							["bucks"] = v_clamp,
+							["bucks_cumulative"] = v2 + v_clamp,
+							["maxed"] = v2 + v_clamp >= 100
+						}
+					}
+					v_notificationmanager.indicate_event(v3)
+				end
+				v_msgbridge.hint(arg1, {
+					["text"] = "You collected " .. v_clamp .. " " .. v_grammarutil.get_plural_or_singular(v_clamp, "Bucks", "Buck") .. "!",
+					["length"] = 4,
+					["overridable"] = true
+				})
+			end
+		end,
+		["render"] = function(arg1, arg2, arg3)
+			-- upvalues: (copy) v_u_load
+			local v_u_routerclient = v_u_load("RouterClient")
+			local function v_u1(arg1, arg2)
+				for _, v1 in pairs(arg1:GetChildren()) do
+					if v1:IsA("BasePart") then
+						v1.Transparency = arg2
+					end
+				end
+			end
+			v_u1(arg2.Left, 1)
+			v_u1(arg2.Right, 1)
+			spawn(function()
+				-- upvalues: (copy) v_u_routerclient, (copy) arg3, (copy) v_u1, (copy) arg2, (copy) arg1
+				local v_invokeserver = v_u_routerclient.get("InteractablesAPI/GetTimeElapsedSinceLastCollectedMoneyTree"):InvokeServer(arg3)
+				local v1 = tick()
+				if v_invokeserver == nil then
+					return
+				end
+				while true do
+					local v2 = tick() - v1 + v_invokeserver
+					if v2 >= 60 then
+						v_u1(arg2.Left, 0)
+						v_u1(arg2.Right, 0)
+					elseif v2 >= 30 then
+						v_u1(arg2.Left, 1)
+						v_u1(arg2.Right, 0)
+					else
+						v_u1(arg2.Left, 1)
+						v_u1(arg2.Right, 1)
+					end
+					wait(3)
+					if arg2 == nil or (arg2.Parent == nil or arg1.interior_version_removed) then
+						return
+					end
+				end
+			end)
+		end
+	},
+	["fakemoneytree"] = {
+		["post_render"] = function(arg1, arg2, _)
+			-- upvalues: (copy) v_u_animationmanager
+			local v_u_loadanimation = arg2.AnimationController:LoadAnimation(v_u_animationmanager.get_track("MoneyTreeDance"))
+			v_u_loadanimation:Play()
+			spawn(function()
+				-- upvalues: (copy) arg2, (copy) arg1, (copy) v_u_loadanimation
+				repeat
+					wait(0.1)
+				until arg2 == nil or (arg2.Parent == nil or arg1.interior_version_removed)
+				v_u_loadanimation:Stop()
+			end)
+		end
+	},
+	["boombox"] = v_furnitureusehelperdb.RADIO,
+	["jukebox"] = v_furnitureusehelperdb.RADIO,
+	["dj"] = v_furnitureusehelperdb.RADIO,
+	["gingerbread_jukebox"] = v_furnitureusehelperdb.RADIO,
+	["teleporter"] = v_furnitureusehelperdb.TELEPORTER("SkyCastle", "MainDoor"),
+	["magicalshard"] = v_furnitureusehelperdb.MAGICALSHARD,
+	["basicdoor"] = v_furnitureusehelperdb.INTERIOR_DOOR(),
+	["fancydoor"] = v_furnitureusehelperdb.INTERIOR_DOOR(),
+	["glassdoor"] = v_furnitureusehelperdb.INTERIOR_DOOR(),
+	["woodendoor"] = v_furnitureusehelperdb.INTERIOR_DOOR(),
+	["normaldoor"] = v_furnitureusehelperdb.INTERIOR_DOOR(),
+	["superglassdoor"] = v_furnitureusehelperdb.INTERIOR_DOOR(),
+	["speedcauldron"] = v_furnitureusehelperdb.CAULDRON("speedcauldron"),
+	["bigheadcauldron"] = v_furnitureusehelperdb.CAULDRON("bigheadcauldron"),
+	["antigravcauldron"] = v_furnitureusehelperdb.CAULDRON("antigravcauldron"),
+	["pizzadough"] = v_furnitureusehelperdb.GRAB_ITEM("food", "pizza"),
+	["donuts"] = v_furnitureusehelperdb.GRAB_ITEM("food", "donut"),
+	["vanilla_icing"] = v_furnitureusehelperdb.ADD_TOPPING("donut", "vanilla_icing"),
+	["strawberry_icing"] = v_furnitureusehelperdb.ADD_TOPPING("donut", "strawberry_icing"),
+	["chocolate_icing"] = v_furnitureusehelperdb.ADD_TOPPING("donut", "chocolate_icing"),
+	["peppers_topping"] = v_furnitureusehelperdb.ADD_TOPPING("pizza", "peppers"),
+	["cheese_topping"] = v_furnitureusehelperdb.ADD_TOPPING("pizza", "cheese"),
+	["tomato_topping"] = v_furnitureusehelperdb.ADD_TOPPING("pizza", "tomato_sauce"),
+	["pepperoni_topping"] = v_furnitureusehelperdb.ADD_TOPPING("pizza", "pepperoni"),
+	["pizzaoven"] = v_furnitureusehelperdb.BAKE_ITEM("pizza"),
+	["donut_oven"] = v_furnitureusehelperdb.BAKE_ITEM("donut"),
+	["cashregister"] = v_furnitureusehelperdb.CASH_REGISTER,
+	["golden_cash_register"] = v_furnitureusehelperdb.CASH_REGISTER,
+	["age_o_matic"] = {
+		["render"] = function(_, arg2)
+			-- upvalues: (copy) v_u_load
+			local v_u_uimanager = v_u_load("UIManager")
+			local v_u_routerclient = v_u_load("RouterClient")
+			local v_u_clientdata = v_u_load("ClientData")
+			coroutine.wrap(function()
+				-- upvalues: (copy) arg2
+				local v1 = 0
+				while true do
+					if v1 % 2 == 0 then
+						for _, v2 in pairs(arg2.Machine.NeonParts:GetChildren()) do
+							v2.Color = Color3.fromRGB(174, 123, 161)
+						end
+					else
+						for _, v3 in pairs(arg2.Machine.NeonParts:GetChildren()) do
+							v3.Color = Color3.fromRGB(82, 124, 174)
+						end
+					end
+					v1 = v1 + 1
+					wait(0.5)
+					if arg2 == nil or arg2.Parent == nil then
+						return
+					end
+				end
+			end)()
+			local v_u1 = false
+			arg2.Machine.TouchBrick.Touched:connect(function(arg1)
+				-- upvalues: (ref) v_u1, (copy) v_u_uimanager, (copy) v_u_clientdata, (copy) v_u_routerclient
+				if game.Players.LocalPlayer.Character == nil then
+					return
+				elseif arg1:IsDescendantOf(game.Players.LocalPlayer.Character) then
+					if v_u1 then
+						return
+					else
+						v_u1 = true
+						local v_dialog = v_u_uimanager.apps.DialogApp:dialog({
+							["dialog_type"] = "RoleChooserDialog"
+						})
+						if v_dialog == v_u_clientdata.get("team") then
+							wait(5)
+							v_u1 = false
+						else
+							v_u_uimanager.apps.TransitionsApp:transition({
+								["length"] = 0.75,
+								["start_transparency"] = 1,
+								["end_transparency"] = 0
+							})
+							v_u_routerclient.get("TeamAPI/ChooseTeam"):InvokeServer(v_dialog, {
+								["dont_send_back_home"] = true,
+								["source_for_logging"] = "age_o_matic"
+							})
+							v_u_uimanager.apps.TransitionsApp:transition({
+								["length"] = 0.75,
+								["start_transparency"] = 0,
+								["end_transparency"] = 1
+							})
+							wait(5)
+							v_u1 = false
+						end
+					end
+				else
+					return
+				end
+			end)
+		end
+	},
+	["human_cannon"] = {
+		["use_text"] = "Use",
+		["use_permissions"] = "EVERYONE",
+		["caregiver_assist"] = true,
+		["server_use"] = function(_, arg2, arg3, _, _, arg6, _)
+			-- upvalues: (copy) v_u_load
+			local v_get = v_u_load("CharacterWrapper").get(arg6)
+			if v_get then
+				v_get.state_manager:exit_all_states()
+				if not arg2.occupied then
+					arg2.occupied = true
+					arg3()
+					wait(3)
+					arg2.occupied = false
+				end
+			else
+				return
+			end
+		end,
+		["render"] = function(arg1, arg2)
+			local v1 = arg1.occupied or false
+			for _, v2 in pairs(arg2.Particles:GetChildren()) do
+				v2.Enabled = v1
+			end
+		end,
+		["client_use"] = function(_, _, arg3, arg4)
+			-- upvalues: (copy) v_u_load
+			local v_u_charwrapperclient = v_u_load("CharWrapperClient")
+			if arg4 and arg4:FindFirstChild("HumanoidRootPart") then
+				local v_u_cframe = arg3.Dummy.HumanoidRootPart.CFrame
+				arg4.PrimaryPart = arg4.HumanoidRootPart
+				arg4:SetPrimaryPartCFrame(v_u_cframe)
+				local v_u_bodyposition = Instance.new("BodyPosition")
+				v_u_bodyposition.MaxForce = Vector3.new(inf, inf, inf)
+				v_u_bodyposition.Position = v_u_cframe.p
+				v_u_bodyposition.Parent = arg4.HumanoidRootPart
+				local v_u_bodygyro = Instance.new("BodyGyro")
+				v_u_bodygyro.MaxTorque = Vector3.new(inf, inf, inf)
+				v_u_bodygyro.CFrame = v_u_cframe
+				v_u_bodygyro.Parent = arg4.HumanoidRootPart
+				delay(3, function()
+					-- upvalues: (copy) v_u_bodyposition, (copy) v_u_bodygyro, (copy) v_u_charwrapperclient, (copy) arg4, (copy) v_u_cframe
+					v_u_bodyposition:Destroy()
+					v_u_bodygyro:Destroy()
+					if v_u_charwrapperclient.is_non_player(arg4) then
+						arg4.Humanoid.Sit = true
+					end
+					arg4.HumanoidRootPart.Velocity = (v_u_cframe * CFrame.Angles(1.5707963267948966, 0, 0)).lookVector * 300
+				end)
+			end
+		end
+	},
+	["confetti_cannon"] = {
+		["use_text"] = "Use",
+		["use_permissions"] = "EVERYONE",
+		["render"] = function(arg1, arg2, _, arg4, arg5)
+			arg2.TouchBlock.Touched:connect(function(arg1)
+				-- upvalues: (copy) arg5
+				if arg1.Parent == game.Players.LocalPlayer.Character then
+					if tick() - (arg5.last_used or 0) >= 2 then
+						arg5.last_used = tick()
+						arg5:use(game.Players.LocalPlayer.Character)
+					end
+				else
+					return
+				end
+			end)
+			if arg4 then
+				arg4 = (arg4.temp_state or 0) ~= (arg1.temp_state or 0)
+			end
+			if arg4 then
+				if math.random(1, 10) == 1 then
+					arg2.ConfettiFail.Cloud1:Emit(10)
+					arg2.ConfettiFail.Cloud2:Emit(10)
+					arg2.ConfettiFail.FailBlast:Emit(40)
+					return
+				end
+				for v1 = 1, 9 do
+					arg2.ConfettiBlast["Blast" .. v1]:Emit(15)
+				end
+				arg2.ConfettiBlast.Cloud1:Emit(10)
+				arg2.ConfettiBlast.Cloud2:Emit(10)
+				arg2.ConfettiBlast.BlastPretty:Emit(30)
+			end
+		end,
+		["server_use"] = function(_, arg2, _)
+			arg2.temp_state = (arg2.temp_state or 0) + 1
+		end
+	},
+	["generic_seat"] = v_furnitureusehelperdb.BASIC_FURNITURE({}),
+	["generic_baby_seat"] = v_furnitureusehelperdb.BASIC_FURNITURE({
+		["team_whitelist"] = { "Pets", "Babies", "Dolls" }
+	}),
+	["generic_bed"] = v_furnitureusehelperdb.BASIC_FURNITURE({
+		["use_text"] = "Sleep",
+		["animation"] = {
+			["Babies"] = "BabySleepOnBack",
+			["Parents"] = "LayInBed",
+			["Pets"] = "sleep",
+			["Dolls"] = "sleep"
+		},
+		["char_offset"] = {
+			["Babies"] = CFrame.new(0, -0.3, 1.25),
+			["Pets"] = CFrame.new(0, -0.3, 0),
+			["Dolls"] = CFrame.new(0, -0.3, 1.25) * CFrame.fromAxisAngle(Vector3.new(0, 1, 0), 3.141592653589793)
+		},
+		["ailment_to_boost"] = { "sleepy", v_u_sharedconstants.full_sleep_duration }
+	}),
+	["generic_sleeping_bag"] = v_furnitureusehelperdb.BASIC_FURNITURE({
+		["use_text"] = "Sleep",
+		["animation"] = {
+			["Babies"] = "BabySleepOnBack",
+			["Parents"] = "BabySleepOnBack",
+			["Pets"] = "sleep",
+			["Dolls"] = "sleep"
+		},
+		["ailment_to_boost"] = { "sleepy", v_u_sharedconstants.full_sleep_duration }
+	}),
+	["generic_bathtub"] = v_furnitureusehelperdb.BASIC_FURNITURE({
+		["use_text"] = "Take Bath",
+		["ailment_to_boost"] = { "dirty", v_u_sharedconstants.full_bath_duration }
+	}),
+	["pet_bathtub"] = v_furnitureusehelperdb.BASIC_FURNITURE({
+		["use_text"] = "Take Bath",
+		["ailment_to_boost"] = { "dirty", v_u_sharedconstants.full_bath_duration },
+		["team_whitelist"] = { "Pets", "Babies", "Dolls" }
+	}),
+	["generic_crib"] = v_furnitureusehelperdb.BASIC_FURNITURE({
+		["use_text"] = "Sleep",
+		["animation"] = {
+			["Babies"] = "BabySleepOnBack",
+			["Pets"] = "sleep",
+			["Dolls"] = "sleep"
+		},
+		["team_whitelist"] = { "Babies", "Pets", "Dolls" },
+		["char_offset"] = {
+			["Pets"] = CFrame.new(0, 0, 0.5)
+		},
+		["ailment_to_boost"] = { "sleepy", v_u_sharedconstants.full_sleep_duration }
+	}),
+	["generic_shower"] = v_furnitureusehelperdb.GENERIC_SHOWER(),
+	["generic_water_bowl"] = v_furnitureusehelperdb.BASIC_FURNITURE({
+		["use_id"] = "generic_water_bowl",
+		["use_text"] = "Drink",
+		["animation"] = "eating",
+		["team_whitelist"] = { "Pets" },
+		["ailment_to_boost"] = { "thirsty", v_u_sharedconstants.full_water_bowl_drink_duration }
+	}),
+	["generic_food_bowl"] = v_furnitureusehelperdb.BASIC_FURNITURE({
+		["use_id"] = "generic_food_bowl",
+		["use_text"] = "Eat",
+		["animation"] = "eating",
+		["team_whitelist"] = { "Pets" },
+		["ailment_to_boost"] = { "hungry", v_u_sharedconstants.full_food_bowl_drink_duration }
+	}),
+	["generic_toilet"] = v_furnitureusehelperdb.BASIC_FURNITURE({
+		["use_text"] = "Use",
+		["team_whitelist"] = { "Pets", "Dolls" },
+		["ailment_to_boost"] = { "toilet", v_u_sharedconstants.full_toilet_duration }
+	}),
+	["piano"] = v_furnitureusehelperdb.BASIC_FURNITURE({
+		["use_text"] = "Play Piano",
+		["animation"] = "PlayPiano",
+		["ailment_to_boost"] = { "bored", 20 }
+	}),
+	["curvedchair"] = v_furnitureusehelperdb.BASIC_FURNITURE({
+		["animation"] = "Sit1"
+	}),
+	["loungechair"] = v_furnitureusehelperdb.BASIC_FURNITURE({
+		["animation"] = "Sit2"
+	}),
+	["highchair"] = v_furnitureusehelperdb.BASIC_FURNITURE({
+		["team_whitelist"] = { "Babies", "Dolls" }
+	}),
+	["hospitalbed"] = v_furnitureusehelperdb.BASIC_FURNITURE({
+		["use_text"] = "Sit To Heal",
+		["animation"] = "LayInBed",
+		["ailment_to_boost"] = { "sick", v_u_sharedconstants.full_sleep_duration }
+	}),
+	["campfire"] = {
+		["render"] = function(_, arg2)
+			game:GetService("CollectionService"):AddTag(arg2:FindFirstChild("Primary"), "CampfirePart")
+		end
+	},
+	["largetent"] = v_furnitureusehelperdb.TENT,
+	["rolling_ball"] = {
+		["use_text"] = function(arg1)
+			return arg1.activated and "Reset" or "Activate"
+		end,
+		["client_use"] = function() end,
+		["server_use"] = function(_, arg2)
+			arg2.activated = not arg2.activated
+		end,
+		["render"] = function(arg1, arg2)
+			if arg1.activated then
+				local v_specialparts = arg2:FindFirstChild("SpecialParts")
+				if v_specialparts then
+					v_specialparts = arg2.SpecialParts:FindFirstChild("Ball")
+				end
+				v_specialparts.Anchored = false
+				v_specialparts.Velocity = v_specialparts.CFrame.LookVector * 50
+			end
+		end
+	},
+	["floating_balloon"] = {
+		["use_text"] = function(arg1)
+			return arg1.activated and "Reset" or "Activate"
+		end,
+		["client_use"] = function() end,
+		["server_use"] = function(_, arg2)
+			arg2.activated = not arg2.activated
+		end,
+		["post_render"] = function(arg1, arg2)
+			if arg1.activated then
+				local v_u_balloon = arg2.Balloon
+				for _, v1 in pairs(v_u_balloon:GetDescendants()) do
+					if v1:IsA("BasePart") then
+						local v_weldconstraint = Instance.new("WeldConstraint")
+						v_weldconstraint.Part0 = v_u_balloon.Carriage
+						v_weldconstraint.Part1 = v1
+						v_weldconstraint.Parent = v_u_balloon.Carriage
+						v1.Anchored = false
+					end
+				end
+				local v_u_bodyvelocity = Instance.new("BodyVelocity")
+				v_u_bodyvelocity.MaxForce = Vector3.new(80000, 80000, 80000)
+				v_u_bodyvelocity.Velocity = Vector3.new()
+				v_u_bodyvelocity.Parent = v_u_balloon.Carriage
+				local v_u_bodygyro = Instance.new("BodyGyro")
+				v_u_bodygyro.MaxTorque = Vector3.new(inf, inf, inf)
+				v_u_bodygyro.CFrame = CFrame.new()
+				v_u_bodygyro.Parent = v_u_balloon.Carriage
+				coroutine.wrap(function()
+					-- upvalues: (copy) arg2, (copy) v_u_balloon, (copy) v_u_bodyvelocity, (copy) v_u_bodygyro
+					local v1 = true
+					while arg2.Parent do
+						if v_u_balloon.Carriage.Velocity.Magnitude < 2 then
+							local v_random = math.random(-100, 100)
+							local v_new = Vector3.new(v_random, v1 and math.random(20, 100) or math.random(-100, 100), math.random(-100, 100))
+							v_u_bodyvelocity.Velocity = (v_new.Magnitude == 0 and Vector3.new(1, 0, 0) or v_new).Unit * (4 + (math.random() - 0.5) * 2)
+							local v_new = Vector3.new()
+							v_u_bodygyro.CFrame = CFrame.new(v_new, (Vector3.new(UNNAMED_1612048735624.X, 0, UNNAMED_1612048735624.Z))) * CFrame.Angles(0, -1.5707963267948966, 0)
+							v1 = false
+						end
+						wait(0.2)
+					end
+				end)()
+			end
+		end
+	},
+	["build_with_friends"] = {
+		["render"] = function(_, arg2, _, _, arg5)
+			-- upvalues: (copy) v_u_load, (copy) v_u_sharedconstants
+			local v_u_stringutil = v_u_load("StringUtil")
+			local v_interactionsengine = v_u_load("InteractionsEngine")
+			local v_u_clientdata = v_u_load("ClientData")
+			local v_u_houseclient = v_u_load("HouseClient")
+			local v_maid = v_u_load("Maid")
+			local v_u_player = arg5.props.player
+			arg5.workbench_maid = v_maid.new()
+			local v1 = {
+				["part"] = arg2.UseBlock,
+				["on_selected"] = {
+					{
+						["text"] = function()
+							-- upvalues: (copy) v_u_houseclient
+							return v_u_houseclient.get_current_house_coop().locked and "Set Enabled" or "Set Disabled"
+						end,
+						["on_selected"] = function()
+							-- upvalues: (ref) v_u_load, (copy) v_u_houseclient
+							local v_routerclient = v_u_load("RouterClient")
+							local v_get_current_house_coop = v_u_houseclient.get_current_house_coop()
+							v_routerclient.get("HousingAPI/CoopSetLocked"):InvokeServer(not v_get_current_house_coop.locked)
+						end
+					},
+					{
+						["text"] = "Set Budget",
+						["on_selected"] = function()
+							-- upvalues: (ref) v_u_load, (copy) v_u_clientdata, (copy) v_u_player, (ref) v_u_sharedconstants, (copy) v_u_stringutil
+							local v_uimanager = v_u_load("UIManager")
+							local v_routerclient = v_u_load("RouterClient")
+							local v_money = v_u_clientdata.get("money")
+							local v1 = {
+								["dialog_type"] = "CountDialog",
+								["increment"] = 100,
+								["min"] = 0,
+								["max"] = math.clamp(v_u_clientdata.get_server(v_u_player, "housing_coop").budget + v_money, 0, v_u_sharedconstants.coop_building_max_budget),
+								["default"] = UNNAMED_1612054537224,
+								["text"] = "Set new budget (limit is $" .. v_u_stringutil.add_commas_to_number(v_u_sharedconstants.coop_building_max_budget) .. "):",
+								["right"] = "Deposit",
+								["allow_nil"] = true
+							}
+							local v_dialog = v_uimanager.apps.DialogApp:dialog(v1)
+							if v_dialog then
+								v_dialog = tonumber(v_dialog)
+							end
+							if v_dialog then
+								v_routerclient.get("HousingAPI/CoopSetBudget"):FireServer(v_dialog)
+							end
+						end
+					},
+					{
+						["text"] = "Add Builder",
+						["on_selected"] = function()
+							-- upvalues: (ref) v_u_load, (copy) v_u_clientdata, (copy) v_u_player, (ref) v_u_sharedconstants, (copy) v_u_stringutil
+							local v_uimanager = v_u_load("UIManager")
+							local v_tableutil = v_u_load("TableUtil")
+							local v_routerclient = v_u_load("RouterClient")
+							local v_get_server = v_u_clientdata.get_server(v_u_player, "housing_coop")
+							local v1 = v_get_server and (v_get_server.players or {}) or {}
+							local v2 = v_get_server and v_get_server.locked or false
+							if #v1 >= v_u_sharedconstants.coop_building_max_players then
+								v_uimanager.apps.DialogApp:dialog({
+									["text"] = "You can\'t add more than " .. v_u_stringutil.add_commas_to_number(v_u_sharedconstants.coop_building_max_players) .. " players! Remove one first!",
+									["button"] = "Okay"
+								})
+							else
+								local v_choose_player_dialog = v_uimanager.apps.PlayerChooserApp:choose_player_dialog({
+									["categories"] = { "family", "playing_friends", "all" },
+									["title_text"] = "ADD BUILDER",
+									["button_text"] = "Add",
+									["blacklist"] = v_tableutil.combine(v1, { game.Players.LocalPlayer })
+								})
+								if v_choose_player_dialog then
+									if #v1 == 0 and v2 then
+										v_routerclient.get("HousingAPI/CoopSetLocked"):InvokeServer(false)
+									end
+									v_routerclient.get("HousingAPI/CoopAddPlayer"):FireServer(v_choose_player_dialog)
+								end
+							end
+						end
+					},
+					{
+						["text"] = "Remove Builder",
+						["on_selected"] = function()
+							-- upvalues: (ref) v_u_load, (copy) v_u_clientdata, (copy) v_u_player
+							local v_uimanager = v_u_load("UIManager")
+							local v_routerclient = v_u_load("RouterClient")
+							local v_get_server = v_u_clientdata.get_server(v_u_player, "housing_coop")
+							local v_choose_player_dialog = v_uimanager.apps.PlayerChooserApp:choose_player_dialog({
+								["categories"] = {
+									{
+										["players"] = v_get_server and v_get_server.players or {}
+									}
+								},
+								["title_text"] = "REMOVE BUILDER",
+								["button_text"] = "Remove",
+								["bottom_button_text"] = "Remove All Builders"
+							})
+							if v_choose_player_dialog == "Remove All Builders" then
+								v_routerclient.get("HousingAPI/CoopRemoveAllPlayers"):FireServer()
+							elseif v_choose_player_dialog then
+								v_routerclient.get("HousingAPI/CoopRemovePlayer"):FireServer(v_choose_player_dialog)
+							end
+						end
+					},
+					{
+						["text"] = "Retrieve Budget",
+						["on_selected"] = function()
+							-- upvalues: (ref) v_u_load
+							v_u_load("RouterClient").get("HousingAPI/CoopSetBudget"):FireServer(0)
+						end
+					}
+				},
+				["is_visible"] = function()
+					-- upvalues: (ref) v_u_load, (copy) v_u_player
+					local v_clientstore = v_u_load("ClientStore")
+					local v_platformm = v_u_load("PlatformM")
+					local v_uimanager = v_u_load("UIManager")
+					local v_get_platform = v_platformm.get_platform()
+					if v_u_player == game.Players.LocalPlayer then
+						local v_house_editor_state = v_clientstore.store:getState().house_editor_state
+						local v_is_selecting = v_uimanager.apps.FurnitureSelectorApp:is_selecting()
+						local v1 = v_house_editor_state ~= "Main" and v_house_editor_state ~= "Disabled" and (v_house_editor_state ~= "ViewingListedHouse" and not v_is_selecting)
+						if v1 then
+							if v_get_platform == v_platformm.platform.phone then
+								v1 = false
+							else
+								v1 = v_get_platform ~= v_platformm.platform.tablet
+							end
+						end
+						return v1
+					end
+				end
+			}
+			arg5.workbench_maid.interaction = v_interactionsengine:register(v1)
+			local function v_u2()
+				-- upvalues: (copy) arg2, (copy) v_u_clientdata, (copy) v_u_player
+				local v_indicator = arg2:FindFirstChild("Indicator")
+				if v_indicator then
+					v_indicator = v_indicator:FindFirstChild("HalfBall")
+				end
+				if v_indicator then
+					v_indicator.Color = v_u_clientdata.get_server(v_u_player, "housing_coop").locked and Color3.fromRGB(255, 0, 0) or Color3.fromRGB(0, 255, 0)
+				end
+			end
+			local v_budgettext = arg2:FindFirstChild("BudgetText", true)
+			if v_budgettext then
+				local v_get_server = v_u_clientdata.get_server(v_u_player, "housing_coop")
+				v_budgettext.Text = v_u_stringutil.add_commas_to_number(v_get_server.budget)
+			end
+			v_u2()
+			local v_playertext = arg2:FindFirstChild("PlayerText", true)
+			if v_playertext then
+				local v_get_server = v_u_clientdata.get_server(v_u_player, "housing_coop")
+				v_playertext.Text = v_u_stringutil.add_commas_to_number(#v_get_server.players)
+			end
+			arg5.workbench_maid.data_hook = v_u_houseclient.housing_coop_changed:Connect(function(arg1, _, _)
+				-- upvalues: (copy) v_u_player, (copy) arg2, (copy) v_u_clientdata, (copy) v_u_stringutil, (copy) v_u2
+				if arg1 == v_u_player then
+					local v_budgettext = arg2:FindFirstChild("BudgetText", true)
+					if v_budgettext then
+						local v_get_server = v_u_clientdata.get_server(v_u_player, "housing_coop")
+						v_budgettext.Text = v_u_stringutil.add_commas_to_number(v_get_server.budget)
+					end
+					v_u2()
+					local v_playertext = arg2:FindFirstChild("PlayerText", true)
+					if v_playertext then
+						local v_get_server = v_u_clientdata.get_server(v_u_player, "housing_coop")
+						v_playertext.Text = v_u_stringutil.add_commas_to_number(#v_get_server.players)
+					end
+				else
+					return
+				end
+			end)
+		end,
+		["unrender"] = function(_, _, _, arg4)
+			if arg4.workbench_maid then
+				arg4.workbench_maid:Destroy()
+			end
+		end
+	},
+	["pet_training_tunnel"] = v_furnitureusehelperdb.PET_PATH_ANIM("Use Tunnel"),
+	["pet_training_tunnel_flipped"] = v_furnitureusehelperdb.PET_PATH_ANIM("Use Tunnel"),
+	["pet_training_bar_jump"] = v_furnitureusehelperdb.PET_PATH_ANIM("Use Bar Jump"),
+	["pet_training_weave"] = v_furnitureusehelperdb.PET_PATH_ANIM("Use Weave"),
+	["tiki_torch"] = v_furnitureusehelperdb.FIREPLACE("tiki_torch"),
+	["coffee_maker"] = v_furnitureusehelperdb.GRAB_ITEM("food", "coffee_paper_cup"),
+	["water_cooler"] = v_furnitureusehelperdb.GRAB_ITEM("food", "water_paper_cup"),
+	["voting_paddle"] = v_furnitureusehelperdb.GRAB_ITEM("toys", "voting_paddle", 1),
+	["office_chair"] = v_furnitureusehelperdb.BASIC_FURNITURE({
+		["animation"] = "Sit1"
+	}),
+	["rocking_crib"] = v_furnitureusehelperdb.BASIC_FURNITURE({
+		["use_text"] = "Sleep",
+		["animation"] = {
+			["Babies"] = "BabySleepOnBack",
+			["Pets"] = "sleep",
+			["Dolls"] = "sleep"
+		},
+		["team_whitelist"] = { "Babies", "Pets", "Dolls" },
+		["char_offset"] = {
+			["Pets"] = CFrame.new(0, 0, 0.5)
+		},
+		["ailment_to_boost"] = { "sleepy", v_u_sharedconstants.full_sleep_duration }
+	}),
+	["cloud_chair"] = v_furnitureusehelperdb.BASIC_FURNITURE({
+		["animation"] = "Sit1"
+	}),
+	["unicorn_lamp"] = v_furnitureusehelperdb.LIGHT("unicorn_lamp"),
+	["penguin_lamp"] = v_furnitureusehelperdb.LIGHT("penguin_lamp"),
+	["puppy_high_chair"] = v_furnitureusehelperdb.BASIC_FURNITURE({
+		["team_whitelist"] = { "Pets" }
+	}),
+	["cloud_bed"] = v_furnitureusehelperdb.BASIC_FURNITURE({
+		["use_text"] = "Sleep",
+		["animation"] = "LayInBed",
+		["team_whitelist"] = { "Parents" }
+	}),
+	["tombstone"] = v_furnitureusehelperdb.DRAWING_BOARD("RIP", 40),
+	["cloud_tv"] = v_furnitureusehelperdb.TV_SCREEN("cloud_tv"),
+	["neon_sign"] = v_furnitureusehelperdb.THREEDTEXT_SIGN({
+		["font_id"] = "LobsterTwoBold",
+		["scale"] = 2.4,
+		["thickness"] = 0.2,
+		["max_length"] = 16,
+		["default_text"] = "Welcome",
+		["empty_text"] = "???",
+		["material"] = Enum.Material.Neon,
+		["default_color"] = Color3.fromRGB(255, 0, 191),
+		["emit_light"] = true
+	}),
+	["rustic_sign"] = v_furnitureusehelperdb.THREEDTEXT_SIGN({
+		["font_id"] = "AlfaSlabOneRegular",
+		["scale"] = 2.4,
+		["thickness"] = 0.2,
+		["max_length"] = 16,
+		["default_text"] = "Howdy!",
+		["empty_text"] = "???",
+		["material"] = Enum.Material.WoodPlanks,
+		["default_color"] = Color3.fromRGB(204, 142, 105),
+		["emit_light"] = false
+	}),
+	["modern_sign"] = v_furnitureusehelperdb.THREEDTEXT_SIGN({
+		["font_id"] = "InterExtraBold",
+		["scale"] = 2.4,
+		["thickness"] = 0.2,
+		["max_length"] = 16,
+		["default_text"] = "Hello.",
+		["empty_text"] = "???",
+		["material"] = Enum.Material.SmoothPlastic,
+		["default_color"] = Color3.fromRGB(27, 42, 53),
+		["emit_light"] = false
+	}),
+	["green_tea_cup"] = v_furnitureusehelperdb.TEA_CUP("green_tea_cup"),
+	["green_tea_kettle"] = v_furnitureusehelperdb.TEA_KETTLE("GreenTeaPour"),
+	["oolong_tea_cup"] = v_furnitureusehelperdb.TEA_CUP("oolong_tea_cup"),
+	["oolong_tea_kettle"] = v_furnitureusehelperdb.TEA_KETTLE("OolongTeaPour"),
+	["jasmine_tea_cup"] = v_furnitureusehelperdb.TEA_CUP("jasmine_tea_cup"),
+	["jasmine_tea_kettle"] = v_furnitureusehelperdb.TEA_KETTLE("JasmineTeaPour"),
+	["modern_feature_tv"] = v_furnitureusehelperdb.TV_SCREEN("modern_feature_tv"),
+	["modern_lamp"] = v_furnitureusehelperdb.LIGHT("modern_lamp"),
+	["sleek_floor_lamp"] = v_furnitureusehelperdb.LIGHT("sleek_floor_lamp"),
+	["barrel_tv"] = v_furnitureusehelperdb.TV_SCREEN("barrel_tv"),
+	["pirate_jukebox"] = v_furnitureusehelperdb.RADIO,
+	["cerberus"] = v_furnitureusehelperdb.GAMEPASS_PET("cerberus", {
+		["talking_to_anim"] = v_u_inventorydb.pets.cerberus.anims.idle,
+		["idle_anim"] = v_u_inventorydb.pets.cerberus.anims.idle
+	}),
+	["robo_dog"] = v_furnitureusehelperdb.GAMEPASS_PET("robo_dog", {
+		["talking_to_anim"] = v_u_inventorydb.pets.robo_dog.anims.idle,
+		["idle_anim"] = v_u_inventorydb.pets.robo_dog.anims.idle
+	}),
+	["snowflake"] = {
+		["post_render"] = function(_, arg2)
+			-- upvalues: (copy) v_u_animationmanager
+			local v_u_random = math.random(1, 3)
+			local v_u_random = math.random(1, 3)
+			local v_u1 = {}
+			for v2 = 1, 3 do
+				v_u1[v2] = arg2.AnimationController:LoadAnimation(v_u_animationmanager.get_track("SnowflakeIdle" .. v2))
+				v_u1[v2].DidLoop:Connect(function()
+					-- upvalues: (ref) v_u_random, (copy) v_u1, (ref) v_u_random
+					if v_u_random - 1 <= 0 then
+						v_u_random = math.random(1, 3)
+						v_u1[v_u_random]:Stop(1)
+						v_u1[v_u_random % #v_u1 + 1]:Play(1)
+					end
+				end)
+			end
+			v_u1[v_u_random]:Play()
+		end
+	},
+	["ice_flower"] = {
+		["post_render"] = function(_, arg2)
+			-- upvalues: (copy) v_u_animationmanager
+			local v_new = Random.new()
+			local v_loadanimation = arg2.AnimationController:LoadAnimation(v_u_animationmanager.get_track("SnowFlowerIdle" .. math.random(1, 3)))
+			v_loadanimation.TimePosition = v_new:NextNumber(0, v_loadanimation.Length)
+			v_loadanimation:Play()
+		end
+	},
+	["lacquer_dragon_lamp"] = v_furnitureusehelperdb.LIGHT("lacquer_dragon_lamp"),
+	["red_squirrel"] = v_furnitureusehelperdb.GAMEPASS_PET("red_squirrel", {
+		["talking_to_anim"] = v_u_inventorydb.pets.red_squirrel.anims.sit,
+		["idle_anim"] = v_u_inventorydb.pets.red_squirrel.anims.sit
+	}),
+	["cobra"] = v_furnitureusehelperdb.GAMEPASS_PET("cobra", {
+		["talking_to_anim"] = v_u_inventorydb.pets.cobra.anims.idle,
+		["idle_anim"] = v_u_inventorydb.pets.cobra.anims.idle
+	}),
+	["axolotl"] = v_furnitureusehelperdb.GAMEPASS_PET("axolotl", {
+		["talking_to_anim"] = v_u_inventorydb.pets.axolotl.anims.idle,
+		["idle_anim"] = v_u_inventorydb.pets.axolotl.anims.idle
+	}),
+	["tree_lamp"] = v_furnitureusehelperdb.LIGHT("tree_lamp"),
+	["baby_shop_wall_sconce"] = v_furnitureusehelperdb.LIGHT("baby_shop_wall_sconce"),
+	["small_cloud_light"] = v_furnitureusehelperdb.LIGHT("small_cloud_light"),
+	["large_cloud_light"] = v_furnitureusehelperdb.LIGHT("large_cloud_light"),
+	["scary_2021_scary_branch_mounted_lantern"] = v_furnitureusehelperdb.COLORABLE_LIGHT("scary_2021_scary_branch_mounted_lantern", {
+		["default_color"] = Color3.fromRGB(218, 102, 102)
+	}),
+	["scary_2021_scary_pillar_mounted_lantern"] = v_furnitureusehelperdb.COLORABLE_LIGHT("scary_2021_scary_pillar_mounted_lantern", {
+		["default_color"] = Color3.fromRGB(218, 102, 102)
+	}),
+	["scary_2021_scary_wall_mounted_lantern"] = v_furnitureusehelperdb.COLORABLE_LIGHT("scary_2021_scary_wall_mounted_lantern", {
+		["default_color"] = Color3.fromRGB(218, 102, 102)
+	}),
+	["desert_2022_bastet"] = v_furnitureusehelperdb.NPC_SIMPLE("desert_2022_bastet"),
+	["desert_2022_abyssinian_cat"] = v_furnitureusehelperdb.CURRENCY_PET("desert_2022_abyssinian_cat", {
+		["idle_anim"] = v_u_inventorydb.pets.desert_2022_abyssinian_cat.anims.idle,
+		["talking_to_anim"] = v_u_inventorydb.pets.desert_2022_abyssinian_cat.anims.idle
+	}),
+	["lit_island_tree"] = v_furnitureusehelperdb.COLORABLE_LIGHT("lit_island_tree", {
+		["default_color"] = Color3.fromRGB(213, 122, 77)
+	}),
+	["driftwood_lamp"] = v_furnitureusehelperdb.LIGHT_WITH_PARTICLES("driftwood_lamp"),
+	["driftwood_hanginglamp"] = v_furnitureusehelperdb.LIGHT_WITH_PARTICLES("driftwood_hanginglamp"),
+	["woodland_2022_marshmallow_stand"] = v_furnitureusehelperdb.GRAB_ITEM("food", "marshmallow_on_a_stick"),
+	["space_house_2022_light"] = v_furnitureusehelperdb.COLORABLE_LIGHT("space_house_2022_light", {
+		["default_color"] = Color3.fromRGB(105, 87, 194)
+	}),
+	["space_house_2022_shower"] = v_furnitureusehelperdb.SHOWER_WITH_FADING_DOOR(),
+	["space_house_2022_capricorn"] = v_furnitureusehelperdb.GAMEPASS_PET("space_house_2022_capricorn", {
+		["idle_anim"] = v_u_inventorydb.pets.space_house_2022_capricorn.anims.idle,
+		["talking_to_anim"] = v_u_inventorydb.pets.space_house_2022_capricorn.anims.idle,
+		["gamepass_id"] = "space_bundle_2022"
+	}),
+	["random_pets_2022_winged_horse"] = v_furnitureusehelperdb.GAMEPASS_PET("random_pets_2022_winged_horse", {
+		["talking_to_anim"] = v_u_inventorydb.pets.random_pets_2022_winged_horse.anims.idle,
+		["idle_anim"] = v_u_inventorydb.pets.random_pets_2022_winged_horse.anims.idle
+	}),
+	["snow_2022_aurora"] = v_furnitureusehelperdb.NPC_SIMPLE("snow_2022_aurora"),
+	["snow_2022_ribbon_seal"] = v_furnitureusehelperdb.CURRENCY_PET("snow_2022_ribbon_seal", {
+		["idle_anim"] = v_u_inventorydb.pets.snow_2022_ribbon_seal.anims.idle,
+		["talking_to_anim"] = v_u_inventorydb.pets.snow_2022_ribbon_seal.anims.idle
+	}),
+	["ice_cream_refresh_2022_king_penguin"] = v_furnitureusehelperdb.IDLE_PET("ice_cream_refresh_2022_king_penguin", {
+		["talking_to_anim"] = v_u_inventorydb.pets.ice_cream_refresh_2022_king_penguin.anims.idle,
+		["idle_anim"] = v_u_inventorydb.pets.ice_cream_refresh_2022_king_penguin.anims.idle
+	}),
+	["ice_cream_refresh_2022_golden_king_penguin"] = v_furnitureusehelperdb.IDLE_PET("ice_cream_refresh_2022_golden_king_penguin", {
+		["talking_to_anim"] = v_u_inventorydb.pets.ice_cream_refresh_2022_golden_king_penguin.anims.idle,
+		["idle_anim"] = v_u_inventorydb.pets.ice_cream_refresh_2022_golden_king_penguin.anims.idle
+	}),
+	["ice_cream_refresh_2022_diamond_king_penguin"] = v_furnitureusehelperdb.IDLE_PET("ice_cream_refresh_2022_diamond_king_penguin", {
+		["talking_to_anim"] = v_u_inventorydb.pets.ice_cream_refresh_2022_diamond_king_penguin.anims.idle,
+		["idle_anim"] = v_u_inventorydb.pets.ice_cream_refresh_2022_diamond_king_penguin.anims.idle
+	}),
+	["vip_2022_chow_chow_light_brown"] = v_furnitureusehelperdb.NPC_SIMPLE("hide_name", {
+		["idle_anim"] = v_u_inventorydb.pets.vip_2022_chow_chow_black.anims.idle
+	}),
+	["vip_2022_chow_chow_dark_brown"] = v_furnitureusehelperdb.NPC_SIMPLE("hide_name", {
+		["idle_anim"] = v_u_inventorydb.pets.vip_2022_chow_chow_black.anims.idle
+	}),
+	["vip_2022_chow_chow_black"] = v_furnitureusehelperdb.NPC_SIMPLE("hide_name", {
+		["idle_anim"] = v_u_inventorydb.pets.vip_2022_chow_chow_black.anims.idle
+	}),
+	["vip_2022_chow_chow_gold"] = v_furnitureusehelperdb.NPC_SIMPLE("hide_name", {
+		["idle_anim"] = v_u_inventorydb.pets.vip_2022_chow_chow_black.anims.idle
+	}),
+	["fall_2022_shop_badger"] = v_furnitureusehelperdb.NPC_SIMPLE("fall_2022_shop_badger"),
+	["fall_2022_badger"] = v_furnitureusehelperdb.CURRENCY_PET("fall_2022_badger", {
+		["idle_anim"] = v_u_inventorydb.pets.fall_2022_badger.anims.idle,
+		["talking_to_anim"] = v_u_inventorydb.pets.fall_2022_badger.anims.idle
+	}),
+	["birthday_2022_botanical_lamp"] = v_furnitureusehelperdb.LIGHT("birthday_2022_botanical_lamp"),
+	["royal_palace_2022_wall_sconce"] = v_furnitureusehelperdb.LIGHT("royal_palace_2022_wall_sconce"),
+	["royal_palace_2022_chandelier"] = v_furnitureusehelperdb.LIGHT("royal_palace_2022_chandelier"),
+	["royal_palace_2022_tea_party_set"] = v_furnitureusehelperdb.GRAB_ITEM("food", "royal_palace_2022_tea_party_scone"),
+	["royal_palace_2022_spaniel"] = v_furnitureusehelperdb.GAMEPASS_PET("royal_palace_2022_spaniel", {
+		["idle_anim"] = v_u_inventorydb.pets.royal_palace_2022_spaniel.anims.idle,
+		["talking_to_anim"] = v_u_inventorydb.pets.royal_palace_2022_spaniel.anims.idle
+	}),
+	["roleplay_role_picker"] = {
+		["use_text"] = function(arg1)
+			-- upvalues: (copy) v_u_load
+			local v_roleplaydb = v_u_load("RoleplayDB")
+			local v_clientdata = v_u_load("ClientData")
+			local v1 = v_roleplaydb[arg1.building_id].roles[arg1.role_id]
+			local v_roleplay_role = v_clientdata.get("roleplay_role")
+			if v_roleplay_role and (v_roleplay_role.building_id == arg1.building_id and v_roleplay_role.role_id == arg1.role_id) then
+				return string.format("Stop Being %s", v1.name)
+			else
+				return string.format("Become %s", v1.name)
+			end
+		end,
+		["client_get_data_for_server_use"] = function(arg1)
+			-- upvalues: (copy) v_u_load
+			local v_routerclient = v_u_load("RouterClient")
+			local v_clientdata = v_u_load("ClientData")
+			local v_soundplayer = v_u_load("SoundPlayer")
+			local v_roleplay_role = v_clientdata.get("roleplay_role")
+			if not v_roleplay_role or (v_roleplay_role.building_id ~= arg1.building_id or v_roleplay_role.role_id ~= arg1.role_id) then
+				v_soundplayer.FX:play("Roleplay/ChooseRole")
+			end
+			if v_clientdata.get("team") == "Babies" then
+				v_routerclient.get("TeamAPI/ChooseTeam"):InvokeServer("Parents", {
+					["dont_send_back_home"] = true,
+					["source_for_logging"] = "roleplay_role_picker"
+				})
+			end
+			return true
+		end,
+		["on_interaction_shown"] = function(arg1, arg2)
+			-- upvalues: (copy) v_u_load, (copy) v_u_sharedconstants
+			local v_roleplaydb = v_u_load("RoleplayDB")
+			local v_u_roleplayrolesclient = v_u_load("RoleplayRolesClient")
+			local v_u1 = v_roleplaydb[arg1.building_id].roles[arg1.role_id]
+			local v_u_clone = game.ReplicatedStorage.Resources.InteractionsUIFragments.RoleplayRolePickerFragment:Clone()
+			local v2 = {}
+			if v_u1.pay_percentage_breakdown.roleplay > 0 then
+				local v_floor = math.floor(v_u1.pay_percentage_breakdown.roleplay / 100 * v_u_sharedconstants.pay_per_minute_for_100_percent_roleplay_job)
+				table.insert(v2, {
+					["percentage"] = v_u1.pay_percentage_breakdown.roleplay,
+					["tagline"] = ("%s per minute"):format(v_floor)
+				})
+			end
+			if v_u1.pay_percentage_breakdown.task > 0 then
+				table.insert(v2, {
+					["percentage"] = v_u1.pay_percentage_breakdown.task,
+					["tagline"] = ("%s per %s"):format(v_u1.advertised_pay_per_task, v_u1.advertised_task_action_name)
+				})
+			end
+			table.sort(v2, function(arg1, arg2)
+				return arg1.percentage > arg2.percentage
+			end)
+			local v3 = v2[1]
+			if v3 then
+				v_u_clone.Contents.PayRow1.Visible = true
+				v_u_clone.Contents.PayRow1.Earnings.TextLabel.Text = v3.tagline
+			else
+				v_u_clone.Contents.PayRow1.Visible = false
+			end
+			local v4 = v2[2]
+			if v4 then
+				v_u_clone.Contents.PayRow2.Visible = true
+				v_u_clone.Contents.PayRow2.Earnings.TextLabel.Text = v4.tagline
+			else
+				v_u_clone.Contents.PayRow2.Visible = false
+			end
+			v_u_clone.Size = UDim2.new(0, 200, 0, #v2 == 1 and 70 or 94)
+			v_u_clone.Parent = arg2.Message.FragmentHolder
+			task.spawn(function()
+				-- upvalues: (copy) v_u_clone, (copy) v_u_roleplayrolesclient, (copy) v_u1
+				while v_u_clone.Parent do
+					local v_is_role_available = v_u_roleplayrolesclient.is_role_available(v_u1)
+					local v1
+					if v_is_role_available then
+						v1 = Color3.fromRGB(230, 52, 52)
+					else
+						v1 = Color3.fromRGB(95, 95, 95)
+					end
+					v_u_clone.Contents.HiringStatus.BackgroundColor3 = v1
+					v_u_clone.Contents.HiringStatus.TextLabel.Text = v_is_role_available and "Now Hiring!" or "Position Filled"
+					task.wait(0.1)
+				end
+			end)
+		end,
+		["dont_automatically_mark_furniture_change_after_use"] = true,
+		["server_use"] = function(arg1, arg2, _)
+			-- upvalues: (copy) v_u_load, (copy) v_u_http
+			local v_roleplayrolesmanager = v_u_load("RoleplayRolesManager")
+			local v_roleplaydb = v_u_load("RoleplayDB")
+			local v_roleplayoutfithelper = v_u_load("RoleplayOutfitHelper")
+			local v1 = v_roleplaydb[arg2.building_id].roles[arg2.role_id]
+			if v_roleplayrolesmanager.does_player_work_at_building(arg1, arg2.building_id) and v_roleplayrolesmanager.does_player_have_role(arg1, arg2.role_id) then
+				v_roleplayrolesmanager.abandon_role(arg1)
+				return
+			elseif v_roleplayrolesmanager.is_role_available(arg1, v1, true) then
+				local v_jsondecode = v_u_http:JSONDecode(arg2.outfit)
+				v_roleplayoutfithelper.wear_roleplay_outfit(arg1, v_jsondecode)
+				v_roleplayrolesmanager.take_on_role(arg1, v1)
+			end
+		end,
+		["init"] = function(arg1)
+			-- upvalues: (copy) v_u_load, (copy) v_u_http
+			local v_roleplaydb = v_u_load("RoleplayDB")
+			local v1 = v_u_load("MannequinOutfitManager")
+			assert(arg1.outfit, "Missing outfit")
+			local v_building_id = arg1.building_id
+			if v_building_id then
+				v_building_id = v_roleplaydb[arg1.building_id]
+			end
+			assert(v_building_id, "Invalid building_id " .. tostring(arg1.building_id))
+			local v_role_id = arg1.role_id
+			if v_role_id then
+				v_role_id = v_roleplaydb[arg1.building_id].roles[arg1.role_id]
+			end
+			assert(v_role_id, "Invalid role_id " .. tostring(arg1.role_id))
+			arg1.outfit_guid = arg1.outfit_guid or v_u_http:GenerateGUID()
+			arg1.outfit = arg1.outfit or {}
+			v1.register_valid_outfit(arg1.outfit, arg1.outfit_guid)
+		end,
+		["post_render"] = function(arg1, arg2)
+			-- upvalues: (copy) v_u_load
+			local v_u_downloadclient = v_u_load("DownloadClient")
+			local v_u_uimanager = v_u_load("UIManager")
+			local v_u_roleplaydb = v_u_load("RoleplayDB")
+			task.spawn(function()
+				-- upvalues: (copy) v_u_downloadclient, (copy) arg1, (copy) arg2, (copy) v_u_roleplaydb, (copy) v_u_uimanager
+				local v_expect = v_u_downloadclient.promise_download_copy("Mannequin", nil, {
+					["outfit_guid"] = arg1.outfit_guid,
+					["params_deduplication_hash"] = arg1.outfit_guid
+				}):expect()
+				if arg2.Parent then
+					v_expect.HumanoidRootPart.Anchored = true
+					v_expect:SetPrimaryPartCFrame(arg2.MannequinPlacementLocation.CFrame * CFrame.new(0, arg2.MannequinPlacementLocation.Size.Y / 2 + v_expect.Humanoid.HipHeight + v_expect.HumanoidRootPart.Size.Y / 2, 0))
+					v_expect.Parent = arg2
+					v_u_uimanager.apps.PlayerNameApp:add_npc_roleplay_role(v_expect, v_u_roleplaydb[arg1.building_id].roles[arg1.role_id])
+					game:GetService("CollectionService"):AddTag(arg2.MannequinPlacementLocation, "roleplay_role_picker-" .. arg1.building_id .. "-" .. arg1.role_id)
+				else
+					v_expect:Destroy()
+				end
+			end)
+		end
+	},
+	["colored_hair_spray_wash_basin"] = v_furnitureusehelperdb.BASIC_FURNITURE({
+		["use_id"] = "colored_hair_spray_wash_basin",
+		["use_text"] = function()
+			-- upvalues: (copy) v_u_load, (copy) v_u_inventorydb
+			if v_u_load("EquippedPets").get_my_equipped()[1] == nil then
+				return "Uncolor Pet"
+			end
+			local v1 = v_u_inventorydb.pets[UNNAMED_1612053632024.kind]
+			if v1 then
+				v1 = v1.is_doll
+			end
+			return v1 and "Uncolor Doll" or "Uncolor Pet"
+		end,
+		["team_whitelist"] = { "Pets", "Dolls" },
+		["basic_server_use_core"] = function(_, _, _, _, _, arg6, _)
+			-- upvalues: (copy) v_u_load
+			local v_get = v_u_load("CharacterWrapper").get(arg6)
+			if v_get then
+				v_get.timed_flag_manager:remove_flag("colored_hair_spray")
+			end
+		end,
+		["render"] = function(arg1, arg2)
+			local v_waterstream = arg2.WaterStream
+			local v1 = next(arg1.occupied or {}) ~= nil
+			v_waterstream.Beam.Enabled = v1
+			if v1 then
+				v_waterstream.Sound:Play()
+			end
+		end
+	}),
+	["role_auth_locked_door_style_1"] = v_furnitureusehelperdb.INTERIOR_DOOR({
+		["seconds_until_automatic_close"] = 5
+	}),
+	["role_auth_locked_door_style_2"] = v_furnitureusehelperdb.INTERIOR_DOOR({
+		["seconds_until_automatic_close"] = 5
+	}),
+	["role_auth_locked_door_style_3"] = v_furnitureusehelperdb.INTERIOR_DOOR({
+		["seconds_until_automatic_close"] = 5
+	}),
+	["haircut_standing_location"] = v_furnitureusehelperdb.BASIC_FURNITURE({
+		["use_text"] = "Style Hair",
+		["animation"] = "CuttingHair",
+		["team_whitelist"] = { "Parents", "Babies", "Dolls" },
+		["is_human_standing"] = true
+	}),
+	["typing_while_standing_location"] = v_furnitureusehelperdb.RANDOM_ANIMATION(v_furnitureusehelperdb.BASIC_FURNITURE({
+		["use_text"] = "Use Laptop",
+		["team_whitelist"] = { "Parents", "Babies", "Dolls" },
+		["is_human_standing"] = true
+	}), {
+		"TypingAtComputerNormal",
+		"TypingAtComputerNormal",
+		"TypingAtComputerNormal",
+		"TypingAtComputerSmashingKeys"
+	}),
+	["pizza_shop_host_stand_standing_location"] = v_furnitureusehelperdb.BASIC_FURNITURE({
+		["use_text"] = "Attend Ma\195\174tre d\' Stand",
+		["team_whitelist"] = { "Parents", "Babies", "Dolls" },
+		["animation"] = "HostStandAnimation",
+		["is_human_standing"] = true
+	}),
+	["standingmirror"] = v_furnitureusehelperdb.BASIC_FURNITURE({
+		["use_text"] = "Look at Reflection",
+		["animation"] = "StandingInFrontOfMirror",
+		["is_human_standing"] = true
+	}),
+	["hair_washing_station"] = v_furnitureusehelperdb.BASIC_FURNITURE({
+		["use_text"] = "Wash Hair",
+		["animation"] = function(_, _, _, _, _, _, arg7)
+			if arg7 == "GettingWashed" then
+				return "HairWashingStationGetHairWashed"
+			end
+			if arg7 == "Washer" then
+				return "HairWashingStationWashingSomeonesHair"
+			end
+			error("Invalid use_block name")
+		end,
+		["is_human_standing"] = function(_, _, _, _, _, _, arg7)
+			return arg7 == "Washer"
+		end,
+		["team_whitelist"] = { "Parents", "Babies", "Dolls" },
+		["enable_effects_when_occupied"] = true
+	}),
+	["hairdryerchair"] = v_furnitureusehelperdb.BASIC_FURNITURE({
+		["use_text"] = "Dry Hair",
+		["enable_effects_when_occupied"] = true
+	}),
+	["baked_donuts"] = v_furnitureusehelperdb.GRAB_ITEM("food", "donut", nil, {
+		["baked"] = true
+	}),
+	["hair_dryer"] = v_furnitureusehelperdb.GRAB_ITEM("roleplay", "hair_dryer", 1, nil),
+	["scissors"] = v_furnitureusehelperdb.GRAB_ITEM("roleplay", "scissors", 1, nil),
+	["heist_gloves_furniture_stealing"] = v_furnitureusehelperdb.GRAB_ITEM("roleplay", "heist_gloves_furniture_stealing", 1, nil, {
+		["building_id"] = "criminal_base"
+	}),
+	["criminal_baseball_bat"] = v_furnitureusehelperdb.GRAB_ITEM("roleplay", "criminal_baseball_bat", 1, nil, {
+		["building_id"] = "criminal_base"
+	}),
+	["criminal_moving_truck"] = v_furnitureusehelperdb.GRAB_TRANSPORT("moving_truck", {
+		["building_id"] = "criminal_base"
+	}),
+	["detective_car"] = v_furnitureusehelperdb.GRAB_TRANSPORT("detective_car", {
+		["building_id"] = "detective_building"
+	}),
+	["criminal_crusher"] = {
+		["render"] = function(_, arg2)
+			-- upvalues: (copy) v_u_load
+			local v_u_trampoline = v_u_load("Trampoline")
+			local v_criminalcrusher = v_u_load("CriminalCrusher")
+			arg2.Detector.Touched:Connect(function(arg1)
+				-- upvalues: (copy) v_u_trampoline
+				if v_u_trampoline.has_ownership(arg1) then
+					arg1.AssemblyLinearVelocity = Vector3.new(0, 128, 0)
+				end
+			end)
+			v_criminalcrusher.set_up_crusher(arg2.Detector)
+		end,
+		["post_render"] = function(arg1, arg2)
+			-- upvalues: (copy) v_u_load, (copy) v_u_animationmanager
+			local v_fastanimator = v_u_load("FastAnimator")
+			local v_animationcontroller = arg2.AnimationController
+			v_animationcontroller:LoadAnimation(v_u_animationmanager.get_track("CrusherSpin")):Play()
+			local v_crusheropen = v_u_animationmanager.get_track("CrusherOpen")
+			if arg1.open then
+				local v_u_loadanimation = v_animationcontroller:LoadAnimation(v_crusheropen)
+				v_u_loadanimation:Play()
+				task.delay(1, function()
+					-- upvalues: (copy) v_u_loadanimation
+					v_u_loadanimation:AdjustSpeed(0)
+				end)
+				for _, v1 in pairs({
+					"LeftGrate",
+					"LeftGrate2",
+					"RightGrate",
+					"RightGrate2"
+				}) do
+					arg2[v1].CanCollide = false
+				end
+			else
+				open_close = v_fastanimator.fast_play(v_animationcontroller, v_crusheropen, 1)
+			end
+		end,
+		["use_text"] = function(arg1)
+			return arg1.open and "Close" or "Open"
+		end,
+		["init"] = function(arg1)
+			if arg1.open == nil then
+				arg1.open = false
+			end
+		end,
+		["server_use"] = function(_, arg2)
+			arg2.open = not arg2.open
+		end,
+		["roleplay_role_requirements"] = {
+			["building_id"] = "criminal_base"
+		}
+	},
+	["handcuffs"] = v_furnitureusehelperdb.GRAB_ITEM("roleplay", "detective_handcuffs", 1, nil, {
+		["building_id"] = "detective_building"
+	}),
+	["jail_door"] = {
+		["use_text"] = function(arg1, arg2, arg3)
+			local v_getattribute = arg2:GetAttribute("prisoner_controls_enabled")
+			return (arg3.Name ~= "InnerControlUseBlock" or v_getattribute) and (arg1.open and "Close" or "Open") or nil
+		end,
+		["post_render"] = function(arg1, arg2)
+			-- upvalues: (copy) v_u_load, (copy) v_u_utilities, (copy) v_u_animationmanager
+			local v_fastanimator = v_u_load("FastAnimator")
+			local v_u_clientdata = v_u_load("ClientData")
+			for _, v1 in ipairs(arg2.DoorParts:GetChildren()) do
+				v_u_utilities.weld(arg2.WorkingParts.DoorPart, v1)
+				v1.Anchored = false
+			end
+			local v_animationcontroller = arg2.WorkingParts.AnimationController
+			local v_jaildooropenclose = v_u_animationmanager.get_track("JailDoorOpenClose")
+			local v_u_loadanimation = v_animationcontroller:LoadAnimation(v_jaildooropenclose)
+			if arg1.open then
+				v_u_loadanimation:Play()
+				task.delay(1, function()
+					-- upvalues: (ref) v_u_loadanimation
+					v_u_loadanimation:AdjustSpeed(0)
+				end)
+			else
+				v_fastanimator.fast_play(v_animationcontroller, v_jaildooropenclose, 1)
+			end
+			local function v_u2(arg1)
+				-- upvalues: (copy) arg2
+				if arg2 and arg2.Parent then
+					arg2.Controller.InnerControl.BillboardGui.Timer.Visible = not arg1
+					local v_upperprisonerlight = arg2.Controller.UpperPrisonerLight
+					local v1
+					if arg1 then
+						v1 = Enum.Material.Neon
+					else
+						v1 = Enum.Material.SmoothPlastic
+					end
+					v_upperprisonerlight.Material = v1
+					local v_lowerprisonerlight = arg2.Controller.LowerPrisonerLight
+					local v2
+					if arg1 then
+						v2 = Enum.Material.Neon
+					else
+						v2 = Enum.Material.SmoothPlastic
+					end
+					v_lowerprisonerlight.Material = v2
+					arg2:SetAttribute("prisoner_controls_enabled", arg1)
+				end
+			end
+			task.spawn(function()
+				-- upvalues: (copy) arg2, (copy) v_u_clientdata, (copy) v_u2
+				while arg2 and arg2.Parent do
+					local v_time = os.time()
+					if v_u_clientdata.get("jail_prisoner_controls_locked_at_timestamp") and v_time - v_u_clientdata.get("jail_prisoner_controls_locked_at_timestamp") < 20 then
+						arg2.Controller.InnerControl.BillboardGui.Timer.Text = 20 - (v_time - v_u_clientdata.get("jail_prisoner_controls_locked_at_timestamp"))
+						v_u2(false)
+					else
+						v_u2(true)
+					end
+					task.wait(0.1)
+				end
+			end)
+		end,
+		["client_get_data_for_server_use"] = function(_, arg2, arg3, _, arg5)
+			-- upvalues: (copy) v_u_load
+			local v_clientdata = v_u_load("ClientData")
+			local v_getattribute = arg3:GetAttribute("prisoner_controls_enabled")
+			if arg5.Name == "InnerControlUseBlock" and not v_getattribute then
+				return nil
+			end
+			local v1 = "jail_door_" .. arg2 .. "last_used"
+			local v_get = v_clientdata.get(v1)
+			if v_get and os.clock() - v_get < 1 then
+				return nil
+			end
+			v_clientdata.update(v1, os.clock())
+			return true
+		end,
+		["server_use"] = function(_, arg2, _, _, _, _, _)
+			arg2.open = not arg2.open
+		end
+	},
+	["criminal_manhole"] = {
+		["use_text"] = "Enter",
+		["client_use"] = function(arg1, _, _)
+			-- upvalues: (copy) v_u_load
+			local v_interiorsm = v_u_load("InteriorsM")
+			local v_u_spawn_block_to_teleport_to = arg1.spawn_block_to_teleport_to
+			v_interiorsm.enter_smooth(arg1.destination_id_to_teleport_to, "MainDoor", {
+				["spawn_cframe"] = function(arg1)
+					-- upvalues: (copy) v_u_spawn_block_to_teleport_to
+					return arg1:FindFirstChild(v_u_spawn_block_to_teleport_to, true).CFrame
+				end
+			})
+		end,
+		["roleplay_role_requirements"] = {
+			["building_id"] = "criminal_base"
+		}
+	},
+	["criminal_wanted_poster"] = v_furnitureusehelperdb.PLAYER_FEATURING_POSTER({
+		["target_building_id"] = "criminal_base",
+		["no_qualified_candidates_text"] = "There are no Criminals in the server right now."
+	}),
+	["employee_of_the_day_poster"] = v_furnitureusehelperdb.PLAYER_FEATURING_POSTER(),
+	["criminal_leaderboard"] = {
+		["init"] = function(arg1, arg2)
+			-- upvalues: (copy) v_u_load
+			local v_u_datam = v_u_load("DataM")
+			local v_u1 = v_u_load("CriminalLeaderboardManager")
+			local v_u2 = v_u_load("package:Sift")
+			local v_u_roleplayrolesmanager = v_u_load("RoleplayRolesManager")
+			arg1.leaderboard_info = {}
+			local v_u3 = {}
+			local function v_u4()
+				-- upvalues: (copy) v_u3
+				for v1 = #v_u3, 1, -1 do
+					if not v_u3[v1]:IsDescendantOf(game) then
+						table.remove(v_u3, v1)
+					end
+				end
+			end
+			local function v_u5()
+				-- upvalues: (copy) v_u4, (copy) v_u2, (copy) v_u_roleplayrolesmanager, (copy) v_u3, (copy) v_u1, (copy) v_u_datam, (copy) arg1, (copy) arg2
+				v_u4()
+				local v_filter = v_u2.List.filter(game.Players:GetPlayers(), function(arg1)
+					-- upvalues: (ref) v_u_roleplayrolesmanager
+					return v_u_roleplayrolesmanager.does_player_work_at_building(arg1, "criminal_base")
+				end)
+				for _, v1 in pairs(v_filter) do
+					if table.find(v_u3, v1) == nil then
+						table.insert(v_u3, v1)
+					end
+				end
+				local v2 = {
+					["total_crushed_value"] = v_u1.get_total_crushed_value(),
+					["list"] = {}
+				}
+				for _, v3 in pairs(v_u3) do
+					local v4 = 0
+					local v5 = 0
+					local v_get_store = v_u_datam.get_store(v3)
+					if v_get_store then
+						v_get_store = v_get_store:get("roleplay_stats_manager")
+					end
+					if v_get_store then
+						v4 = v_get_store:get("criminal_furniture_crushed_count")
+						v5 = v_get_store:get("criminal_furniture_crushed_value")
+					end
+					table.insert(v2.list, {
+						["player"] = v3,
+						["quantity"] = v4,
+						["value"] = v5
+					})
+				end
+				table.sort(v2.list, function(arg1, arg2)
+					return arg1.quantity > arg2.quantity
+				end)
+				arg1.leaderboard_info = v2
+				arg2()
+			end
+			task.spawn(function()
+				-- upvalues: (copy) v_u5
+				while true do
+					v_u5()
+					task.wait(5)
+				end
+			end)
+		end,
+		["render"] = function(arg1, arg2)
+			-- upvalues: (copy) v_u_players
+			local v_leaderboard_info = arg1.leaderboard_info
+			local v_frame = arg2.Board.Gui.Frame
+			v_frame.TotalLabel.Text = "$" .. v_leaderboard_info.total_crushed_value
+			local v_listframe = v_frame.ListFrame
+			local v1 = nil
+			local v2 = nil
+			for v3, v4 in pairs(v_leaderboard_info.list) do
+				if v4.player == v_u_players.LocalPlayer then
+					v2 = v3
+					v1 = v4
+					break
+				end
+			end
+			local v5
+			if v1 == nil then
+				v5 = false
+			else
+				v5 = v2 > 5
+			end
+			if v5 then
+				local v6 = v_leaderboard_info.list[1]
+				local v7 = v_listframe["Slot" .. 1]
+				if v6 == nil then
+					v7.Rank.Text = ""
+					v7.PlayerName.Text = ""
+					v7.Quantity.Text = ""
+					v7.Value.Text = ""
+				else
+					v7.Rank.Text = 1
+					v7.PlayerName.Text = v6.player.Name
+					v7.Quantity.Text = v6.quantity
+					v7.Value.Text = "$" .. v6.value
+				end
+				local v8 = v_leaderboard_info.list[2]
+				local v9 = v_listframe["Slot" .. 2]
+				if v8 == nil then
+					v9.Rank.Text = ""
+					v9.PlayerName.Text = ""
+					v9.Quantity.Text = ""
+					v9.Value.Text = ""
+				else
+					v9.Rank.Text = 2
+					v9.PlayerName.Text = v8.player.Name
+					v9.Quantity.Text = v8.quantity
+					v9.Value.Text = "$" .. v8.value
+				end
+				local v10 = v_leaderboard_info.list[3]
+				local v11 = v_listframe["Slot" .. 3]
+				if v10 == nil then
+					v11.Rank.Text = ""
+					v11.PlayerName.Text = ""
+					v11.Quantity.Text = ""
+					v11.Value.Text = ""
+				else
+					v11.Rank.Text = 3
+					v11.PlayerName.Text = v10.player.Name
+					v11.Quantity.Text = v10.quantity
+					v11.Value.Text = "$" .. v10.value
+				end
+				local v12 = v_leaderboard_info.list[4]
+				local v13 = v_listframe["Slot" .. 4]
+				if v12 == nil then
+					v13.Rank.Text = ""
+					v13.PlayerName.Text = ""
+					v13.Quantity.Text = ""
+					v13.Value.Text = ""
+				else
+					v13.Rank.Text = 4
+					v13.PlayerName.Text = v12.player.Name
+					v13.Quantity.Text = v12.quantity
+					v13.Value.Text = "$" .. v12.value
+				end
+				local v14 = v_listframe["Slot" .. 5]
+				if v1 == nil then
+					v14.Rank.Text = ""
+					v14.PlayerName.Text = ""
+					v14.Quantity.Text = ""
+					v14.Value.Text = ""
+				else
+					v14.Rank.Text = v2
+					v14.PlayerName.Text = v1.player.Name
+					v14.Quantity.Text = v1.quantity
+					v14.Value.Text = "$" .. v1.value
+				end
+			else
+				for v15 = 1, 5 do
+					local v16 = v_leaderboard_info.list[v15]
+					local v17 = v_listframe["Slot" .. v15]
+					if v16 == nil then
+						v17.Rank.Text = ""
+						v17.PlayerName.Text = ""
+						v17.Quantity.Text = ""
+						v17.Value.Text = ""
+					else
+						v17.Rank.Text = v15
+						v17.PlayerName.Text = v16.player.Name
+						v17.Quantity.Text = v16.quantity
+						v17.Value.Text = "$" .. v16.value
+					end
+				end
+				return
+			end
+		end
+	},
+	["nail_polish_bench_get_nails_done"] = v_furnitureusehelperdb.BASIC_FURNITURE({
+		["use_text"] = "Get Nails Painted",
+		["animation"] = "GetNailsPainted"
+	}),
+	["nail_polish_bench_paint_other_person_nails"] = v_furnitureusehelperdb.BASIC_FURNITURE({
+		["use_text"] = "Paint Nails",
+		["animation"] = "PaintingNails"
+	}),
+	["clothingrack"] = {
+		["use_text"] = "Dress Up",
+		["client_use"] = function(_, _, arg3)
+			-- upvalues: (copy) v_u_load
+			local v_uimanager = v_u_load("UIManager")
+			local v_character = game.Players.LocalPlayer.Character
+			if v_character then
+				v_character = game.Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+			end
+			local v_character = game.Players.LocalPlayer.Character
+			if v_character then
+				v_character = game.Players.LocalPlayer.Character:FindFirstChild("Humanoid")
+			end
+			if v_character and (v_character and v_character.Sit ~= true) then
+				v_character.CFrame = CFrame.new(arg3.UseBlocks.UseBlock.Position, v_character.Position) - arg3.UseBlocks.UseBlock.Position + v_character.Position
+			end
+			v_uimanager.set_app_visibility("AvatarEditorApp", true)
+			if v_uimanager.apps.AvatarEditorApp:is_focusing_pet() then
+				v_uimanager.apps.AvatarEditorApp:set_focused_avatar_type("player")
+			end
+		end
+	},
+	["feedback_center"] = {
+		["use_text"] = "Give Feedback to Developers",
+		["interaction_tag"] = "feedback_center",
+		["post_render"] = function(_, arg2)
+			-- upvalues: (copy) v_u1
+			if v_u1.are_feedback_options_disabled() then
+				arg2:Destroy()
+			end
+		end,
+		["client_get_data_for_server_use"] = function(_, _, _)
+			-- upvalues: (copy) v_u1, (copy) v_u_load
+			if v_u1.are_feedback_options_disabled() then
+				return
+			else
+				local v_u_uimanager = v_u_load("UIManager")
+				if v_u_uimanager.apps.DialogApp:dialog({
+					["text"] = string.format("Hey %s, your honest feedback is important for shaping the future of the game.\n  - Adopt Me Developers", game.Players.LocalPlayer.Name),
+					["left"] = "Cancel",
+					["right"] = "Begin"
+				}) ~= "Cancel" then
+					local v1 = {
+						"\240\159\152\129",
+						"\240\159\153\130",
+						"\240\159\152\144",
+						"\226\152\185\239\184\143",
+						"\240\159\152\161"
+					}
+					local v_dialog, v2 = v_u_uimanager.apps.DialogApp:dialog({
+						["dialog_type"] = "DropdownDialog",
+						["header"] = "How are you finding things here?",
+						["choices"] = v1,
+						["left"] = "Cancel",
+						["right"] = "Next"
+					})
+					if v_dialog ~= "Cancel" then
+						local v3 = nil
+						for v4, v5 in ipairs(v1) do
+							if v2 == v5 then
+								v3 = 6 - v4
+							end
+						end
+						local v6
+						if v_u1.can_collect_free_response_feedback() then
+							local v7
+							v7, v6 = v_u_uimanager.apps.DialogApp:paragraph_dialog({
+								["placeholder_text"] = "Write specific feedback here",
+								["left"] = "Cancel",
+								["right"] = "Submit",
+								["use_utf8_length"] = true
+							})
+							if v7 == "Cancel" then
+								return
+							end
+						else
+							v6 = ""
+						end
+						task.spawn(function()
+							-- upvalues: (copy) v_u_uimanager
+							v_u_uimanager.apps.DialogApp:dialog({
+								["text"] = "Thanks for the feedback! Feel free to submit again later.",
+								["button"] = "Close"
+							})
+						end)
+						return {
+							["rating"] = v3,
+							["specific_feedback"] = v6
+						}
+					end
+				end
+			end
+		end,
+		["server_use"] = function(arg1, arg2, _, arg4)
+			-- upvalues: (copy) v_u_load
+			local v1 = v_u_load("package:Stash")
+			local v_rating = arg4.rating
+			local v_specific_feedback = arg4.specific_feedback
+			if ({
+				true,
+				true,
+				true,
+				true,
+				true
+			})[v_rating] then
+				if typeof(v_specific_feedback) == "string" then
+					v1:into("surveys"):log("Feedback center submission", {
+						["user_id"] = arg1.UserId,
+						["rating"] = v_rating,
+						["specific_feedback"] = v_specific_feedback,
+						["feedback_center_context"] = arg2.feedback_center_context
+					})
+				end
+			else
+				return
+			end
+		end
+	},
+	["pizza_shop_order_board"] = {
+		["init"] = function(arg1, arg2)
+			-- upvalues: (copy) v_u_load
+			local v_pizzashop = v_u_load("PizzaShop")
+			local v_u_weatherserver = v_u_load("WeatherServer")
+			arg1.orders = {}
+			arg1.is_active = v_u_weatherserver.is_day()
+			v_pizzashop.orders_updated:Connect(function(arg1)
+				-- upvalues: (copy) arg1, (copy) arg2
+				arg1.orders = arg1
+				arg2()
+			end)
+			v_u_weatherserver.on_weather_changed:Connect(function()
+				-- upvalues: (copy) arg1, (copy) v_u_weatherserver, (copy) arg2
+				arg1.is_active = v_u_weatherserver.is_day()
+				arg2()
+			end)
+		end,
+		["render"] = function(arg1, arg2, _, _, arg5)
+			-- upvalues: (copy) v_u_load
+			local v1 = v_u_load("package:Roact")
+			local v2 = v_u_load("PizzaShopOrderBoardGui", true)
+			local v3 = {}
+			__set_list(v3, 1, {v1.createElement(v2, {
+	["IsActive"] = arg1.is_active,
+	["Orders"] = arg1.orders
+})})
+			local v_surfacegui = v1.createElement("SurfaceGui", {
+				["ZIndexBehavior"] = Enum.ZIndexBehavior.Sibling,
+				["SizingMode"] = Enum.SurfaceGuiSizingMode.PixelsPerStud,
+				["PixelsPerStud"] = 32,
+				["LightInfluence"] = 1
+			}, v3)
+			arg5:set_local_temp_state("roact_handle", (v1.mount(v_surfacegui, arg2.Board)))
+		end,
+		["unrender"] = function(_, _, _, arg4)
+			-- upvalues: (copy) v_u_load
+			local v1 = v_u_load("package:Roact")
+			local v_roact_handle = arg4:get_local_temp_state("roact_handle")
+			v1.unmount(v_roact_handle)
+		end
+	},
+	["pizza_shop_dough_rack"] = v_furnitureusehelperdb.GRAB_ITEM("food", "pizza_shop_pizza", nil, function(arg1)
+		-- upvalues: (copy) v_u_load
+		local v_pizzashop = v_u_load("PizzaShop")
+		local v_create_pizza = v_pizzashop.create_pizza()
+		v_pizzashop.attribute_step_to_player(v_create_pizza, "grab_dough", arg1)
+		return {
+			["pizza"] = v_create_pizza
+		}
+	end, nil, "Grab Dough"),
+	["pizza_shop_rolling_station"] = v_furnitureusehelperdb.PROCESSING_STATION({
+		["use_text"] = function()
+			-- upvalues: (copy) v_u_load
+			local v_get_any_pizza_item = v_u_load("PizzaShopHelper").get_any_pizza_item()
+			if v_get_any_pizza_item then
+				if v_get_any_pizza_item.properties.pizza.state == "Dough" then
+					return "Roll Dough"
+				end
+			end
+		end,
+		["char_offset"] = CFrame.new(0, -2.2, 1.5),
+		["animation"] = "PizzaShopRollDough",
+		["is_human_standing"] = true,
+		["processing_time"] = function()
+			-- upvalues: (copy) v_u_load
+			return v_u_load("PizzaShopHelper").get_rolling_time()
+		end,
+		["on_started"] = function(arg1, arg2)
+			-- upvalues: (copy) v_u_load
+			local v_get_any_pizza_item = v_u_load("PizzaShopHelper").get_any_pizza_item(arg1)
+			if v_get_any_pizza_item then
+				v_get_any_pizza_item:destroy()
+				arg2.pizza = v_get_any_pizza_item.properties.pizza
+			end
+		end,
+		["on_finished"] = function(arg1, arg2)
+			-- upvalues: (copy) v_u_load
+			local v_pizzashophelper = v_u_load("PizzaShopHelper")
+			local v_pizzashop = v_u_load("PizzaShop")
+			local v_pizza = arg2.pizza
+			v_pizza.state = "Uncooked"
+			arg2.pizza = nil
+			v_pizzashop.attribute_step_to_player(v_pizza, "roll_dough", arg1)
+			v_pizzashophelper.give_pizza_item(arg1, v_pizza)
+		end,
+		["on_canceled"] = function(arg1, arg2)
+			-- upvalues: (copy) v_u_load
+			local v_pizzashophelper = v_u_load("PizzaShopHelper")
+			arg2.pizza = nil
+			v_pizzashophelper.give_pizza_item(arg1, arg2.pizza)
+		end,
+		["render"] = function(arg1, arg2)
+			-- upvalues: (copy) v_u_tween
+			local v_dough = arg2.Dough
+			if arg1.is_processing then
+				v_u_tween:Create(v_dough, TweenInfo.new(arg1.processing_time, Enum.EasingStyle.Linear), {
+					["Size"] = Vector3.new(2.5, 0.2, 2.5),
+					["CFrame"] = v_dough.CFrame * CFrame.new(0, ((Vector3.new(2.5, 0.2, 2.5)).Y - v_dough.Size.Y) / 2, 0)
+				}):Play()
+			else
+				v_dough:Destroy()
+			end
+		end,
+		["post_render"] = function(arg1, arg2)
+			if arg1.is_processing then
+				arg2.PlacementBlock.DoughKneadLoop:Play()
+			end
+		end
+	}),
+	["pizza_shop_topping_station"] = {
+		["use_text"] = function(arg1, _, arg3)
+			-- upvalues: (copy) v_u_load, (copy) v_u_inventorydb
+			local v_pizzashophelper = v_u_load("PizzaShopHelper")
+			if arg3.Name == "Pizza" then
+				if arg1.pizza then
+					return "Take Unbaked Pizza"
+				else
+					local v_get_any_pizza_item = v_pizzashophelper.get_any_pizza_item()
+					if v_get_any_pizza_item then
+						if v_get_any_pizza_item.properties.pizza.state == "Uncooked" then
+							return "Top Pizza"
+						end
+					end
+				end
+			else
+				local v_get_equipped_ingredient_item = v_pizzashophelper.get_equipped_ingredient_item()
+				if v_get_equipped_ingredient_item then
+					local v1 = v_u_inventorydb[v_get_equipped_ingredient_item.category][v_get_equipped_ingredient_item.kind]
+					if v1 and v1.name == v_pizzashophelper.get_ingredient_from_topping(arg3.Name) then
+						return "Refill bowl of " .. string.lower(v1.name)
+					else
+						return nil
+					end
+				else
+					local v_pizza = arg1.pizza
+					if v_pizza then
+						if v_pizza.toppings[arg3.Name] then
+							return nil
+						else
+							return "Add " .. arg3.Name
+						end
+					else
+						return nil
+					end
+				end
+			end
+		end,
+		["server_use"] = function(arg1, arg2, _, _, _, _, arg7)
+			-- upvalues: (copy) v_u_load, (copy) v_u_inventorydb
+			local v_pizzashophelper = v_u_load("PizzaShopHelper")
+			local v_pizzashop = v_u_load("PizzaShop")
+			if arg7 == "Pizza" then
+				if arg2.pizza then
+					local v_pizza = arg2.pizza
+					if v_pizzashophelper.get_can_use_pizza_async(v_pizza, arg1) then
+						if arg2.pizza then
+							arg2.pizza = nil
+							v_pizzashophelper.give_pizza_item(arg1, v_pizza)
+						end
+					else
+						v_pizzashophelper.warn_pizza_ownership(arg1)
+						return
+					end
+				else
+					local v_get_any_pizza_item = v_pizzashophelper.get_any_pizza_item(arg1)
+					if v_get_any_pizza_item then
+						local v_pizza = v_get_any_pizza_item.properties.pizza
+						if v_pizza.state == "Uncooked" then
+							v_pizzashophelper.mark_pizza_ownership(v_pizza, arg1)
+							arg2.pizza = v_pizza
+							v_get_any_pizza_item:destroy()
+						end
+					else
+						return
+					end
+				end
+			else
+				local v_get_equipped_ingredient_item = v_pizzashophelper.get_equipped_ingredient_item(arg1)
+				if v_get_equipped_ingredient_item then
+					if v_u_inventorydb[v_get_equipped_ingredient_item.category][v_get_equipped_ingredient_item.kind] then
+						v_get_equipped_ingredient_item:destroy()
+					end
+				elseif arg2.pizza then
+					local v_pizza = arg2.pizza
+					if v_pizzashophelper.get_can_use_pizza_async(v_pizza, arg1) then
+						if arg2.pizza then
+							v_pizzashophelper.mark_pizza_ownership(v_pizza, arg1)
+							v_pizza.toppings[arg7] = true
+							v_pizzashop.attribute_step_to_player(v_pizza, "top_pizza", arg1)
+						end
+					else
+						v_pizzashophelper.warn_pizza_ownership(arg1)
+						return
+					end
+				else
+					return
+				end
+			end
+		end,
+		["post_render"] = function(arg1, arg2)
+			-- upvalues: (copy) v_u_load
+			local v_u_pizzarenderhelper = v_u_load("PizzaRenderHelper")
+			local v_u_cframe = arg2.Dough.CFrame
+			arg2.Dough:Destroy()
+			local v_clone = arg2.PlacementBlock.IngredientPlaceOnPizza:Clone()
+			v_clone.Parent = arg2.PlacementBlock
+			v_clone:Play()
+			if arg1.pizza then
+				task.spawn(function()
+					-- upvalues: (copy) v_u_pizzarenderhelper, (copy) arg2, (copy) arg1, (copy) v_u_cframe
+					local v_get_model_async = v_u_pizzarenderhelper.get_model_async()
+					if arg2:IsDescendantOf(workspace) then
+						v_u_pizzarenderhelper.render_for_furniture(v_get_model_async, arg1.pizza)
+						v_get_model_async.PrimaryPart = v_get_model_async.Uncooked.Dough
+						v_get_model_async:SetPrimaryPartCFrame(v_u_cframe)
+						v_get_model_async.Parent = arg2
+					end
+				end)
+			end
+		end
+	},
+	["pizza_shop_oven"] = {
+		["init"] = function(arg1)
+			arg1.oven_state = "Ready"
+		end,
+		["use_text"] = function(arg1)
+			-- upvalues: (copy) v_u_load
+			local v_pizzashophelper = v_u_load("PizzaShopHelper")
+			if arg1.oven_state == "Baking" then
+				return
+			elseif arg1.oven_state == "Ready" then
+				local v_get_any_pizza_item = v_pizzashophelper.get_any_pizza_item()
+				if v_get_any_pizza_item then
+					if v_get_any_pizza_item.properties.pizza.state == "Uncooked" then
+						return "Bake Pizza"
+					end
+				end
+			else
+				if arg1.oven_state == "Finished" then
+					return "Take Finished Pizza"
+				end
+				return
+			end
+		end,
+		["post_render"] = function(arg1, arg2)
+			-- upvalues: (copy) v_u_load, (copy) v_u_tween
+			local v_u_pizzarenderhelper = v_u_load("PizzaRenderHelper")
+			local v_pizzashophelper = v_u_load("PizzaShopHelper")
+			local v_u_cframe = arg2.Dough.CFrame
+			arg2.Dough:Destroy()
+			if arg1.pizza then
+				task.spawn(function()
+					-- upvalues: (copy) v_u_pizzarenderhelper, (copy) arg2, (copy) arg1, (copy) v_u_cframe
+					local v_get_model_async = v_u_pizzarenderhelper.get_model_async()
+					if arg2:IsDescendantOf(workspace) then
+						v_u_pizzarenderhelper.render_for_furniture(v_get_model_async, arg1.pizza)
+						v_get_model_async.PrimaryPart = v_get_model_async[arg1.pizza.state].Dough
+						v_get_model_async:SetPrimaryPartCFrame(v_u_cframe)
+						v_get_model_async.Parent = arg2
+					end
+				end)
+			end
+			if arg1.oven_state ~= "Baking" then
+				arg2.EmitterPart:Destroy()
+				arg2.GlowPart:Destroy()
+			end
+			if arg1.oven_state == "Baking" then
+				arg2.PlacementBlock.FireLoop:Play()
+				arg2.ProgressBar.SurfaceGui.Center.BarFrontContainer.Size = UDim2.new(0, 0, 1, 0)
+				arg2.ProgressBar.SurfaceGui.Center.BarFrontContainer.RedBar.Visible = true
+				arg2.ProgressBar.SurfaceGui.Center.BarFrontContainer.GreenBar.Visible = false
+				arg2.ProgressBar.SurfaceGui.Center.BarBacking.Visible = true
+				arg2.ProgressBar.SurfaceGui.Center.Icons.FireIcon.Visible = true
+				arg2.ProgressBar.SurfaceGui.Center.Icons.CheckIcon.Visible = false
+				local v_get_oven_cooking_time = v_pizzashophelper.get_oven_cooking_time()
+				local v_new = TweenInfo.new(v_get_oven_cooking_time, Enum.EasingStyle.Linear)
+				v_u_tween:Create(arg2.ProgressBar.SurfaceGui.Center.BarFrontContainer, v_new, {
+					["Size"] = UDim2.new(1, 0, 1, 0)
+				}):Play()
+				return
+			elseif arg1.oven_state == "Finished" then
+				arg2.PlacementBlock.Ding:Play()
+				arg2.ProgressBar.SurfaceGui.Center.BarFrontContainer.Size = UDim2.new(1, 0, 1, 0)
+				arg2.ProgressBar.SurfaceGui.Center.BarFrontContainer.RedBar.Visible = false
+				arg2.ProgressBar.SurfaceGui.Center.BarFrontContainer.GreenBar.Visible = true
+				arg2.ProgressBar.SurfaceGui.Center.BarBacking.Visible = false
+				arg2.ProgressBar.SurfaceGui.Center.Icons.FireIcon.Visible = false
+				arg2.ProgressBar.SurfaceGui.Center.Icons.CheckIcon.Visible = true
+			else
+				arg2.ProgressBar:Destroy()
+			end
+		end,
+		["server_use"] = function(arg1, arg2, arg3)
+			-- upvalues: (copy) v_u_load
+			local v_u_pizzashophelper = v_u_load("PizzaShopHelper")
+			local v_pizzashop = v_u_load("PizzaShop")
+			local v_serverrouter = v_u_load("ServerRouter")
+			if arg2.oven_state == "Baking" then
+				return
+			elseif arg2.oven_state == "Ready" then
+				local v_get_any_pizza_item = v_u_pizzashophelper.get_any_pizza_item(arg1)
+				if v_get_any_pizza_item then
+					local v_u_pizza = v_get_any_pizza_item.properties.pizza
+					if v_u_pizza.state == "Uncooked" then
+						arg2.oven_state = "Baking"
+						arg2.pizza = v_u_pizza
+						v_get_any_pizza_item:destroy()
+						v_pizzashop.attribute_step_to_player(arg2.pizza, "bake_pizza", arg1)
+						local v_get_oven_cooking_time = v_u_pizzashophelper.get_oven_cooking_time()
+						task.delay(v_get_oven_cooking_time, function()
+							-- upvalues: (copy) v_u_pizzashophelper, (copy) v_u_pizza, (copy) arg1, (copy) arg2, (copy) arg3
+							v_u_pizzashophelper.mark_pizza_ownership(v_u_pizza, arg1)
+							v_u_pizza.state = "Cooked"
+							arg2.oven_state = "Finished"
+							arg3()
+						end)
+					end
+				else
+					return
+				end
+			else
+				if arg2.oven_state == "Finished" then
+					local v_pizza = arg2.pizza
+					if not v_pizza then
+						return
+					end
+					if not v_u_pizzashophelper.get_can_use_pizza_async(v_pizza, arg1) then
+						v_u_pizzashophelper.warn_pizza_ownership(arg1, "This pizza is too hot! Try again in a few seconds.")
+						return
+					end
+					if not arg2.pizza then
+						return
+					end
+					v_u_pizzashophelper.give_pizza_item(arg1, arg2.pizza)
+					arg2.pizza = nil
+					arg2.oven_state = "Ready"
+					v_u_load("NotificationManager").indicate_event({
+						["name"] = "pizza_baked",
+						["player"] = arg1,
+						["options"] = {}
+					})
+					v_serverrouter.get("RoleplayAPI/NavigateToPizzaShopConveyor"):FireClient(arg1)
+				end
+				return
+			end
+		end
+	},
+	["pizza_shop_trash_can"] = {
+		["use_text"] = function()
+			-- upvalues: (copy) v_u_load
+			if v_u_load("PizzaShopHelper").get_equipped_pizza_item() then
+				return "Throw Pizza Away"
+			end
+		end,
+		["server_use"] = function(arg1)
+			-- upvalues: (copy) v_u_load
+			local v_get_equipped_pizza_item = v_u_load("PizzaShopHelper").get_equipped_pizza_item(arg1)
+			if v_get_equipped_pizza_item then
+				v_get_equipped_pizza_item:destroy()
+			end
+		end
+	},
+	["pizza_shop_conveyor_belt"] = {
+		["init"] = function(arg1, arg2, arg3)
+			-- upvalues: (copy) v_u_load
+			local v_pizzashop = v_u_load("PizzaShop")
+			arg3.conveyor = v_u_load("ConveyorBeltSimulator").new(6, 1)
+			arg1.conveyor_state = arg3.conveyor:get_state()
+			arg3.active = true
+			task.spawn(function()
+				-- upvalues: (copy) arg3
+				while arg3.active do
+					arg3.conveyor:update(task.wait())
+				end
+			end)
+			arg3.connection = v_pizzashop.pizza_summoned:Connect(function(arg1)
+				-- upvalues: (copy) arg3, (copy) arg1, (copy) arg2
+				local v_conveyor = arg3.conveyor
+				if v_conveyor:is_full() then
+					v_conveyor:boot_object()
+				end
+				v_conveyor:add_object({
+					["pizza"] = arg1
+				})
+				arg1.conveyor_state = v_conveyor:get_state()
+				arg2()
+			end)
+		end,
+		["post_render"] = function(arg1, arg2, _, _, arg5)
+			-- upvalues: (copy) v_u_load, (copy) v_u_tween
+			local v1 = v_u_load("ConveyorBeltSimulator")
+			local v_u_pizzarenderhelper = v_u_load("PizzaRenderHelper")
+			local v_u_new = v1.new(6, 1)
+			v_u_new:set_state(arg1.conveyor_state)
+			arg5:set_local_temp_state("conveyor", v_u_new)
+			for _, v_u2 in pairs(v_u_new.objects) do
+				task.spawn(function()
+					-- upvalues: (copy) v_u_pizzarenderhelper, (copy) arg2, (copy) v_u2
+					local v_get_model_async = v_u_pizzarenderhelper.get_model_async()
+					if arg2:IsDescendantOf(workspace) then
+						v_u_pizzarenderhelper.render_for_furniture(v_get_model_async, v_u2.pizza)
+						v_get_model_async.PrimaryPart = v_get_model_async.Cooked.Dough
+						v_get_model_async.Parent = arg2
+						v_u2.model = v_get_model_async
+					end
+				end)
+			end
+			if v_u_new.added_object and v_u_new.added_object.pizza.is_first_time_hand_delivery then
+				local v_gui = arg2.Sign.Gui
+				local v_u_arrow = v_gui.Arrow
+				local v_delivery_status = v_u_new.added_object.pizza.delivery_status
+				local v_u3
+				if v_delivery_status == "perfect" then
+					v_u3 = v_gui.Good
+					arg2.Sign:FindFirstChild("Correct"):Play()
+				elseif v_delivery_status == "okay" then
+					v_u3 = v_gui.Ok
+					arg2.Sign:FindFirstChild("Okay"):Play()
+				else
+					v_u3 = v_gui.Bad
+					arg2.Sign:FindFirstChild("Wrong"):Play()
+				end
+				v_u3.Size = UDim2.fromScale(0, 0)
+				local v_u_new = TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
+				v_u_tween:Create(v_u_arrow, v_u_new, {
+					["Size"] = UDim2.fromScale(0, 0)
+				}):Play()
+				v_u3.Visible = true
+				local v_create = v_u_tween:Create(v_u3, v_u_new, {
+					["Size"] = UDim2.fromScale(1, 1)
+				})
+				v_create.Completed:Connect(function()
+					-- upvalues: (copy) arg2, (copy) v_u_arrow, (ref) v_u_tween, (copy) v_u_new, (ref) v_u3
+					if arg2.Parent then
+						v_u_arrow.Visible = false
+						task.wait(2)
+						if arg2.Parent then
+							v_u_arrow.Visible = true
+							v_u_tween:Create(v_u_arrow, v_u_new, {
+								["Size"] = UDim2.fromScale(1, 1)
+							}):Play()
+							local v_create = v_u_tween:Create(v_u3, v_u_new, {
+								["Size"] = UDim2.fromScale(0, 0)
+							})
+							v_create.Completed:Connect(function()
+								-- upvalues: (ref) arg2, (ref) v_u3
+								if arg2.Parent then
+									v_u3.Visible = false
+								end
+							end)
+							v_create:Play()
+						end
+					else
+						return
+					end
+				end)
+				v_create:Play()
+			end
+			local v_getchildren = arg2.Points:GetChildren()
+			table.sort(v_getchildren, function(arg1, arg2)
+				return tonumber(arg1.Name) < tonumber(arg2.Name)
+			end)
+			local v_u4 = {}
+			local v5 = 0
+			for v6 = 1, #v_getchildren - 1 do
+				local v7 = v_getchildren[v6]
+				local v8 = {
+					["position"] = v7.Position,
+					["length"] = (v_getchildren[v6 + 1].Position - v7.Position).Magnitude,
+					["direction"] = UNNAMED_1612048740088 / (v_getchildren[v6 + 1].Position - v7.Position).Magnitude
+				}
+				table.insert(v_u4, v8)
+				v5 = v5 + v8.length
+			end
+			for v9, v10 in ipairs(v_u4) do
+				v10.scalar_length = v10.length / v5
+				if v9 > 1 then
+					v10.scalar_start = v_u4[v9 - 1].scalar_end
+					v10.scalar_end = v10.scalar_start + v10.scalar_length
+				else
+					v10.scalar_start = 0
+					v10.scalar_end = v10.scalar_length
+				end
+			end
+			local function v_u11(arg1)
+				-- upvalues: (copy) v_u4
+				if arg1 < 0 then
+					return v_u4[1].position
+				end
+				if arg1 >= 1 then
+					local v1 = v_u4[#v_u4]
+					return v1.position + v1.direction * v1.length
+				end
+				for _, v2 in ipairs(v_u4) do
+					if v2.scalar_start <= arg1 and arg1 < v2.scalar_end then
+						return v2.position + v2.direction * v2.length * ((arg1 - v2.scalar_start) / v2.scalar_length)
+					end
+				end
+			end
+			task.spawn(function()
+				-- upvalues: (copy) arg2, (copy) v_u_new, (copy) v_u11
+				while arg2:IsDescendantOf(workspace) do
+					for _, v1 in pairs(v_u_new.objects) do
+						if v1.model then
+							local v2 = v_u11((v1.position + 0.5) / v_u_new.length)
+							v1.model:SetPrimaryPartCFrame(CFrame.new(v2))
+						end
+					end
+					v_u_new:update(task.wait())
+				end
+			end)
+			if v_u_new.booted_object then
+				task.spawn(function()
+					-- upvalues: (copy) v_u_pizzarenderhelper, (copy) arg2, (copy) v_u_new, (copy) v_u11, (ref) v_u_tween
+					local v_get_model_async = v_u_pizzarenderhelper.get_model_async()
+					if arg2:IsDescendantOf(workspace) then
+						v_u_pizzarenderhelper.render_for_furniture(v_get_model_async, v_u_new.booted_object.pizza)
+						v_get_model_async.PrimaryPart = v_get_model_async.Cooked.Dough
+						v_get_model_async.Parent = arg2
+						local v1 = v_u11((v_u_new.length - 0.5) / v_u_new.length)
+						v_get_model_async:SetPrimaryPartCFrame(CFrame.new(v1))
+						for _, v2 in game.ReplicatedStorage.Resources.Particles.EquipPoof:GetChildren() do
+							local v_clone = v2:Clone()
+							v_clone.Parent = v_get_model_async.PrimaryPart
+							v_clone:Emit(20)
+						end
+						for _, v3 in v_get_model_async:GetDescendants() do
+							if v3:IsA("BasePart") then
+								v_u_tween:Create(v3, TweenInfo.new(0.2, Enum.EasingStyle.Linear), {
+									["Transparency"] = 1
+								}):Play()
+							end
+						end
+						task.wait(8)
+						v_get_model_async:Destroy()
+					end
+				end)
+			end
+		end,
+		["server_furniture_deactivated"] = function(arg1)
+			arg1.active = false
+		end,
+		["use_text"] = function(_, _, arg3, arg4)
+			-- upvalues: (copy) v_u_load
+			local v_pizzashophelper = v_u_load("PizzaShopHelper")
+			if arg3.Name == "Deliver" then
+				local v_get_any_pizza_item = v_pizzashophelper.get_any_pizza_item()
+				if v_get_any_pizza_item then
+					if v_get_any_pizza_item.properties.pizza.state == "Cooked" then
+						return "Deliver Pizza"
+					end
+				end
+			else
+				if string.sub(arg3.Name, 1, 4) == "Take" then
+					local v_sub = string.sub(arg3.Name, 5, 5)
+					local v1 = tonumber(v_sub)
+					local v_conveyor = arg4:get_local_temp_state("conveyor")
+					return v_conveyor:get_object_at_position(v_conveyor.length - v1) and "Take Pizza" or nil
+				end
+				return
+			end
+		end,
+		["client_get_data_for_server_use"] = function(_, _, _, _, arg5, arg6)
+			if string.sub(arg5.Name, 1, 4) ~= "Take" then
+				return true
+			end
+			local v_sub = string.sub(arg5.Name, 5, 5)
+			local v1 = tonumber(v_sub)
+			local v_conveyor = arg6:get_local_temp_state("conveyor")
+			local v_get_object_at_position = v_conveyor:get_object_at_position(v_conveyor.length - v1)
+			if v_get_object_at_position then
+				return v_get_object_at_position.guid
+			end
+		end,
+		["server_use"] = function(arg1, arg2, _, arg4, _, _, arg7, arg8)
+			-- upvalues: (copy) v_u_load
+			local v_pizzashophelper = v_u_load("PizzaShopHelper")
+			local v_pizzashop = v_u_load("PizzaShop")
+			if arg7 == "Deliver" then
+				local v_get_any_pizza_item = v_pizzashophelper.get_any_pizza_item(arg1)
+				if v_get_any_pizza_item then
+					local v_pizza = v_get_any_pizza_item.properties.pizza
+					if v_pizza.state == "Cooked" then
+						v_get_any_pizza_item:destroy()
+						v_pizza.is_first_time_hand_delivery = v_pizza.delivered ~= true
+						v_pizzashop.attribute_step_to_player(v_pizza, "deliver_pizza", arg1)
+						v_pizzashophelper.deliver_pizza_for_pay(arg1, v_pizza)
+						local v_conveyor = arg8.conveyor
+						if v_conveyor:is_full() then
+							v_conveyor:boot_object()
+						end
+						v_conveyor:add_object({
+							["pizza"] = v_pizza
+						})
+						arg2.conveyor_state = v_conveyor:get_state()
+					end
+				else
+					return
+				end
+			else
+				if string.sub(arg7, 1, 4) == "Take" then
+					local v_conveyor = arg8.conveyor
+					local v_get_object_with_guid = v_conveyor:get_object_with_guid(arg4)
+					if not v_get_object_with_guid then
+						return
+					end
+					v_conveyor:remove_object(v_get_object_with_guid)
+					v_pizzashophelper.give_pizza_item(arg1, v_get_object_with_guid.pizza)
+					arg2.conveyor_state = v_conveyor:get_state()
+				end
+				return
+			end
+		end
+	},
+	["pizza_shop_order_tablet"] = {
+		["dont_automatically_mark_furniture_change_after_use"] = true,
+		["use_text"] = function()
+			return nil
+		end,
+		["server_use"] = function(_, _, _, arg4)
+			-- upvalues: (copy) v_u_load
+			local v_pizzashop = v_u_load("PizzaShop")
+			local v_pizza_type = arg4.pizza_type
+			if v_pizzashop.is_valid_pizza_type(v_pizza_type) then
+				v_pizzashop.summon_pizza(v_pizza_type)
+			end
+		end,
+		["render"] = function(_, arg2, _, _, arg5)
+			-- upvalues: (copy) v_u_load
+			local v1 = v_u_load("package:Roact")
+			local v2 = v_u_load("PizzaShopOrderTabletGui", true)
+			local v_u_roleplaydb = v_u_load("RoleplayDB")
+			local v_u_uimanager = v_u_load("UIManager")
+			local v_surfacegui = v1.createElement("SurfaceGui", {
+				["SizingMode"] = Enum.SurfaceGuiSizingMode.PixelsPerStud,
+				["PixelsPerStud"] = 32,
+				["LightInfluence"] = 0.3
+			}, { v1.createElement(v2, {
+					["GetIsActive"] = function()
+						return true
+					end,
+					["GetHasAccess"] = function()
+						return true
+					end,
+					["OnOrdered"] = function(self)
+						-- upvalues: (copy) arg2, (copy) arg5
+						arg2.Screen.Sound:Play()
+						task.spawn(function()
+							-- upvalues: (ref) arg5, (copy) self
+							arg5:activate_async(nil, {
+								["pizza_type"] = self
+							})
+						end)
+					end,
+					["OnRejected"] = function()
+						-- upvalues: (copy) v_u_uimanager, (copy) v_u_roleplaydb
+						v_u_uimanager.apps.MissingRoleApp:show_missing_roles({ v_u_roleplaydb.pizza_shop.roles.pizza_server })
+					end
+				}) })
+			arg5:set_local_temp_state("roact_handle", (v1.mount(v_surfacegui, arg2.Screen)))
+		end,
+		["unrender"] = function(_, _, _, arg4)
+			-- upvalues: (copy) v_u_load
+			local v1 = v_u_load("package:Roact")
+			local v_roact_handle = arg4:get_local_temp_state("roact_handle")
+			v1.unmount(v_roact_handle)
+		end
+	},
+	["pizza_shop_ingredients_crates"] = {
+		["use_text"] = function(_, _, arg3)
+			return "Grab " .. arg3.Name
+		end,
+		["server_use"] = function(arg1, _, _, _, _, _, arg7)
+			-- upvalues: (copy) v_u_load
+			local v_pizzashophelper = v_u_load("PizzaShopHelper")
+			if v_pizzashophelper.is_valid_ingredient(arg7) then
+				v_pizzashophelper.give_ingredient_item(arg1, arg7)
+			end
+		end
+	},
+	["pizza_shop_display_case"] = {
+		["init"] = function(arg1, arg2, arg3)
+			-- upvalues: (copy) v_u_load
+			local v_pizzashop = v_u_load("PizzaShop")
+			local v_u_pizzashophelper = v_u_load("PizzaShopHelper")
+			arg1.pizzas = {}
+			arg3.connection = v_pizzashop.debug_pizzas_filled:Connect(function()
+				-- upvalues: (copy) v_u_pizzashophelper, (copy) arg1, (copy) arg2
+				local v1 = {}
+				for _, v2 in v_u_pizzashophelper.recipes_by_pizza_type do
+					table.insert(v1, v2)
+				end
+				for v3 = 1, 4 do
+					arg1.pizzas["Pizza" .. v3] = {
+						["state"] = "Cooked",
+						["toppings"] = table.clone(v1[math.random(1, #v1)]),
+						["attribution"] = {}
+					}
+				end
+				arg2()
+			end)
+		end,
+		["server_furniture_deactivated"] = function(arg1)
+			arg1.connection:Disconnect()
+		end,
+		["use_text"] = function(arg1, _, arg3)
+			-- upvalues: (copy) v_u_load
+			local v_get_any_pizza_item = v_u_load("PizzaShopHelper").get_any_pizza_item()
+			if v_get_any_pizza_item then
+				return arg1.pizzas[arg3.Name] and "Take Pizza" or (v_get_any_pizza_item.properties.pizza.state == "Cooked" and "Display Pizza" or nil)
+			else
+				return arg1.pizzas[arg3.Name] and "Take Pizza" or nil
+			end
+		end,
+		["post_render"] = function(arg1, arg2)
+			-- upvalues: (copy) v_u_load
+			local v_u_pizzarenderhelper = v_u_load("PizzaRenderHelper")
+			for _, v1 in arg2.Pizzas:GetChildren() do
+				local v_u_cframe = v1.CFrame
+				v1:Destroy()
+				local v_u2 = arg1.pizzas[v1.Name]
+				if v_u2 then
+					task.spawn(function()
+						-- upvalues: (copy) v_u_pizzarenderhelper, (copy) arg2, (copy) v_u2, (copy) v_u_cframe
+						local v_get_model_async = v_u_pizzarenderhelper.get_model_async()
+						if arg2:IsDescendantOf(workspace) then
+							v_u_pizzarenderhelper.render_for_furniture(v_get_model_async, v_u2)
+							v_get_model_async.PrimaryPart = v_get_model_async.Cooked.Dough
+							v_get_model_async:SetPrimaryPartCFrame(v_u_cframe)
+							v_get_model_async.Parent = arg2
+						end
+					end)
+				end
+			end
+		end,
+		["server_use"] = function(arg1, arg2, _, _, _, _, arg7)
+			-- upvalues: (copy) v_u_load
+			local v_pizzashophelper = v_u_load("PizzaShopHelper")
+			if arg7 == "Pizza" .. 1 and true or (arg7 == "Pizza" .. 2 and true or (arg7 == "Pizza" .. 3 and true or (arg7 == "Pizza" .. 4 and true or false))) then
+				if arg2.pizzas[arg7] then
+					v_pizzashophelper.give_pizza_item(arg1, arg2.pizzas[arg7])
+					arg2.pizzas[arg7] = nil
+				else
+					local v_get_any_pizza_item = v_pizzashophelper.get_any_pizza_item(arg1)
+					if v_get_any_pizza_item then
+						local v_pizza = v_get_any_pizza_item.properties.pizza
+						if v_pizza.state ~= "Cooked" then
+							return
+						end
+						arg2.pizzas[arg7] = v_pizza
+						v_get_any_pizza_item:destroy()
+					end
+				end
+			else
+				return
+			end
+		end
+	},
+	["pizza_shop_drive_through"] = {
+		["init"] = function(arg1, arg2, arg3)
+			-- upvalues: (copy) v_u_load
+			local v_pizzashop = v_u_load("PizzaShop")
+			arg1.drive_through = v_pizzashop.drive_through
+			arg3.connection = v_pizzashop.drive_through_updated:Connect(function(arg1)
+				-- upvalues: (copy) arg1, (copy) arg2
+				arg1.drive_through = arg1
+				arg2()
+			end)
+		end,
+		["server_furniture_deactivated"] = function(arg1)
+			arg1.connection:Disconnect()
+		end,
+		["dont_automatically_mark_furniture_change_after_use"] = true,
+		["use_text"] = function()
+			-- upvalues: (copy) v_u_load
+			if v_u_load("PizzaShopHelper").get_equipped_pizza_item() then
+				return "Deliver Pizza"
+			end
+		end,
+		["server_use"] = function(arg1)
+			-- upvalues: (copy) v_u_load
+			local v_pizzashop = v_u_load("PizzaShop")
+			local v_pizzashophelper = v_u_load("PizzaShopHelper")
+			local v_serverrouter = v_u_load("ServerRouter")
+			local v_get_equipped_pizza_item = v_pizzashophelper.get_equipped_pizza_item(arg1)
+			if v_get_equipped_pizza_item then
+				if v_pizzashop.deliver_pizza_to_drive_through(v_get_equipped_pizza_item.properties.pizza) then
+					v_get_equipped_pizza_item:destroy()
+				else
+					v_serverrouter.get("RoleplayAPI/PizzaShopDriveThroughRejected"):FireClient(arg1, UNNAMED_1612053623576.boxed and "Frustrated" or "NoBox")
+				end
+			else
+				return
+			end
+		end,
+		["post_render"] = function(arg1, arg2, _, _, arg5)
+			-- upvalues: (copy) v_u_load, (copy) v_u_inventorydb, (copy) v_u_animationmanager, (copy) v_u_signal, (copy) v_u_tween
+			local v_downloadclient = v_u_load("DownloadClient")
+			local v_u1 = v_u_load("package:Roact")
+			local v_u2 = v_u_load("PizzaShopDriveThroughSpeechBubbleGui", true)
+			local v_routerclient = v_u_load("RouterClient")
+			local v_u_soundplayer = v_u_load("SoundPlayer")
+			local v_drive_through = arg1.drive_through
+			if v_drive_through then
+				local v_u_expect = v_downloadclient.promise_download_copy("Vehicles", v_drive_through.vehicle_id):expect()
+				local v_u_expect = v_downloadclient.promise_download_copy("Pets", v_drive_through.pet_id):expect()
+				for _, v3 in v_u_expect:GetDescendants() do
+					if v3:IsA("BasePart") then
+						v3.Anchored = true
+					end
+				end
+				v_u_expect.Parent = arg2
+				local v_getboundingbox, v4 = v_u_expect:GetBoundingBox()
+				local v_toobjectspace = v_u_expect:GetPivot():ToObjectSpace(v_getboundingbox)
+				local v_u5 = arg2.PlacementBlock.CFrame * CFrame.new(0, 0.5 + v4.Y / 2, 0) * v_toobjectspace:Inverse()
+				local v_u6 = v_u5 * CFrame.new(0, 0, 64)
+				v_u_expect:PivotTo(v_u6)
+				arg5:set_local_temp_state("car_data", {
+					["model"] = v_u_expect,
+					["finish"] = v_u5 * CFrame.new(0, 0, -64),
+					["duration"] = 3
+				})
+				arg5:set_local_temp_state("pet_model", v_u_expect)
+				v_u_expect.Parent = v_u_expect
+				local v_weld = Instance.new("Weld")
+				v_weld.Part0 = v_u_expect.VehicleSeat
+				v_weld.Part1 = v_u_expect.HumanoidRootPart
+				v_weld.C0 = CFrame.new(0, v_weld.Part0.Size.Y / 2 + v_weld.Part1.Size.Y / 2 + 1, 0)
+				v_weld.Parent = v_weld.Part1
+				local v7 = v_u_inventorydb.pets[v_drive_through.pet_id]
+				local v8 = v7 and v7.anims
+				if v8 then
+					v8 = v7.anims.idle
+				end
+				assert(v8, string.format("Bad pet id: %s.", v_drive_through.pet_id))
+				local v_get_track = v_u_animationmanager.get_track(v7.anims.idle)
+				v_u_expect.PetModel.AnimationController.Animator:LoadAnimation(v_get_track):Play()
+				local v_u_new = v_u_signal.new()
+				local v_u_new = v_u_signal.new()
+				arg5:set_local_temp_state("event_data", {
+					["frustrated"] = v_u_new,
+					["satisfied"] = v_u_new,
+					["rejected_connection"] = v_routerclient.get("RoleplayAPI/PizzaShopDriveThroughRejected").OnClientEvent:Connect(function(arg1)
+						-- upvalues: (copy) v_u_expect, (copy) v_u_soundplayer, (copy) v_u_new
+						if v_u_expect:FindFirstChild("HumanoidRootPart") then
+							v_u_soundplayer.FX:play("Roleplay/WrongRoleWrongOrder", v_u_expect.HumanoidRootPart).Volume = 1.25
+						end
+						v_u_new:Fire(arg1)
+					end)
+				})
+				task.spawn(function()
+					-- upvalues: (copy) arg2, (copy) v_u_expect, (copy) v_u6, (copy) v_u5, (ref) v_u_tween, (copy) v_u1, (copy) v_u2, (copy) arg1, (copy) v_u_new, (copy) v_u_new, (copy) v_u_expect
+					local v1 = 0
+					local v2 = 0
+					while v1 < 1 and arg2:IsDescendantOf(workspace) do
+						v1 = v1 + v2 * 0.3333333333333333
+						v_u_expect:PivotTo(v_u6:Lerp(v_u5, v_u_tween:GetValue(v1, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out)))
+						v2 = task.wait()
+					end
+					if arg2:IsDescendantOf(workspace) then
+						v_u_expect:PivotTo(v_u5)
+						local v_u3 = nil
+						local v4 = {}
+						v4.Bubble = v_u1.createElement(v_u2, {
+							["PizzaType"] = arg1.drive_through.pizza_type,
+							["OnFinished"] = function()
+								-- upvalues: (ref) v_u1, (ref) v_u3
+								v_u1.unmount(v_u3)
+							end,
+							["Frustrated"] = v_u_new,
+							["Satisfied"] = v_u_new
+						})
+						local v_billboardgui = v_u1.createElement("BillboardGui", {
+							["ExtentsOffsetWorldSpace"] = Vector3.new(0, 10, 0),
+							["Size"] = UDim2.new(3, 0, 3, 0),
+							["LightInfluence"] = 0.5
+						}, v4)
+						v_u3 = v_u1.mount(v_billboardgui, v_u_expect.HumanoidRootPart)
+					end
+				end)
+			end
+		end,
+		["unrender"] = function(_, _, _, arg4)
+			-- upvalues: (copy) v_u_load, (copy) v_u_tween
+			local v_soundplayer = v_u_load("SoundPlayer")
+			local v_event_data = arg4:get_local_temp_state("event_data")
+			if v_event_data then
+				v_event_data.satisfied:Fire()
+				v_event_data.rejected_connection:Disconnect()
+				local v_pet_model = arg4:get_local_temp_state("pet_model")
+				if v_pet_model and v_pet_model:FindFirstChild("HumanoidRootPart") then
+					v_soundplayer.FX:play("Roleplay/CorrectOrder", v_pet_model.HumanoidRootPart)
+				end
+			end
+			local v_car_data = arg4:get_local_temp_state("car_data")
+			if v_car_data then
+				local v_u_model = v_car_data.model
+				local v_u_getpivot = v_u_model:GetPivot()
+				local v_u_finish = v_car_data.finish
+				local v_u_duration = v_car_data.duration
+				if not v_u_model.Parent then
+					return
+				end
+				v_u_model.Parent = workspace
+				task.spawn(function()
+					-- upvalues: (copy) v_u_model, (copy) v_u_duration, (copy) v_u_getpivot, (copy) v_u_finish, (ref) v_u_tween
+					local v1 = 0
+					local v2 = 0
+					while v1 < 1 and v_u_model:IsDescendantOf(workspace) do
+						v1 = v1 + 1 / v_u_duration * v2
+						v_u_model:PivotTo(v_u_getpivot:Lerp(v_u_finish, v_u_tween:GetValue(v1, Enum.EasingStyle.Cubic, Enum.EasingDirection.In)))
+						v2 = task.wait()
+					end
+					if v_u_model:IsDescendantOf(workspace) then
+						v_u_model:Destroy()
+					end
+				end)
+			end
+		end
+	},
+	["mop"] = v_furnitureusehelperdb.GRAB_ITEM("roleplay", "mop", 1),
+	["broom"] = v_furnitureusehelperdb.GRAB_ITEM("roleplay", "broom", 1),
+	["pizza_shop_menu"] = v_furnitureusehelperdb.GRAB_ITEM("roleplay", "pizza_shop_menu", 4),
+	["waiters_notepad"] = v_furnitureusehelperdb.GRAB_ITEM("roleplay", "waiters_notepad", 1),
+	["pizza_shop_plate_stack"] = {
+		["items_to_acquire"] = { "pizza_shop_empty_plate" },
+		["use_text"] = function()
+			-- upvalues: (copy) v_u_load
+			local v_get_equipped_pizza_item = v_u_load("PizzaShopHelper").get_equipped_pizza_item()
+			if v_get_equipped_pizza_item then
+				local v_pizza = v_get_equipped_pizza_item.properties.pizza
+				if v_pizza.state == "Cooked" then
+					if not v_pizza.plated then
+						if not v_pizza.boxed then
+							return "Plate Pizza"
+						end
+					end
+				else
+					return
+				end
+			else
+				return "Get Plate"
+			end
+		end,
+		["server_use"] = function(arg1)
+			-- upvalues: (copy) v_u_load, (copy) v_u_inventorydb
+			local v_datam = v_u_load("DataM")
+			local v_pizzashophelper = v_u_load("PizzaShopHelper")
+			local v_soundplayer = v_u_load("SoundPlayer")
+			local v_get_equipped_pizza_item = v_pizzashophelper.get_equipped_pizza_item(arg1)
+			if v_get_equipped_pizza_item then
+				local v_pizza = v_get_equipped_pizza_item.properties.pizza
+				if v_pizza.state == "Cooked" then
+					if v_pizza.plated then
+						return
+					elseif not v_pizza.boxed then
+						v_pizza.plated = true
+						v_get_equipped_pizza_item:destroy()
+						v_pizzashophelper.give_pizza_item(arg1, v_pizza)
+						local v_fx = v_soundplayer.FX
+						local v1 = "Roleplay/PlateSound"
+						local v_character = arg1.Character
+						if v_character then
+							v_character = arg1.Character.PrimaryPart
+						end
+						v_fx:play(v1, v_character)
+					end
+				else
+					return
+				end
+			else
+				local v_get_store = v_datam.get_store(arg1)
+				local v2
+				if v_get_store then
+					v2 = v_get_store:get("inventory")
+				else
+					v2 = v_get_store
+				end
+				if v_get_store then
+					v_get_store = v_get_store:get("equip_manager")
+				end
+				if not (v2 and v_get_store) then
+					return nil
+				end
+				local v_pizza_shop_empty_plate = v_u_inventorydb.roleplay.pizza_shop_empty_plate
+				v_get_store:equip(v2:get_items_with_id(v_pizza_shop_empty_plate.id)[1] or v2:add_item(v_pizza_shop_empty_plate))
+				local v_fx = v_soundplayer.FX
+				local v3 = "Roleplay/PlateSound"
+				local v_character = arg1.Character
+				if v_character then
+					v_character = arg1.Character.PrimaryPart
+				end
+				v_fx:play(v3, v_character)
+				return
+			end
+		end
+	},
+	["pizza_shop_box_stack"] = {
+		["items_to_acquire"] = { "pizza_shop_empty_box" },
+		["use_text"] = function()
+			-- upvalues: (copy) v_u_load
+			local v_get_equipped_pizza_item = v_u_load("PizzaShopHelper").get_equipped_pizza_item()
+			if v_get_equipped_pizza_item then
+				local v_pizza = v_get_equipped_pizza_item.properties.pizza
+				if v_pizza.state == "Cooked" then
+					if not v_pizza.boxed then
+						if not v_pizza.plated then
+							return "Box Pizza"
+						end
+					end
+				else
+					return
+				end
+			else
+				return "Get Empty Box"
+			end
+		end,
+		["server_use"] = function(arg1)
+			-- upvalues: (copy) v_u_load, (copy) v_u_inventorydb
+			local v_datam = v_u_load("DataM")
+			local v_pizzashophelper = v_u_load("PizzaShopHelper")
+			local v_soundplayer = v_u_load("SoundPlayer")
+			local v_get_equipped_pizza_item = v_pizzashophelper.get_equipped_pizza_item(arg1)
+			if v_get_equipped_pizza_item then
+				local v_pizza = v_get_equipped_pizza_item.properties.pizza
+				if v_pizza.state == "Cooked" then
+					if v_pizza.boxed then
+						return
+					elseif not v_pizza.plated then
+						v_pizza.boxed = true
+						v_get_equipped_pizza_item:destroy()
+						v_pizzashophelper.give_pizza_item(arg1, v_pizza)
+						local v_fx = v_soundplayer.FX
+						local v1 = "Roleplay/BoxSound"
+						local v_character = arg1.Character
+						if v_character then
+							v_character = arg1.Character.PrimaryPart
+						end
+						v_fx:play(v1, v_character)
+					end
+				else
+					return
+				end
+			else
+				local v_get_store = v_datam.get_store(arg1)
+				local v2
+				if v_get_store then
+					v2 = v_get_store:get("inventory")
+				else
+					v2 = v_get_store
+				end
+				if v_get_store then
+					v_get_store = v_get_store:get("equip_manager")
+				end
+				if not (v2 and v_get_store) then
+					return nil
+				end
+				local v_pizza_shop_empty_box = v_u_inventorydb.roleplay.pizza_shop_empty_box
+				v_get_store:equip(v2:get_items_with_id(v_pizza_shop_empty_box.id)[1] or v2:add_item(v_pizza_shop_empty_box))
+				local v_fx = v_soundplayer.FX
+				local v3 = "Roleplay/BoxSound"
+				local v_character = arg1.Character
+				if v_character then
+					v_character = arg1.Character.PrimaryPart
+				end
+				v_fx:play(v3, v_character)
+				return
+			end
+		end
+	},
+	["pizza_shop_coaster"] = {
+		["use_text"] = function(arg1)
+			-- upvalues: (copy) v_u_load
+			local v_pizzashophelper = v_u_load("PizzaShopHelper")
+			if arg1.drink then
+				return "Take Drink"
+			end
+			for _, v1 in { "soda_fountain_soda", "soda_fountain_water" } do
+				if v_pizzashophelper.get_item("food", v1) then
+					return "Put Down Drink"
+				end
+			end
+			return nil
+		end,
+		["server_use"] = function(arg1, arg2)
+			-- upvalues: (copy) v_u_load, (copy) v_u_inventorydb
+			local v_get_store = v_u_load("DataM").get_store(arg1)
+			local v1
+			if v_get_store then
+				v1 = v_get_store:get("inventory")
+			else
+				v1 = v_get_store
+			end
+			if v_get_store then
+				v_get_store = v_get_store:get("equip_manager")
+			end
+			if v1 and v_get_store then
+				if arg2.drink then
+					local v_add_item = v1:add_item(v_u_inventorydb.food[arg2.drink.kind])
+					v_add_item:set_uses_left(arg2.drink.uses_left)
+					v_get_store:equip(v_add_item)
+					arg2.drink = nil
+					return
+				else
+					local v2 = nil
+					for _, v3 in { "soda_fountain_soda", "soda_fountain_water" } do
+						v2 = v1:get_items_with_id(v_u_inventorydb.food[v3].id)[1]
+						if v2 then
+							break
+						end
+					end
+					if v2 then
+						arg2.drink = {
+							["kind"] = v2.entry.kind,
+							["uses_left"] = v2:get_uses_left()
+						}
+						v2:destroy()
+					end
+				end
+			else
+				return
+			end
+		end,
+		["post_render"] = function(arg1, arg2)
+			-- upvalues: (copy) v_u_load, (copy) v_u_inventorydb
+			local v_u_downloadclient = v_u_load("DownloadClient")
+			if arg1.drink then
+				arg2.PlacementBlock.Sound:Play()
+				task.spawn(function()
+					-- upvalues: (ref) v_u_inventorydb, (copy) arg1, (copy) v_u_downloadclient, (copy) arg2
+					local v1 = v_u_inventorydb.food[arg1.drink.kind]
+					if v1 then
+						v1 = v1.model_handle
+					end
+					if v1 then
+						v1 = v_u_downloadclient.promise_download_copy("Holdables", v1):expect()
+					end
+					if v1 then
+						if arg2:IsDescendantOf(workspace) then
+							for _, v2 in v1:GetDescendants() do
+								if v2:IsA("BasePart") then
+									v2.Anchored = true
+									if v2.Name == "RightMount" then
+										v2:Destroy()
+									end
+								end
+							end
+							local v_getboundingbox, v3 = v1:GetBoundingBox()
+							local v_toobjectspace = v1:GetPivot():ToObjectSpace(v_getboundingbox)
+							v1:PivotTo(arg2.PlacementBlock.CFrame * CFrame.new(0, 0.5 + v3.Y / 2, 0) * v_toobjectspace:Inverse())
+							v1.Parent = arg2
+						end
+					else
+						return
+					end
+				end)
+			end
+		end
+	},
+	["pizza_shop_placemat"] = {
+		["items_to_acquire"] = { "pizza_shop_dirty_plates" },
+		["init"] = function(arg1)
+			arg1.state = "Empty"
+		end,
+		["use_text"] = function(arg1)
+			-- upvalues: (copy) v_u_load
+			local v_pizzashophelper = v_u_load("PizzaShopHelper")
+			if arg1.locked then
+				return
+			elseif arg1.state == "Empty" then
+				local v_get_any_pizza_item = v_pizzashophelper.get_any_pizza_item()
+				if v_get_any_pizza_item then
+					if v_get_any_pizza_item.properties.pizza.plated then
+						return "Put Down Pizza"
+					end
+				end
+			elseif arg1.state == "Occupied" then
+				return "Pick Up Pizza"
+			elseif arg1.state == "Dirty" then
+				if v_pizzashophelper.works_here() then
+					return "Clean Up Placemat"
+				else
+					local v_get_any_pizza_item = v_pizzashophelper.get_any_pizza_item()
+					if v_get_any_pizza_item then
+						local v_pizza = v_get_any_pizza_item.properties.pizza
+						if not (v_pizza.plated or v_pizza.boxed) then
+							return "Put Down Pizza"
+						end
+					end
+				end
+			else
+				return
+			end
+		end,
+		["server_use"] = function(arg1, arg2)
+			-- upvalues: (copy) v_u_load, (copy) v_u_inventorydb
+			if arg2.locked then
+				return
+			else
+				local v_pizzashophelper = v_u_load("PizzaShopHelper")
+				local v_datam = v_u_load("DataM")
+				if arg2.state == "Empty" then
+					local v_get_any_pizza_item = v_pizzashophelper.get_any_pizza_item(arg1)
+					if v_get_any_pizza_item then
+						local v_pizza = v_get_any_pizza_item.properties.pizza
+						if v_pizza.plated then
+							v_pizza.plated = false
+							arg2.pizza = v_pizza
+							arg2.state = "Occupied"
+							v_get_any_pizza_item:destroy()
+						end
+					else
+						return
+					end
+				elseif arg2.state == "Occupied" then
+					v_pizzashophelper.give_pizza_item(arg1, arg2.pizza)
+					arg2.pizza = nil
+					arg2.state = "Dirty"
+				elseif arg2.state == "Dirty" then
+					if v_pizzashophelper.works_here(arg1) then
+						local v_get_store = v_datam.get_store(arg1)
+						local v1
+						if v_get_store then
+							v1 = v_get_store:get("inventory")
+						else
+							v1 = v_get_store
+						end
+						if v_get_store then
+							v_get_store = v_get_store:get("equip_manager")
+						end
+						if v1 and v_get_store then
+							local v_pizza_shop_dirty_plates = v_u_inventorydb.roleplay.pizza_shop_dirty_plates
+							local v2 = v1:get_items_with_id(v_pizza_shop_dirty_plates.id)[1]
+							if v2 then
+								local v_properties = v2.properties
+								v_properties.count = v_properties.count + 1
+							else
+								v2 = v1:add_item(v_pizza_shop_dirty_plates, {
+									["count"] = 1
+								})
+							end
+							v_get_store:equip(v2)
+							v2:mark_updated()
+							v2:server_render()
+							arg2.state = "Empty"
+						end
+					end
+					local v_get_any_pizza_item = v_pizzashophelper.get_any_pizza_item(arg1)
+					if not v_get_any_pizza_item then
+						return
+					end
+					local v_pizza = v_get_any_pizza_item.properties.pizza
+					if v_pizza.plated or v_pizza.boxed then
+						return
+					end
+					arg2.pizza = v_pizza
+					arg2.state = "Occupied"
+					v_get_any_pizza_item:destroy()
+				end
+			end
+		end,
+		["post_render"] = function(arg1, arg2, arg3)
+			-- upvalues: (copy) v_u_load
+			local v_u_pizzarenderhelper = v_u_load("PizzaRenderHelper")
+			local v_pizzashophelper = v_u_load("PizzaShopHelper")
+			if arg1.state == "Empty" then
+				arg2.Plate:Destroy()
+				arg2.Dough:Destroy()
+			elseif arg1.state == "Occupied" then
+				arg2.PlacementBlock.Sound:Play()
+				local v_u_cframe = arg2.Dough.CFrame
+				arg2.Dough:Destroy()
+				task.spawn(function()
+					-- upvalues: (copy) v_u_pizzarenderhelper, (copy) arg2, (copy) arg1, (copy) v_u_cframe
+					local v_get_model_async = v_u_pizzarenderhelper.get_model_async()
+					if arg2:IsDescendantOf(workspace) then
+						v_u_pizzarenderhelper.render_for_furniture(v_get_model_async, arg1.pizza)
+						v_get_model_async.PrimaryPart = v_get_model_async.Cooked.Dough
+						v_get_model_async:SetPrimaryPartCFrame(v_u_cframe)
+						v_get_model_async.Parent = arg2
+					end
+				end)
+				if arg1.seat_id then
+					v_pizzashophelper.get_pizza_placed_on_mat_signal():Fire(arg3, arg1.pizza, arg1.seat_id)
+					return
+				end
+			elseif arg1.state == "Dirty" then
+				arg2.Dough:Destroy()
+			end
+		end
+	},
+	["pizza_shop_sink"] = {
+		["dont_automatically_mark_furniture_change_after_use"] = true,
+		["use_text"] = function()
+			-- upvalues: (copy) v_u_load
+			local _, v1 = v_u_load("PizzaShopHelper").get_sink_preferred_item_and_use_text()
+			return v1
+		end,
+		["client_get_data_for_server_use"] = function(_, _, arg3)
+			-- upvalues: (copy) v_u_load
+			if v_u_load("PizzaShopHelper").get_sink_preferred_item_and_use_text() then
+				arg3.EmitterPart.Emitter:Emit(16)
+				arg3.EmitterPart.Sound:Play()
+			end
+			return true
+		end,
+		["server_use"] = function(arg1)
+			-- upvalues: (copy) v_u_load
+			local v_get_sink_preferred_item_and_use_text, _ = v_u_load("PizzaShopHelper").get_sink_preferred_item_and_use_text(arg1)
+			if v_get_sink_preferred_item_and_use_text then
+				v_get_sink_preferred_item_and_use_text:destroy()
+			end
+		end
+	},
+	["soda_fountain_2"] = {
+		["interaction_tags"] = {
+			["Soda"] = "food:soda_fountain_soda",
+			["Water"] = "food:soda_fountain_water"
+		},
+		["items_to_acquire"] = { "soda_fountain_soda", "soda_fountain_water" },
+		["dont_automatically_mark_furniture_change_after_use"] = true,
+		["use_text"] = function(_, _, arg3)
+			return string.format("ui.get_drink [%s]", arg3.Name)
+		end,
+		["client_get_data_for_server_use"] = function(_, _, arg3)
+			arg3.PlacementBlock.Sound:Play()
+			return true
+		end,
+		["server_use"] = function(arg1, _, _, _, _, _, arg7)
+			-- upvalues: (copy) v_u_load, (copy) v_u_inventorydb
+			local v_get_store = v_u_load("DataM").get_store(arg1)
+			local v1
+			if v_get_store then
+				v1 = v_get_store:get("inventory")
+			else
+				v1 = v_get_store
+			end
+			if v_get_store then
+				v_get_store = v_get_store:get("equip_manager")
+			end
+			if v1 and v_get_store then
+				for _, v2 in { "soda_fountain_water", "soda_fountain_soda" } do
+					for _, v3 in v1:get_items_with_id(v_u_inventorydb.food[v2].id) do
+						v3:destroy()
+					end
+				end
+				local v4
+				if arg7 == "Water" then
+					v4 = "soda_fountain_water"
+				else
+					if arg7 ~= "Soda" then
+						return
+					end
+					v4 = "soda_fountain_soda"
+				end
+				local v5 = v_u_inventorydb.food[v4]
+				if v5 then
+					v_get_store:equip((v1:add_item(v5)))
+				end
+			else
+				return
+			end
+		end
+	},
+	["camping_shower"] = v_furnitureusehelperdb.CAMPING_SHOWER(),
+	["manager_pc"] = v_furnitureusehelperdb.SCREEN("manager_pc"),
+	["bonus_stack"] = v_furnitureusehelperdb.GRAB_ITEM("roleplay", "employee_bonuses", 1),
+	["camera_peek"] = v_furnitureusehelperdb.CAMERA_PEEK,
+	["camera_peek_2"] = v_furnitureusehelperdb.CAMERA_PEEK,
+	["pizza_shop_pay_door"] = {
+		["dont_automatically_mark_furniture_change_after_use"] = true,
+		["use_text"] = function()
+			return nil
+		end,
+		["render"] = function(_, arg2, _, _, arg5)
+			-- upvalues: (copy) v_u_players
+			local v_u1 = false
+			arg2.TouchPart.Touched:Connect(function(arg1)
+				-- upvalues: (ref) v_u1, (ref) v_u_players, (copy) arg5
+				if not v_u1 then
+					if arg1:IsDescendantOf(v_u_players.LocalPlayer.Character) then
+						v_u1 = true
+						task.delay(1, function()
+							-- upvalues: (ref) v_u1
+							v_u1 = false
+						end)
+						arg5:activate_async()
+					end
+				end
+			end)
+		end,
+		["server_use"] = function(arg1)
+			-- upvalues: (copy) v_u_load
+			local v_pizzashophelper = v_u_load("PizzaShopHelper")
+			local v_pizzashop = v_u_load("PizzaShop")
+			local v_get_any_pizza_item = v_pizzashophelper.get_any_pizza_item(arg1)
+			if v_get_any_pizza_item then
+				local v_clone = table.clone(v_get_any_pizza_item.properties.pizza)
+				v_pizzashop.attribute_step_to_player(v_clone, "deliver_pizza", arg1)
+				v_pizzashophelper.deliver_pizza_for_pay(arg1, v_clone)
+				v_get_any_pizza_item.properties.pizza = v_clone
+			end
+		end
+	},
+	["candy_2022_lollipop_lamp"] = v_furnitureusehelperdb.LIGHT("candy_2022_lollipop_lamp"),
+	["influencer_2022_neon_light_strip"] = v_furnitureusehelperdb.COLORABLE_LIGHT("influencer_2022_neon_light_strip", {
+		["default_color"] = Color3.fromRGB(180, 128, 255)
+	}),
+	["rain_2023_captain_fluffy"] = v_furnitureusehelperdb.NPC_SIMPLE("rain_2023_captain_fluffy"),
+	["neanderthal_2022_shower"] = v_furnitureusehelperdb.GENERIC_SHOWER(),
+	["winter_2022_ice_light"] = v_furnitureusehelperdb.LIGHT("winter_2022_ice_light"),
+	["farm_2023_windmill_light"] = v_furnitureusehelperdb.LIGHT("farm_2023_windmill_light"),
+	["lny_2023_placeable_lantern"] = v_furnitureusehelperdb.LIGHT("lny_2023_placeable_lantern"),
+	["meme_2023_inflated_trampoline"] = {
+		["render"] = function(_, arg2)
+			-- upvalues: (copy) v_u_load
+			v_u_load("Trampoline").hook_up_trampoline(arg2.TrampolinePart, {
+				["upwards_velocity"] = 50,
+				["time_length"] = 0.1,
+				["upper_height_cutoff"] = 3
+			})
+		end
+	},
+	["meme_2023_bouncy_ball"] = {
+		["render"] = function(_, arg2)
+			-- upvalues: (copy) v_u_load
+			v_u_load("Trampoline").hook_up_trampoline(arg2.TrampolinePart, {
+				["upwards_velocity"] = 50,
+				["time_length"] = 0.1,
+				["upper_height_cutoff"] = 3
+			})
+		end
+	},
+	["meme_2023_inflated_conveyor_belt"] = {
+		["render"] = function(_, arg2)
+			local v_conveyorpart = arg2.ConveyorPart
+			v_conveyorpart.Velocity = v_conveyorpart.CFrame.LookVector * 8
+		end
+	},
+	["meme_2023_padded_punchy"] = {
+		["post_render"] = function(_, arg2)
+			-- upvalues: (copy) v_u_load, (copy) v_u_run, (copy) v_u_animationmanager
+			local v_u_trampoline = v_u_load("Trampoline")
+			local v_u1 = {}
+			local v_u2 = {}
+			local v_u3 = false
+			arg2.Hitbox.Touched:Connect(function(arg1)
+				-- upvalues: (copy) v_u_trampoline, (copy) v_u1, (copy) v_u2, (ref) v_u3, (copy) arg2, (ref) v_u_run
+				if v_u_trampoline.has_ownership(arg1) then
+					local v_u_model = arg1:FindFirstAncestorOfClass("Model")
+					if v_u1[v_u_model] then
+						v_u2[v_u_model] = os.clock()
+					elseif v_u3 and (v_u_model and v_u_model.PrimaryPart) then
+						v_u1[v_u_model] = true
+						v_u2[v_u_model] = os.clock()
+						local v_u_primarypart = v_u_model.PrimaryPart
+						local v_u_lookvector = arg2.Hitbox.CFrame.LookVector
+						local v_u1 = nil
+						v_u1 = v_u_run.Stepped:Connect(function()
+							-- upvalues: (copy) v_u_primarypart, (copy) v_u_lookvector, (ref) v_u2, (copy) v_u_model, (ref) v_u1
+							v_u_primarypart.AssemblyLinearVelocity = v_u_lookvector * 80 + Vector3.new(0, 8, 0)
+							if os.clock() - v_u2[v_u_model] > 0.1 then
+								v_u2[v_u_model] = nil
+								v_u1:Disconnect()
+							end
+						end)
+					end
+				else
+					return
+				end
+			end)
+			local v_loadanimation = arg2.AnimationController:LoadAnimation(v_u_animationmanager.get_track("Meme2023PaddedPunchy"))
+			v_loadanimation:GetMarkerReachedSignal("IsPushing"):Connect(function(arg1)
+				-- upvalues: (ref) v_u3, (copy) v_u1
+				v_u3 = tonumber(arg1) == 1
+				table.clear(v_u1)
+			end)
+			v_loadanimation:Play()
+		end
+	},
+	["pool_2023_hottub_button"] = v_furnitureusehelperdb.LIGHT_WITH_PARTICLES(),
+	["pool_2023_water_spout"] = v_furnitureusehelperdb.TOGGLEABLE_EFFECTS(),
+	["paint_sealer_npc"] = v_furnitureusehelperdb.PAINT_SEALER("paint_sealer_npc", {
+		["idle_anim"] = "SEAsia2023BlackMacaqueSit",
+		["talking_to_anim"] = "SEAsia2023BlackMacaqueSit"
+	}),
+	["hospital_refresh_2023_light"] = v_furnitureusehelperdb.LIGHT("hospital_refresh_2023_light"),
+	["hospital_refresh_2023_door"] = v_furnitureusehelperdb.INTERIOR_DOOR(),
+	["hospital_refresh_2023_double_door"] = v_furnitureusehelperdb.INTERIOR_DOOR({
+		["double_door"] = true
+	}),
+	["hospital_refresh_2023_healing_bed"] = v_furnitureusehelperdb.BASIC_FURNITURE({
+		["use_text"] = "Sit To Heal",
+		["animation"] = "LayInBed",
+		["ailment_to_boost"] = { "sick", v_u_sharedconstants.full_sleep_duration }
+	}),
+	["hospital_refresh_2023_ceiling_light"] = v_furnitureusehelperdb.COLORABLE_LIGHT("hospital_refresh_2023_ceiling_light", {
+		["default_color"] = Color3.fromRGB(223, 105, 84)
+	}),
+	["hospital_refresh_2023_logo"] = v_furnitureusehelperdb.COLORABLE_LIGHT("hospital_refresh_2023_logo", {
+		["default_color"] = Color3.fromRGB(37, 255, 99)
+	}),
+	["hospital_refresh_2023_tvpillar"] = v_furnitureusehelperdb.SCREEN("hospital_refresh_2023_tvpillar"),
+	["hospital_refresh_2023_blinds"] = v_furnitureusehelperdb.BLINDS("hospital_refresh_2023_blinds"),
+	["school_refresh_2023_door"] = v_furnitureusehelperdb.INTERIOR_DOOR(),
+	["school_refresh_2023_double_door"] = v_furnitureusehelperdb.INTERIOR_DOOR({
+		["double_door"] = true
+	}),
+	["school_refresh_2023_monitor"] = v_furnitureusehelperdb.SCREEN("school_refresh_2023_monitor", {
+		["on_color"] = Color3.fromRGB(76, 98, 177)
+	}),
+	["school_refresh_2023_laptop"] = v_furnitureusehelperdb.SCREEN("school_refresh_2023_laptop"),
+	["school_refresh_2023_short_blinds"] = v_furnitureusehelperdb.BLINDS("school_refresh_2023_short_blinds"),
+	["school_refresh_2023_chalkboard"] = v_furnitureusehelperdb.DRAWING_BOARD("2+2=4"),
+	["school_refresh_2023_chalkboard_blue"] = v_furnitureusehelperdb.DRAWING_BOARD("Sit\nPaw\nRoll"),
+	["display_stands_2023_pet_display"] = v_furnitureusehelperdb.DISPLAY_STAND("pet"),
+	["display_stands_2023_vehicle_display"] = v_furnitureusehelperdb.DISPLAY_STAND("vehicle"),
+	["display_stands_2023_holdables_display"] = v_furnitureusehelperdb.DISPLAY_STAND("holdable"),
+	["display_stands_2023_stroller_display"] = v_furnitureusehelperdb.DISPLAY_STAND("stroller"),
+	["display_stands_2023_accessory_display"] = v_furnitureusehelperdb.DISPLAY_STAND("pet_accessory"),
+	["expandable_houses_2023_luxury_cinema_screen"] = v_furnitureusehelperdb.SCREEN("expandable_houses_2023_luxury_cinema_screen", {
+		["on_color"] = Color3.fromRGB(107, 126, 179)
+	}),
+	["expandable_houses_2023_luxury_spa_shower"] = v_furnitureusehelperdb.SHOWER_WITH_FADING_DOOR(),
+	["expandable_houses_2023_luxury_ceiling_lights"] = v_furnitureusehelperdb.LIGHT(),
+	["expandable_houses_2023_luxury_ceiling_light"] = v_furnitureusehelperdb.LIGHT(),
+	["expandable_houses_2023_luxury_wall_light"] = v_furnitureusehelperdb.LIGHT(),
+	["expandable_houses_2023_hillside_spiral_ceiling_light"] = v_furnitureusehelperdb.LIGHT(),
+	["lures_2023_castle_tim_1"] = v_furnitureusehelperdb.NPC_SIMPLE("lures_2023_castle_tim_1"),
+	["lures_2023_castle_tim_2"] = v_furnitureusehelperdb.NPC_SIMPLE("lures_2023_castle_tim_2"),
+	["lures_2023_castle_tim_3"] = v_furnitureusehelperdb.NPC_SIMPLE("lures_2023_castle_tim_3"),
+	["lures_2023_castle_tim_4"] = v_furnitureusehelperdb.NPC_SIMPLE("lures_2023_castle_tim_4"),
+	["lures_2023_castle_tim_5"] = v_furnitureusehelperdb.NPC_SIMPLE("lures_2023_castle_tim_5"),
+	["lures_2023_castle_tim_6"] = v_furnitureusehelperdb.NPC_SIMPLE("lures_2023_castle_tim_6"),
+	["lures_2023_castle_tim_7"] = v_furnitureusehelperdb.NPC_SIMPLE("lures_2023_castle_tim_7"),
+	["lures_2023_castle_tim_8"] = v_furnitureusehelperdb.NPC_SIMPLE("lures_2023_castle_tim_8"),
+	["lures_2023_castle_tim_9"] = v_furnitureusehelperdb.NPC_SIMPLE("lures_2023_castle_tim_9"),
+	["lures_2023_castle_tim_10"] = v_furnitureusehelperdb.NPC_SIMPLE("lures_2023_castle_tim_10"),
+	["lures_2023_castle_tim_11"] = v_furnitureusehelperdb.NPC_SIMPLE("lures_2023_castle_tim_11"),
+	["lures_2023_castle_tim_12"] = v_furnitureusehelperdb.NPC_SIMPLE("lures_2023_castle_tim_12"),
+	["lures_2023_castle_tim_13"] = v_furnitureusehelperdb.NPC_SIMPLE("lures_2023_castle_tim_13"),
+	["lures_2023_normal_lure"] = v_furnitureusehelperdb.LURE("BasicLure", function(arg1)
+		arg1.OpenModel:Destroy()
+		for _, v1 in arg1.ClosedModel:GetDescendants() do
+			if v1:IsA("BasePart") then
+				v1.Transparency = 0
+				v1.CanCollide = true
+			end
+		end
+	end),
+	["lures_2023_cozy_home_lure"] = v_furnitureusehelperdb.LURE("PremiumLure", function(arg1)
+		local v_windowglass = arg1.WindowGlass
+		v_windowglass.Color = Color3.fromRGB(218, 115, 90)
+		v_windowglass.Material = Enum.Material.Neon
+		arg1.Front:PivotTo(arg1.ClosedFrontPivotPart:GetPivot())
+	end),
+	["themed_servers_teleporter"] = {
+		["post_render"] = function(_, arg2)
+			-- upvalues: (copy) v_u_load
+			local v_u_routerclient = v_u_load("RouterClient")
+			local v_u_parent = arg2.Parent
+			arg2.PlacementBlock.Billboard.Label.Text = "Aging Zone (AFK)"
+			arg2.Parent = nil
+			task.spawn(function()
+				-- upvalues: (copy) v_u_routerclient, (copy) arg2, (copy) v_u_parent
+				local v_invokeserver = v_u_routerclient.get("ThemedServersAPI/GetGroup"):InvokeServer()
+				if v_invokeserver and (v_invokeserver ~= "nonparticipating" and v_invokeserver ~= "control") then
+					arg2.Parent = v_u_parent
+				else
+					arg2:Destroy()
+				end
+			end)
+		end,
+		["use_text"] = function(_)
+			return "Teleport to AFK Zone"
+		end,
+		["client_use"] = function()
+			-- upvalues: (copy) v_u_load
+			local v_routerclient = v_u_load("RouterClient")
+			local v_uimanager = v_u_load("UIManager")
+			if v_uimanager.apps.DialogApp:dialog({
+				["text"] = "This will teleport you to a different server. Are you sure?",
+				["left"] = "Cancel",
+				["right"] = "Okay"
+			}) == "Okay" then
+				v_routerclient.get("ThemedServersAPI/RequestTeleport"):FireServer("afk", false)
+				v_uimanager.set_app_visibility("ThemedServersApp", true)
+				v_uimanager.apps.ThemedServersApp:show_teleport_message()
+			end
+		end
+	},
+	["afk_return_teleporter"] = {
+		["interaction_tag"] = "afk_return_teleporter",
+		["post_render"] = function(_, arg2)
+			arg2.PlacementBlock.Billboard.Label.Text = "Exit"
+		end,
+		["use_text"] = function(_)
+			return "Exit Aging Zone (AFK)"
+		end,
+		["client_use"] = function()
+			-- upvalues: (copy) v_u_load
+			if v_u_load("UIManager").apps.DialogApp:dialog({
+				["text"] = "This will return you to regular Adopt Me! Are you sure?",
+				["left"] = "Cancel",
+				["right"] = "Okay"
+			}) == "Okay" then
+				v_u_load("AFKZoneInterior").force_exit()
+			end
+		end
+	}
+}
+for _, v_u3 in v_u_inventorydb.pets do
+	if v_u3.generate_npc_furniture_on_runtime and not v2[v_u3.kind] then
+		local v4 = v_u3.gamepass_id or v_u3.kind
+		local v5
+		if v_developerproductdb[v4] or v_gamepassdb[v4] then
+			v5 = v_furnitureusehelperdb.GAMEPASS_PET
+		elseif v_u3.cost then
+			v5 = v_furnitureusehelperdb.CURRENCY_PET
+		else
+			v5 = v_furnitureusehelperdb.IDLE_PET
+		end
+		local v6 = v5(v_u3.kind, {
+			["idle_anim"] = v_u3.anims.pedestal_idle or v_u3.anims.idle,
+			["talking_to_anim"] = v_u3.anims.pedestal_idle or v_u3.anims.idle,
+			["gamepass_id"] = v4
+		})
+		if v_u3.pre_equipped_removable_accessories then
+			local v_u7 = v6.post_render or function() end
+			function v6.post_render(arg1, arg2, arg3, arg4, arg5)
+				-- upvalues: (copy) v_u7, (copy) v_u_load, (copy) v_u3, (copy) v_u_inventorydb
+				v_u7(arg1, arg2, arg3, arg4, arg5)
+				local v_u1 = v_u_load("PetAccessoryEquipHelper")
+				local v_downloadclient = v_u_load("DownloadClient")
+				arg5.accessory_download_promises = {}
+				arg5.accessory_cleanup_callbacks = {}
+				for _, v2 in v_u3.pre_equipped_removable_accessories do
+					local v_u3 = v_u_inventorydb.pet_accessories[v2]
+					if not v_u3 then
+						error("Accessory entry not found for kind: " .. v2)
+					end
+					local v_andthen = v_downloadclient.promise_download_copy("PetAvatarResources", v_u3.model_handle):andThen(function(arg1)
+						-- upvalues: (copy) v_u1, (copy) arg2, (copy) v_u3, (copy) arg5
+						local v_equip_accessory = v_u1.equip_accessory({
+							["pet_model"] = arg2.NPC,
+							["accessory_base_asset"] = arg1,
+							["accessory_item_entry"] = v_u3
+						})
+						table.insert(arg5.accessory_cleanup_callbacks, v_equip_accessory.unequip)
+					end)
+					table.insert(arg5.accessory_download_promises, v_andthen)
+				end
+			end
+			local v_u8 = v6.unrender or function() end
+			function v6.unrender(arg1, arg2, arg3, arg4)
+				-- upvalues: (copy) v_u8
+				v_u8(arg1, arg2, arg3, arg4)
+				for _, v1 in arg4.accessory_download_promises do
+					v1:cancel()
+				end
+				for _, v2 in arg4.accessory_cleanup_callbacks do
+					v2()
+				end
+				arg4.accessory_cleanup_callbacks = nil
+			end
+		end
+		v2[v_u3.kind] = v6
+	end
+end
+return v2

@@ -1,0 +1,128 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u_utilities = v_load("Utilities")
+local v1 = v_load("AdoptMeEnums/PetEntities/ExclusiveStateType")
+local v_u_petentityhelper = v_load("PetEntityHelper")
+local v_u_players = game:GetService("Players")
+local v_u2 = {
+	[v1.Sitting] = true,
+	[v1.Carried] = true,
+	[v1.Mounted] = true,
+	[v1.Focused] = true
+}
+local function v_u3(arg1)
+	-- upvalues: (copy) v_u_players
+	local v_target = arg1.goal_state.target
+	if v_target then
+		v_target = v_target:get_target_value()
+	end
+	if v_target and v_target ~= v_u_players.LocalPlayer then
+		return Vector3.new()
+	else
+		local v_character = v_u_players.LocalPlayer.Character
+		local v1
+		if v_character then
+			v1 = v_character:FindFirstChild("Humanoid")
+		else
+			v1 = v_character
+		end
+		if v_character then
+			v_character = v_character:FindFirstChild("HumanoidRootPart")
+		end
+		if v1 and v_character then
+			if v1:GetState() == Enum.HumanoidStateType.Swimming then
+				return v_character.Velocity
+			else
+				return v1.MoveDirection * v1.WalkSpeed
+			end
+		else
+			return Vector3.new()
+		end
+	end
+end
+local function v_u4(arg1)
+	-- upvalues: (copy) v_u3, (copy) v_u_utilities
+	local v_goal_state = arg1.goal_state
+	local v_move_state = arg1.move_state
+	if not v_goal_state.goal_position then
+		arg1.move_state.move_vector = Vector3.new()
+		return Vector3.new(), Vector3.new()
+	end
+	local v1 = v_goal_state.goal_position - arg1.base.root.Position
+	if arg1.base.humanoid:GetState() ~= Enum.HumanoidStateType.Swimming then
+		v1 = v1 * Vector3.new(1, 0, 1)
+	end
+	local v2 = v_u3(arg1).Magnitude < 1
+	local v3 = v_goal_state.target == nil
+	if v3 and (v2 and v1.Magnitude < 1) then
+		arg1.move_state.move_vector = Vector3.new()
+		return Vector3.new(), Vector3.new()
+	end
+	if not v3 and v1.Magnitude < 0.05 then
+		arg1.move_state.move_vector = Vector3.new()
+		return Vector3.new(), Vector3.new()
+	end
+	local v4 = v2 and 12 or 16
+	local v_pathfinding = arg1.pathfinding
+	local v_modifier_values_from_performances = arg1.modifier_values_from_performances
+	local v_speed_state = arg1.speed_state
+	if v_modifier_values_from_performances.walkspeed == nil then
+		if v_pathfinding.path then
+			v4 = v_speed_state.pathfinding_speed
+		else
+			local v_magnitude = v1.Magnitude
+			if v_magnitude < 3 then
+				v4 = v_magnitude / 3 * v4
+			elseif v_magnitude >= 20 then
+				v4 = math.min(v4 + (v_magnitude - 20) / 40 * (36 - v4), 36)
+			end
+		end
+	else
+		v4 = v_modifier_values_from_performances.walkspeed
+	end
+	v_move_state.move_vector = v_u_utilities.safe_unit(v1) * v4
+	return v_move_state.move_vector, v1
+end
+local function v_u5(arg1, arg2, arg3)
+	-- upvalues: (copy) v_u3, (copy) v_u_players, (copy) v_u_utilities
+	local v_speed_state = arg1.speed_state
+	local v1 = v_u3(arg1)
+	local v2 = v1.Magnitude < 1
+	local v3 = arg2.Magnitude > 0
+	v_speed_state.owner_move_vector_raw = v1
+	if not arg1.goal_state.target and not (arg1.modifier_values_from_performances.walkspeed ~= nil) then
+		local v4 = arg1.base.humanoid:GetState() == Enum.HumanoidStateType.Swimming
+		local v_character = v_u_players.LocalPlayer.Character
+		if v_character then
+			v_character = v_character:FindFirstChild("Humanoid")
+		end
+		local v5
+		if v_character then
+			v5 = v_character:GetState() ~= Enum.HumanoidStateType.Swimming
+		else
+			v5 = false
+		end
+		if v4 and (v2 and v5) then
+			v_speed_state.owner_move_vector = v1
+			return
+		end
+		if v3 and (arg3.Magnitude < 3 or v_u_utilities.safe_unit(v1):Dot(v_u_utilities.safe_unit(arg2)) > 0.7) then
+			v_speed_state.owner_move_vector = v1
+			return
+		end
+	end
+	v_speed_state.owner_move_vector = Vector3.new()
+end
+return {
+	["step"] = function(arg1, _)
+		-- upvalues: (copy) v_u2, (copy) v_u_petentityhelper, (copy) v_u4, (copy) v_u5
+		if arg1.client_has_control and not (arg1.exclusive_state and v_u2[arg1.exclusive_state]) and not (arg1.move_state.calculator_disabled or v_u_petentityhelper.is_pet_mounted(arg1.base.char)) then
+			local v1, v2 = v_u4(arg1)
+			v_u5(arg1, v1, v2)
+		else
+			arg1.move_state.move_vector = Vector3.new()
+			arg1.speed_state.owner_move_vector = Vector3.new()
+		end
+	end
+}

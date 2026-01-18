@@ -1,0 +1,29 @@
+-- Decompiled with Bunni.lol Decompiler
+
+return {
+	["optimization_run_only_for"] = "visible",
+	["optimization_prioritize"] = "near",
+	["step"] = function(arg1, _)
+		if arg1.is_in_workspace or arg1.in_gui then
+			if arg1.is_changing_interiors then
+				return
+			elseif arg1.client_has_control then
+				local v_cframe = arg1.modifier_values_from_performances.cframe
+				local v_root = arg1.base.root
+				if v_cframe then
+					v_root.CFrame = v_cframe
+					v_root.Anchored = true
+				elseif v_root.Anchored == true and not arg1.base.humanoid.Sit then
+					v_root.Anchored = false
+				end
+			else
+				if not arg1.base.humanoid.Sit and arg1.base.root.Anchored then
+					arg1.base.root.Anchored = false
+				end
+				return
+			end
+		else
+			return
+		end
+	end
+}

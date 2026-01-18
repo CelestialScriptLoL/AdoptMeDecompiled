@@ -1,0 +1,65 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u_utilities = v_load("Utilities")
+local v_positionprovider = v_load("PositionProvider")
+local v_u_petmovementtarget = v_load("Class")("PetMovementTarget", v_positionprovider)
+function v_u_petmovementtarget.__init(arg1, arg2)
+	assert(arg2)
+	assert(arg2.target)
+	arg1._target_value = arg2.target
+	arg1._has_reached_func = arg2.has_reached_func
+	arg1._target_reach_threshold = arg2.target_reach_threshold
+	assert(not arg2.target_reached_threshold, "target_reach_threshold misspelled as target_reached_threshold")
+end
+function v_u_petmovementtarget.from_target_and_follow_distance(arg1, arg2, arg3)
+	-- upvalues: (copy) v_u_petmovementtarget, (copy) v_u_utilities
+	local v1 = arg3 or {}
+	if arg2 <= 0 then
+		v1.target = arg1
+		return v_u_petmovementtarget.new(v1)
+	end
+	local v_u_traceback = debug.traceback(nil, 2)
+	function v1.target(arg1)
+		-- upvalues: (ref) v_u_utilities, (copy) arg1, (copy) v_u_traceback, (copy) arg2
+		local v_get_position_from_arbitrary_value = v_u_utilities.get_position_from_arbitrary_value(arg1, arg1)
+		local v_position = arg1.base.root.Position
+		if v_get_position_from_arbitrary_value then
+			return v_get_position_from_arbitrary_value + ((v_position - v_get_position_from_arbitrary_value) * Vector3.new(1, 0, 1)).Unit * arg2
+		end
+		warn((("[PetMovementTarget] Target %* not found for pet %*; keeping pet in current position. Target created at:\n%*"):format(arg1, arg1.base.char, v_u_traceback)))
+		return v_position
+	end
+	return v_u_petmovementtarget.new(v1)
+end
+function v_u_petmovementtarget.from_callback(arg1)
+	-- upvalues: (copy) v_u_petmovementtarget
+	return v_u_petmovementtarget.new({
+		["target"] = arg1
+	})
+end
+function v_u_petmovementtarget._get_delta(arg1, arg2)
+	return arg1:get_position(arg2) - arg2.base.root.Position
+end
+function v_u_petmovementtarget.get_distance(arg1, arg2)
+	local v__get_delta = arg1:_get_delta(arg2)
+	return Vector3.new(v__get_delta.X, 0, v__get_delta.Z).magnitude
+end
+function v_u_petmovementtarget.has_been_reached(arg1, arg2)
+	if arg1._has_reached_func then
+		return arg1._has_reached_func(arg2)
+	else
+		assert(arg1._target_reach_threshold, "target_reach_threshold or has_reached_func needs to be specified in PetMovementTarget.new to use :has_been_reached")
+		if arg1:get_position(arg2) then
+			local v__get_delta = arg1:_get_delta(arg2)
+			if math.abs(v__get_delta.Y) > 10 then
+				return false
+			else
+				return Vector3.new(v__get_delta.X, 0, v__get_delta.Z).Magnitude < arg1._target_reach_threshold
+			end
+		else
+			return false
+		end
+	end
+end
+return v_u_petmovementtarget

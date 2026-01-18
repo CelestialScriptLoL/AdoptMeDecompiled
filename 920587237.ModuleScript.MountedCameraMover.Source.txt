@@ -1,0 +1,40 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_u_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load("AdoptMeEnums/PetEntities/MountType")
+local v_u_players = game:GetService("Players")
+return {
+	["optimization_run_only_for"] = "owned",
+	["step"] = function(arg1)
+		-- upvalues: (copy) v_u_players, (copy) v_u_load
+		if arg1.client_has_control and not arg1.is_npc_pet then
+			local v_base = arg1.base
+			local v_mount_state = arg1.mount_state
+			local v_character = v_u_players.LocalPlayer.Character
+			local v1
+			if v_character then
+				v1 = v_character:FindFirstChild("Humanoid")
+			else
+				v1 = v_character
+			end
+			local v2
+			if v_character then
+				v2 = v_character:FindFirstChild("HumanoidRootPart")
+			else
+				v2 = v_character
+			end
+			if v_character then
+				v_character = v_character:FindFirstChild("Head")
+			end
+			if v2 and (v_character and (v_mount_state.is_mounted and workspace.CurrentCamera.CameraType == Enum.CameraType.Custom)) then
+				if arg1.mount_state.current_mount_type == v_u_load.Flying and arg1.base.entry.fly_camera_offset then
+					v_mount_state.camera_offset = v_base.root.CFrame:VectorToWorldSpace(arg1.base.entry.fly_camera_offset.Position)
+				elseif tick() < v_mount_state.finalize_vertical_offset_timestamp or not v_mount_state.camera_offset then
+					v_mount_state.camera_offset = Vector3.new(0, 1, 0) * arg1.base.root.CFrame.UpVector:Dot(v_character.Position - arg1.base.root.Position)
+				end
+				local v_vectortoobjectspace = v2.CFrame:VectorToObjectSpace(v_mount_state.camera_offset)
+				local v_toobjectspace = v2.CFrame:ToObjectSpace(v_base.root.CFrame)
+				v1.CameraOffset = -(Vector3.new(0, 1.5, 0) + Vector3.new(0, v2.Size.Y / 2 - (Vector3.new(2, 2, 1)).Y / 2, 0)) + v_toobjectspace.Position + v_vectortoobjectspace
+			end
+		end
+	end
+}

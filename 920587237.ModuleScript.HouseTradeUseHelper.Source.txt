@@ -1,0 +1,23 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_u_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+return {
+	["is_viewing_listed_house"] = function()
+		-- upvalues: (copy) v_u_load
+		return v_u_load("ClientStore").store:getState().house_editor_state == "ViewingListedHouse"
+	end,
+	["make_not_included_tag"] = function(arg1)
+		-- upvalues: (copy) v_u_load
+		local v_uimanager = v_u_load("UIManager")
+		if not arg1:FindFirstChild("Head") then
+			local v_attachment = Instance.new("Attachment")
+			v_attachment.Name = "Head"
+			v_attachment.Parent = arg1
+			v_attachment.WorldCFrame = arg1.CFrame * CFrame.new(0, -arg1.Size.Y * 0.5, 0)
+		end
+		v_uimanager.apps.PlayerNameApp:add_npc_id(arg1, nil, {
+			["tag"] = "Items Not Included",
+			["theme_color"] = "red"
+		})
+	end
+}

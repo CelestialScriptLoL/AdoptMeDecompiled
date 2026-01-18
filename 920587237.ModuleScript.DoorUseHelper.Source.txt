@@ -1,0 +1,88 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_u_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load("package:Promise")
+local v_u_tween = game:GetService("TweenService")
+return {
+	["INTERIOR_SLIDING_DOOR"] = function()
+		-- upvalues: (copy) v_u_load, (copy) v_u_tween
+		return {
+			["use_text"] = "Slide Door",
+			["use_permissions"] = "EVERYONE",
+			["usable_in_preview_housing"] = true,
+			["interaction_tag"] = "InteriorDoor",
+			["dont_automatically_mark_furniture_change_after_use"] = true,
+			["init"] = function(arg1)
+				local v_state = arg1.state
+				if not v_state then
+					v_state = {
+						["door_position"] = "Left",
+						["door_is_sliding"] = false
+					}
+				end
+				arg1.state = v_state
+			end,
+			["server_use"] = function(_, arg2, arg3)
+				-- upvalues: (ref) v_u_load
+				if not arg2.door_is_sliding then
+					arg2.door_is_sliding = true
+					arg2.door_position = arg2.door_position == "Left" and "Right" or "Left"
+					v_u_load.delay(0.7):andThen(function()
+						-- upvalues: (copy) arg2
+						arg2.door_is_sliding = false
+					end)
+					arg3()
+				end
+			end,
+			["post_render"] = function(arg1, arg2, _, arg4)
+				-- upvalues: (ref) v_u_tween
+				local v1
+				if arg4 then
+					v1 = arg4.door_position ~= arg1.door_position
+				else
+					v1 = arg4
+				end
+				local v_door = arg2:FindFirstChild("Door")
+				local v_workingparts = arg2:FindFirstChild("WorkingParts")
+				local v2
+				if v_door then
+					v2 = v_door.PrimaryPart
+				else
+					v2 = v_door
+				end
+				local v3
+				if v_workingparts then
+					v3 = v_workingparts:FindFirstChild("LeftPosition")
+				else
+					v3 = v_workingparts
+				end
+				local v4
+				if v_workingparts then
+					v4 = v_workingparts:FindFirstChild("RightPosition")
+				else
+					v4 = v_workingparts
+				end
+				assert(v_door, "Sliding door is missing a Door model")
+				assert(v2, "Sliding door\'s Door model is missing a primary part")
+				if v_workingparts then
+					if v3 then
+						v_workingparts = v4
+					else
+						v_workingparts = v3
+					end
+				end
+				assert(v_workingparts, "Sliding door is missing a LeftPosition and/or RightPosition inside a WorkingParts model")
+				if v1 then
+					v2:PivotTo(arg4.door_position == "Left" and v3.CFrame or v4.CFrame)
+				end
+				local v_cframe = (arg1.door_position == "Left" and v3 and v3 or v4).CFrame
+				if arg1.door_is_sliding then
+					v_u_tween:Create(v2, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), {
+						["CFrame"] = v_cframe
+					}):Play()
+				else
+					v2.CFrame = v_cframe
+				end
+			end
+		}
+	end
+}

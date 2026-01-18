@@ -1,0 +1,67 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_u_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u_liveopstime = v_u_load("LiveOpsTime")
+local v_u1 = {}
+local v_u2 = {}
+local v_u3 = {}
+function v_u1._refresh_declined_trades(arg1)
+	-- upvalues: (copy) v_u3, (copy) v_u_liveopstime
+	if v_u3[arg1] then
+		local v_now = v_u_liveopstime.now()
+		local v1 = {}
+		for _, v2 in v_u3[arg1] do
+			if v_now - v2 <= 300 then
+				table.insert(v1, v2)
+			end
+		end
+		v_u3[arg1] = v1
+	end
+end
+function v_u1.trade_was_declined(arg1)
+	-- upvalues: (copy) v_u3, (copy) v_u_liveopstime, (copy) v_u1
+	if not v_u3[arg1] then
+		v_u3[arg1] = {}
+	end
+	table.insert(v_u3[arg1], v_u_liveopstime.now())
+	v_u1._refresh_declined_trades(arg1)
+end
+function v_u1.is_player_exclusion_candidate(arg1)
+	-- upvalues: (copy) v_u1, (copy) v_u3
+	v_u1._refresh_declined_trades(arg1)
+	local v1 = v_u3[arg1]
+	if v1 then
+		v1 = #v_u3[arg1] > 0
+	end
+	return v1
+end
+function v_u1.is_player_excluded(arg1)
+	-- upvalues: (copy) v_u2
+	return v_u2[arg1] == true
+end
+function v_u1.include_player(arg1)
+	-- upvalues: (copy) v_u2
+	v_u2[arg1] = nil
+end
+function v_u1.confirm_and_exclude_player(arg1)
+	-- upvalues: (copy) v_u2, (copy) v_u_load
+	if v_u2[arg1] then
+		return
+	else
+		local v_uimanager = v_u_load("UIManager")
+		if v_uimanager.apps.DialogApp:dialog({
+			["text"] = ("Ignore trade requests from %* for the rest of this session?"):format(arg1.Name),
+			["left"] = "No",
+			["right"] = "Yes"
+		}) ~= "No" then
+			v_uimanager.apps.HintApp:hint({
+				["text"] = ("%* will no longer send you trade requests for the rest of this session."):format(arg1.Name),
+				["length"] = 8,
+				["overridable"] = true,
+				["yields"] = false
+			})
+			v_u2[arg1] = true
+		end
+	end
+end
+return v_u1

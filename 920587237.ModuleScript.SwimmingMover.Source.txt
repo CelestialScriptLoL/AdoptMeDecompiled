@@ -1,0 +1,119 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u_petentityhelper = v_load("PetEntityHelper")
+local v_u_petperformancename = v_load("PetPerformanceName")
+local v_u_players = game:GetService("Players")
+local v1 = {
+	["setup"] = function(arg1)
+		local v_bodygyro = Instance.new("BodyGyro")
+		v_bodygyro.Name = "SwimmingGyro"
+		v_bodygyro.MaxTorque = Vector3.new(10000000000, 10000000000, 10000000000)
+		v_bodygyro.D = 200
+		v_bodygyro.P = 5000
+		local v_bodyvelocity = Instance.new("BodyVelocity")
+		v_bodyvelocity.Name = "SwimmingBodyVelocity"
+		v_bodyvelocity.MaxForce = Vector3.new(10000000000, 10000000000, 10000000000)
+		arg1.swim_state.swim_bodygyro = v_bodygyro
+		arg1.swim_state.swim_bodyvelocity = v_bodyvelocity
+		arg1.swim_state.swim_maid:GiveTask(v_bodygyro)
+		arg1.swim_state.swim_maid:GiveTask(v_bodyvelocity)
+	end,
+	["cleanup"] = function(arg1)
+		if arg1.swim_state.swim_bodygyro then
+			arg1.swim_state.swim_bodygyro:Destroy()
+		end
+		if arg1.swim_state.swim_bodyvelocity then
+			arg1.swim_state.swim_bodyvelocity:Destroy()
+		end
+	end
+}
+local function v_u2(arg1)
+	-- upvalues: (copy) v_u_players
+	local v_swim_state = arg1.swim_state
+	local v_goal_state = arg1.goal_state
+	v_swim_state.swim_bodygyro.Parent = nil
+	v_swim_state.swim_bodyvelocity.Parent = nil
+	v_swim_state.swim_bodyvelocity.Velocity = Vector3.new()
+	v_swim_state.enabled = false
+	local v_character = v_u_players.LocalPlayer.Character
+	local v1
+	if v_character then
+		v1 = v_character:FindFirstChild("Humanoid")
+	else
+		v1 = v_character
+	end
+	local v_humanoidrootpart = v_character:FindFirstChild("HumanoidRootPart")
+	if not (v1 and v_humanoidrootpart) or (v1:GetState() ~= Enum.HumanoidStateType.Swimming or (v_goal_state.target ~= nil or ((v_humanoidrootpart.Position - arg1.base.root.Position) * Vector3.new(1, 0, 1)).Magnitude >= 10)) then
+		arg1.base.root.Velocity = arg1.base.root.Velocity + Vector3.new(0, 50, 0)
+	end
+end
+v1.optimization_prioritize = "owned"
+function v1.step(arg1, _)
+	-- upvalues: (copy) v_u2, (copy) v_u_petentityhelper, (copy) v_u_petperformancename, (copy) v_u_players
+	local v_swim_state = arg1.swim_state
+	if arg1.client_has_control and not arg1.mount_state.is_mounted then
+		local v_move_state = arg1.move_state
+		local v_speed_state = arg1.speed_state
+		local v_goal_state = arg1.goal_state
+		local v1 = arg1.base.humanoid:GetState() == Enum.HumanoidStateType.Swimming
+		if v1 and not v_swim_state.enabled then
+			if not arg1.active_performances.FetchChewtoy then
+				local v_swim_state = arg1.swim_state
+				v_swim_state.swim_bodygyro.Parent = arg1.base.root
+				v_swim_state.swim_bodyvelocity.Parent = arg1.base.root
+				v_swim_state.enabled = true
+			end
+		elseif (not v1 or v_u_petentityhelper.has_performance(arg1, v_u_petperformancename.FetchChewtoy)) and v_swim_state.enabled then
+			v_u2(arg1)
+		end
+		if v1 then
+			v_move_state.is_moving = true
+			v_move_state.last_move_time = tick()
+			local v_move_vector = v_move_state.move_vector
+			local v_character = v_u_players.LocalPlayer.Character
+			if v_character then
+				v_character = v_character:FindFirstChild("Humanoid")
+			end
+			local v2
+			if v_character then
+				v2 = v_character:GetState() == Enum.HumanoidStateType.Swimming
+			else
+				v2 = v_character
+			end
+			local v3 = v_goal_state.target == nil
+			local v_rotation_target = arg1.modifier_values_from_performances.rotation_target
+			if v_rotation_target then
+				v_rotation_target = v_rotation_target:get_position(arg1)
+			end
+			if v_rotation_target then
+				v_swim_state.swim_bodygyro.CFrame = CFrame.new(arg1.base.root.Position, v_rotation_target)
+			elseif v2 and v3 then
+				if v_character and (v_character.MoveDirection.Magnitude > 0 and v_speed_state.owner_move_vector.Magnitude > 1) then
+					v_swim_state.swim_bodygyro.CFrame = CFrame.new(Vector3.new(), (v_move_vector + v_speed_state.owner_move_vector).Unit)
+				else
+					local v_swim_bodygyro = v_swim_state.swim_bodygyro
+					local v_character = v_u_players.LocalPlayer.Character
+					if v_character then
+						v_character = v_character:FindFirstChild("HumanoidRootPart")
+					end
+					local v_unit = (v_character.CFrame.LookVector * Vector3.new(1, 0, 1)).Unit
+					local v_atan2 = math.atan2(-v_unit.X, -v_unit.Z)
+					v_swim_bodygyro.CFrame = CFrame.Angles(0, v_atan2, 0)
+				end
+			else
+				v_swim_state.swim_bodygyro.CFrame = CFrame.new(Vector3.new(), v_move_vector)
+				local v_unit = v_move_vector.Unit
+				if v_unit == v_unit then
+					v_swim_state.swim_bodygyro.CFrame = CFrame.new(Vector3.new(), v_unit)
+				else
+					v_swim_state.swim_bodygyro.CFrame = CFrame.new()
+				end
+			end
+			v_swim_state.swim_bodyvelocity.Velocity = v_move_vector + v_speed_state.owner_move_vector
+		end
+	elseif arg1.swim_state.enabled then
+		v_u2(arg1)
+	end
+end
+return v1

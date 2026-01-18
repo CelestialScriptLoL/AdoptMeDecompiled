@@ -1,0 +1,17 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_topscorefinder = require(game.ReplicatedStorage:WaitForChild("Fsys")).load("Class")("TopScoreFinder")
+function v_topscorefinder.__init(arg1, arg2, ...)
+	arg1._highest_score = arg2
+	arg1._highest_tuple = table.pack(...)
+end
+function v_topscorefinder.replace_if_better(arg1, arg2, ...)
+	if not arg1._highest_score or arg1._highest_score <= arg2 then
+		arg1._highest_score = arg2
+		arg1._highest_tuple = table.pack(...)
+	end
+end
+function v_topscorefinder.unpack(arg1)
+	return arg1._highest_score, unpack(arg1._highest_tuple, 1, arg1._highest_tuple.n)
+end
+return v_topscorefinder

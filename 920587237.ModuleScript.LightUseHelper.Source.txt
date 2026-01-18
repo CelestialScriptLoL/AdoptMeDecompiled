@@ -1,0 +1,15 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_u_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u1 = v_u_load("FurnitureUseHelperLegacy")
+return {
+	["LIGHT_WITH_EFFECTS"] = function(arg1)
+		-- upvalues: (copy) v_u1, (copy) v_u_load
+		local v_light = v_u1.LIGHT(arg1)
+		function v_light.post_render(arg1, arg2, _, _, _)
+			-- upvalues: (ref) v_u_load
+			v_u_load("EffectsToggleHelper").toggle_effects(arg2:GetDescendants(), arg1.on)
+		end
+		return v_light
+	end
+}

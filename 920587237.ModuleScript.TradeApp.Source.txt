@@ -1,0 +1,2705 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_u_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u_clientdata = v_u_load("ClientData")
+local v_u_routerclient = v_u_load("RouterClient")
+local v_class = v_u_load("Class")
+local v_u_xboxsupport = v_u_load("XboxSupport")
+local v_u_tableutil = v_u_load("TableUtil")
+local v_u_countdownclock = v_u_load("CountdownClock")
+local v_u_sharedconstants = v_u_load("SharedConstants")
+local v_u_servertype = v_u_load("ServerType")
+local v_u_itemdb = v_u_load("ItemDB")
+local v_u_policyhelper = v_u_load("PolicyHelper")
+local v_u1 = v_u_load("package:Promise")
+local v_u_criticalsection = v_u_load("CriticalSection")
+local v_u_colorthememanager = v_u_load("ColorThemeManager")
+local v_u_platformm = v_u_load("PlatformM")
+local v_u_tweenpromise = v_u_load("TweenPromise")
+local v_u_settingshelper = v_u_load("SettingsHelper")
+local v_u_settingsdb = v_u_load("SettingsDB")
+local v_u_friendsclient = v_u_load("FriendsClient")
+local v_u_grouprankhelper = v_u_load("GroupRankHelper")
+local v_u2 = v_u_load("package:Sift")
+local v_u_spring = v_u_load("Spring")
+local v_u_maid = v_u_load("Maid")
+local v_u_tradeexcluder = v_u_load("TradeExcluder")
+local v_u_backpacklocktracker = v_u_load("BackpackLockTracker")
+local v_u_mutehandler = v_u_load("MuteHandler")
+local v_u_tradelicensehelper = v_u_load("TradeLicenseHelper")
+local v_u3 = v_u_load("new:TestLabConfig")
+local v_u_kinddb = v_u_load("KindDB")
+local v_u_stringutil = v_u_load("StringUtil")
+local v_u4 = v_u_load("new:PlayerText")
+local v_u_run = game:GetService("RunService")
+local v_u_gui = game:GetService("GuiService")
+local v_u_textchat = game:GetService("TextChatService")
+local v_u_chatinputbarconfiguration = v_u_textchat:FindFirstChildOfClass("ChatInputBarConfiguration")
+local v_u_negotiation_lock_time = v_u_sharedconstants.negotiation_lock_time
+local v_u_confirmation_lock_time_per_item = v_u_sharedconstants.confirmation_lock_time_per_item
+local v_u_localplayer = game.Players.LocalPlayer
+local v_u_gettranslatorforplayer = game:GetService("LocalizationService"):GetTranslatorForPlayer(v_u_localplayer)
+local v_tradeapp = v_class("TradeApp", v_u_load("UIBaseApp"))
+local v_u_trade_spectate_reactions = v_u_sharedconstants.trade_spectate_reactions
+local v_u_quick_chat_phrases = v_u_sharedconstants.quick_chat_phrases
+local function v_u5()
+	return true
+end
+local v_u6 = true
+for _, v7 in v_u_quick_chat_phrases do
+	v7.text = v_u_gettranslatorforplayer:Translate(workspace, v7.text)
+end
+local v_u8 = {}
+local v9 = {
+	["compact"] = {
+		["CellPadding"] = UDim2.new(0, 5, 0, 5),
+		["CellSize"] = UDim2.new(0, 50, 0, 50)
+	},
+	["loose"] = {
+		["CellPadding"] = UDim2.new(0, 6, 0, 6),
+		["CellSize"] = UDim2.new(0, 76, 0, 76)
+	}
+}
+v_u8.SlotsGridLayout = v9
+local v10 = {
+	["compact"] = {
+		["PaddingTop"] = UDim.new(0, 5),
+		["PaddingBottom"] = UDim.new(0, 5),
+		["PaddingLeft"] = UDim.new(0, 5),
+		["PaddingRight"] = UDim.new(0, 5)
+	},
+	["loose"] = {
+		["PaddingTop"] = UDim.new(0, 6),
+		["PaddingBottom"] = UDim.new(0, 6),
+		["PaddingLeft"] = UDim.new(0, 6),
+		["PaddingRight"] = UDim.new(0, 6)
+	}
+}
+v_u8.SlotsPadding = v10
+v_u8.TagScale = {
+	["compact"] = 0.6578947368421053,
+	["loose"] = 1
+}
+local v_u11 = {}
+local v12 = {
+	["compact"] = {
+		["CellPadding"] = UDim2.new(0, 4, 0, 4),
+		["CellSize"] = UDim2.new(0, 40, 0, 40)
+	},
+	["loose"] = {
+		["CellPadding"] = UDim2.new(0, 6, 0, 6),
+		["CellSize"] = UDim2.new(0, 58, 0, 58)
+	}
+}
+v_u11.SlotsGridLayout = v12
+local v13 = {
+	["compact"] = {
+		["PaddingTop"] = UDim.new(0, 3),
+		["PaddingBottom"] = UDim.new(0, 3),
+		["PaddingLeft"] = UDim.new(0, 3),
+		["PaddingRight"] = UDim.new(0, 3)
+	},
+	["loose"] = {
+		["PaddingTop"] = UDim.new(0, 6),
+		["PaddingBottom"] = UDim.new(0, 6),
+		["PaddingLeft"] = UDim.new(0, 6),
+		["PaddingRight"] = UDim.new(0, 6)
+	}
+}
+v_u11.SlotsPadding = v13
+v_u11.TagScale = {
+	["compact"] = 0.6896551724137931,
+	["loose"] = 1
+}
+local v_u14 = {
+	["common"] = 1,
+	["uncommon"] = 2,
+	["rare"] = 4,
+	["ultra_rare"] = 10,
+	["legendary"] = 26
+}
+local v_u15 = {
+	["pets"] = 3,
+	["transport"] = 2,
+	["food"] = 0.25
+}
+local v_u16 = {
+	["neon"] = 4,
+	["mega_neon"] = 16,
+	["flyable"] = 2,
+	["rideable"] = 2
+}
+local v_u17 = {
+	["neon"] = true,
+	["mega_neon"] = true,
+	["flyable"] = true,
+	["rideable"] = true
+}
+function are_items_similar_for_suggestion(arg1, arg2)
+	-- upvalues: (copy) v_u17
+	if arg1.kind ~= arg2.kind then
+		return false
+	end
+	for v1, _ in v_u17 do
+		local v_properties = arg1.properties
+		if v_properties then
+			v_properties = arg1.properties[v1]
+		end
+		local v2 = v_properties and true or false
+		local v_properties = arg2.properties
+		if v_properties then
+			v_properties = arg2.properties[v1]
+		end
+		if v2 ~= (v_properties and true or false) then
+			return false
+		end
+	end
+	return true
+end
+function v_tradeapp.promise_get_verified_status(_, arg2)
+	-- upvalues: (copy) v_u1, (copy) v_u_clientdata, (copy) v_u_grouprankhelper, (copy) v_u_localplayer, (copy) v_u_friendsclient
+	return v_u1.new(function(arg1, _, _)
+		-- upvalues: (ref) v_u_clientdata, (copy) arg2, (ref) v_u_grouprankhelper, (ref) v_u_localplayer, (ref) v_u_friendsclient
+		for _, v1 in v_u_clientdata.get_server(arg2, "player_tags") or {} do
+			if v_u_grouprankhelper.get_icon_from_tag(v1) then
+				arg1(v1)
+			end
+		end
+		if arg2 ~= v_u_localplayer and v_u_friendsclient.promise_get_is_friends_with(arg2.UserId):expect() then
+			arg1("friend")
+		end
+		arg1(nil)
+	end)
+end
+local function v_u18(arg1)
+	-- upvalues: (copy) v_u_itemdb, (copy) v_u14, (copy) v_u15, (copy) v_u16
+	local v1 = 0
+	for _, v2 in ipairs(arg1.items) do
+		local v3 = v_u14[v2.properties.displayed_rarity or v_u_itemdb[v2.category][v2.kind].rarity] or 1
+		local v4 = v_u15[v2.category] or 1
+		local v5 = 0
+		for v6, v7 in pairs(v_u16) do
+			if v2.properties[v6] then
+				v5 = v5 + v7
+			end
+		end
+		v1 = v1 + v3 * v4 * (v5 == 0 and 1 or v5)
+	end
+	return v1
+end
+local v_u19 = false
+function v_tradeapp._confirm_player_if_suspicious(arg1, arg2)
+	-- upvalues: (copy) v_u_friendsclient, (copy) v_u_stringutil
+	if arg2.UserId < 0 then
+		return true
+	end
+	if v_u_friendsclient.promise_get_is_friends_with(arg2.UserId):expect() then
+		return true
+	end
+	local v_lower = arg2.Name:lower()
+	local v1 = false
+	for _, v2 in (v_u_friendsclient.get_friends():expect() or {}).all do
+		if v_u_stringutil.distance_between(v_lower, v2.username:lower()) < 4 then
+			v1 = true
+			break
+		end
+	end
+	return not v1 and true or arg1.UIManager.apps.DialogApp:dialog({
+		["text"] = ("This player (%*) is not your friend!"):format(v_lower),
+		["dialog_type"] = "CaptchaDialog",
+		["exit_button"] = true,
+		["allow_retry"] = true
+	}) == true
+end
+function v_tradeapp._evaluate_trade_fairness(arg1)
+	-- upvalues: (copy) v_u18, (copy) v_u_servertype
+	local v1 = v_u18(arg1:_get_my_offer())
+	local v2 = v_u18(arg1:_get_partner_offer())
+	if v_u_servertype.use_test_lab_behavior() then
+		arg1:_show_experimental_warning()
+	end
+	if v1 < 10 and v2 < 10 then
+		return
+	elseif v2 / v1 > 3 then
+		arg1:_show_scam_perpetrator_warning()
+	elseif v1 / v2 > 3 then
+		arg1:_show_scam_victim_warning()
+	end
+end
+function v_tradeapp._confirm_clear_colored_pets(arg1)
+	-- upvalues: (copy) v_u_itemdb, (copy) v_u_gettranslatorforplayer
+	local v1 = {}
+	for _, v2 in arg1:_get_partner_offer().items do
+		if v2 and (v2.properties and v2.properties.sealed_colors ~= nil) then
+			local v3 = v_u_itemdb[v2.category][v2.kind]
+			local v4
+			if v3 then
+				v4 = v3.name
+			else
+				v4 = v3.kind
+			end
+			table.insert(v1, v4)
+		end
+	end
+	if #v1 > 0 then
+		for v5, v6 in v1 do
+			v1[v5] = v_u_gettranslatorforplayer:Translate(workspace, v6)
+		end
+		arg1.UIManager.apps.DialogApp:dialog({
+			["text"] = ("Permanent Pet Paint for the following will be cleared:\n%s"):format(table.concat(v1, "\n")),
+			["button"] = "I understand",
+			["yields"] = false
+		})
+	end
+end
+function v_tradeapp.is_last_pet(arg1, arg2, arg3)
+	-- upvalues: (copy) v_u_localplayer, (copy) v_u_clientdata, (copy) v_u2, (copy) v_u_kinddb
+	if arg2.category == "pets" then
+		local v1
+		if v_u_localplayer == (arg1:_get_local_trade_state() or {}).sender then
+			v1 = arg1:_get_my_offer().items
+		else
+			v1 = nil
+		end
+		local v_filter = v_u2.Dictionary.filter((v_u_clientdata.get("inventory") or {}).pets or {}, function(arg1)
+			-- upvalues: (ref) v_u_kinddb
+			local v1 = not v_u_kinddb[arg1.kind].temporary
+			if v1 then
+				v1 = not arg1.properties.admin_abuse
+			end
+			return v1
+		end)
+		if v1 then
+			for _, v2 in v1 do
+				v_filter[v2.unique] = nil
+			end
+		end
+		if v_u2.Dictionary.count(v_filter) <= 1 then
+			if arg3 then
+				arg1.UIManager.apps.DialogApp:dialog({
+					["text"] = "You can\'t trade away your last pet!",
+					["button"] = "Okay",
+					["yield"] = false
+				})
+			end
+			return true
+		end
+	end
+	return false
+end
+function v_tradeapp._show_experimental_warning(arg1)
+	-- upvalues: (copy) v_u3
+	arg1.UIManager.apps.DialogApp:dialog({
+		["text"] = ("This is the Test Lab. Your Test Lab items WILL BE DELETED AUTOMATICALLY%*. DO NOT trade Test Lab items for Adopt Me items; it is a bannable offense."):format(v_u3.data_clearing.on and (v_u3.data_clearing.seconds <= 3600 and " within the next hour" or (v_u3.data_clearing.seconds <= 86400 and " within the next day" or (v_u3.data_clearing.seconds <= 604800 and " within the next week" or ""))) or ""),
+		["button"] = "Okay",
+		["yields"] = false
+	})
+end
+function v_tradeapp._show_scam_victim_warning(arg1)
+	arg1.UIManager.apps.DialogApp:dialog({
+		["text"] = "This trade seems unbalanced. Be careful - you could be getting scammed.",
+		["button"] = "Next",
+		["yields"] = false
+	})
+	arg1.UIManager.apps.DialogApp:dialog({
+		["text"] = "Any items lost to scams WILL NOT be returned. Be sure before you accept!",
+		["button"] = "I understand",
+		["yields"] = false
+	})
+end
+function v_tradeapp._show_scam_perpetrator_warning(arg1)
+	arg1.UIManager.apps.DialogApp:dialog({
+		["text"] = "This trade seems unbalanced. Remember, scamming and real world trading are BANNABLE!",
+		["button"] = "Next",
+		["yields"] = false
+	})
+end
+function v_tradeapp._set_confirmation_arrow_rotating(arg1, arg2)
+	-- upvalues: (copy) v_u_run
+	if arg2 then
+		if not arg1.confirmation_arrow_rotation_connection then
+			arg1.confirmation_arrow_rotation_connection = v_u_run.Heartbeat:connect(function(arg1)
+				-- upvalues: (copy) arg1
+				arg1.confirmation_frame.TradeIcon.Rotation = arg1.confirmation_frame.TradeIcon.Rotation + 220 * arg1
+			end)
+		end
+	else
+		arg1.confirmation_frame.TradeIcon.Rotation = 0
+		if arg1.confirmation_arrow_rotation_connection then
+			arg1.confirmation_arrow_rotation_connection:Disconnect()
+			arg1.confirmation_arrow_rotation_connection = nil
+		end
+		return
+	end
+end
+function v_tradeapp._on_confirm_pressed(arg1)
+	-- upvalues: (copy) v_u_routerclient
+	v_u_routerclient.get("TradeAPI/ConfirmTrade"):FireServer()
+	local _, v1 = arg1:_get_my_offer()
+	local v2 = {
+		[v1] = {
+			["confirmed"] = true
+		}
+	}
+	arg1:_change_local_trade_state(v2)
+	arg1:refresh_all()
+end
+function v_tradeapp._get_trade_total_item_count(arg1)
+	local v__get_local_trade_state = arg1:_get_local_trade_state()
+	return #v__get_local_trade_state.sender_offer.items + #v__get_local_trade_state.recipient_offer.items
+end
+function v_tradeapp._get_lock_time(arg1)
+	-- upvalues: (copy) v_u_negotiation_lock_time, (copy) v_u_confirmation_lock_time_per_item
+	if arg1:_get_current_trade_stage() == "negotiation" then
+		return v_u_negotiation_lock_time
+	else
+		return math.clamp(v_u_confirmation_lock_time_per_item * arg1:_get_trade_total_item_count(), 5, 15)
+	end
+end
+function v_tradeapp._lock_trade_for_appropriate_time(arg1)
+	arg1.lock_countdown:stop()
+	arg1.lock_countdown:set_duration(arg1:_get_lock_time())
+	arg1.lock_countdown:start()
+end
+function v_tradeapp._on_unaccept_pressed(arg1)
+	-- upvalues: (copy) v_u_routerclient
+	v_u_routerclient.get("TradeAPI/UnacceptNegotiation"):FireServer()
+	if arg1:_get_local_trade_state() then
+		local _, v1 = arg1:_get_my_offer()
+		local v2 = {
+			[v1] = {
+				["negotiated"] = false
+			}
+		}
+		arg1:_change_local_trade_state(v2)
+		arg1:refresh_all()
+	end
+end
+function v_tradeapp._on_accept_pressed(arg1)
+	-- upvalues: (copy) v_u_routerclient
+	v_u_routerclient.get("TradeAPI/AcceptNegotiation"):FireServer()
+	if arg1:_get_local_trade_state() then
+		local _, v1 = arg1:_get_my_offer()
+		local v2 = {
+			[v1] = {
+				["negotiated"] = true
+			}
+		}
+		arg1:_change_local_trade_state(v2)
+		arg1:refresh_all()
+	end
+end
+function v_tradeapp._get_suggestible_items(arg1)
+	-- upvalues: (copy) v_u_clientdata
+	if not arg1.spectating then
+		return v_u_clientdata.get("trade_partner_inventory")
+	end
+end
+function v_tradeapp._get_my_offer(arg1)
+	-- upvalues: (copy) v_u_localplayer
+	local v__get_local_trade_state = arg1:_get_local_trade_state()
+	if arg1.spectating or v_u_localplayer == v__get_local_trade_state.sender then
+		return v__get_local_trade_state.sender_offer, "sender_offer"
+	else
+		return v__get_local_trade_state.recipient_offer, "recipient_offer"
+	end
+end
+function v_tradeapp._get_partner_offer(arg1)
+	-- upvalues: (copy) v_u_localplayer
+	local v__get_local_trade_state = arg1:_get_local_trade_state()
+	if arg1.spectating or v_u_localplayer == v__get_local_trade_state.sender then
+		return v__get_local_trade_state.recipient_offer, "recipient_offer"
+	else
+		return v__get_local_trade_state.sender_offer, "sender_offer"
+	end
+end
+function v_tradeapp._get_current_trade_stage(arg1)
+	local v__get_local_trade_state = arg1:_get_local_trade_state()
+	return v__get_local_trade_state and v__get_local_trade_state.current_stage or nil
+end
+local function v_u20(arg1, arg2)
+	-- upvalues: (copy) v_u20
+	for v1, v2 in pairs(arg2) do
+		if type(v2) == "table" and (arg1[v1] and type(arg1[v1]) == "table") then
+			v_u20(arg1[v1], arg2[v1])
+		else
+			arg1[v1] = v2
+		end
+	end
+	return arg1
+end
+function v_tradeapp._change_local_trade_state(arg1, arg2, arg3)
+	-- upvalues: (copy) v_u2, (copy) v_u20
+	local v1
+	if arg3 then
+		v1 = v_u2.Dictionary.merge(arg1:_get_local_trade_state(), arg2)
+	else
+		v1 = v_u20(arg1:_get_local_trade_state(), arg2)
+	end
+	arg1:_overwrite_local_trade_state(v1)
+end
+function v_tradeapp._overwrite_local_trade_state(arg1, arg2)
+	-- upvalues: (copy) v_u_tableutil
+	local v__get_local_trade_state = arg1:_get_local_trade_state()
+	arg1.local_trade_state = v_u_tableutil.deep_copy(arg2)
+	arg1:_on_local_trade_state_changed(v__get_local_trade_state, arg2)
+end
+function v_tradeapp._get_local_trade_state(arg1)
+	-- upvalues: (copy) v_u_tableutil
+	return v_u_tableutil.deep_copy(arg1.local_trade_state)
+end
+function v_tradeapp._get_my_player(arg1)
+	-- upvalues: (copy) v_u_localplayer
+	local v__get_local_trade_state = arg1:_get_local_trade_state()
+	if v__get_local_trade_state then
+		if arg1.spectating or v_u_localplayer == v__get_local_trade_state.sender then
+			return v__get_local_trade_state.sender
+		else
+			return v__get_local_trade_state.recipient
+		end
+	else
+		return nil
+	end
+end
+function v_tradeapp._get_partner(arg1)
+	-- upvalues: (copy) v_u_localplayer
+	local v__get_local_trade_state = arg1:_get_local_trade_state()
+	if v__get_local_trade_state then
+		if arg1.spectating or v_u_localplayer == v__get_local_trade_state.sender then
+			return v__get_local_trade_state.recipient
+		else
+			return v__get_local_trade_state.sender
+		end
+	else
+		return nil
+	end
+end
+function v_tradeapp._show_intro_message(arg1)
+	-- upvalues: (copy) v_u_settingshelper
+	local v_get_setting_client = v_u_settingshelper.get_setting_client({
+		["setting_id"] = "trade_chat"
+	})
+	local v1
+	if v_get_setting_client == "All" or v_get_setting_client == "Partner Only" then
+		v1 = ("You\'re chatting with %s. This is a public chat that others can see."):format(arg1:_get_partner().Name:lower())
+	elseif v_get_setting_client == "None" then
+		v1 = "You currently have trade chat and Quick Replies disabled."
+	elseif v_get_setting_client == "Quick Replies" then
+		v1 = "You currently have trade chat disabled, but Quick Replies will be displayed."
+	else
+		if v_get_setting_client ~= "System Only" then
+			warn((("Unexpected trade chat setting %*."):format(v_get_setting_client)))
+			return
+		end
+		v1 = "You currently have messages from trading partners disabled. You will only see system messages."
+	end
+	arg1:_render_message_in_trade_chat(nil, v1, false, true)
+	if v_get_setting_client == "Partner Only" then
+		arg1:_render_message_in_trade_chat(nil, "You currently have system messages disabled.", false, true)
+	end
+	arg1:_render_message_in_trade_chat(nil, "You can change what trade chat you see in the Settings menu.", false, true)
+end
+function v_tradeapp._update_spectator_count(arg1, arg2)
+	local v1 = arg2 and arg2.subscriber_count or 0
+	local v_count = arg1.spectate_frame.SpectatorInfo.Count
+	v_count.Text = v1
+	v_count.Size = UDim2.fromOffset(v1 < 10 and 22 or 36, v_count.Size.Y.Offset)
+end
+function v_tradeapp._update_busy_indicators(arg1, arg2)
+	local v1 = arg2 and (arg2.busy_indicators or {}) or {}
+	local v2
+	if arg2 then
+		v2 = arg1:_get_partner().UserId
+	else
+		v2 = arg2
+	end
+	arg1.partner_negotiation_offer_pane:display_busy(v1[tostring(v2)])
+	if arg1.spectating then
+		if arg2 then
+			arg2 = arg1:_get_my_player().UserId
+		end
+		arg1.my_negotiation_offer_pane:display_busy(v1[tostring(arg2)])
+	end
+end
+function v_tradeapp._on_local_trade_state_changed(arg1, arg2, arg3)
+	-- upvalues: (copy) v_u_localplayer, (copy) v_u_itemdb
+	if arg2 == nil or (arg3 == nil or arg3.trade_id ~= arg2.trade_id) then
+		arg1:toggle_chat_visibility(false)
+		arg1:_clear_chat()
+		arg1:_hide_speech_bubble()
+		local v1
+		if arg3 then
+			if arg3.sender == v_u_localplayer then
+				v1 = false
+			else
+				v1 = arg3.recipient ~= v_u_localplayer
+			end
+		else
+			v1 = arg3
+		end
+		arg1:_toggle_spectate(v1)
+		if arg3 then
+			arg1.UIManager.apps.BackpackApp:reset_hidden_item_tag(arg1.ClassName)
+			arg1.can_suggest_removal_items = {}
+			arg1.suggestions = {}
+			arg1.backpack_access = nil
+			for _, v2 in arg1.offer_panes do
+				v2:reset_shown_items()
+			end
+			if not arg1.spectating then
+				arg1:_show_intro_message()
+			end
+			if arg1.quick_chat_emojis then
+				arg1.quick_chat_emojis:reset_cooldowns()
+			end
+		end
+	end
+	arg1:_update_busy_indicators(arg3)
+	arg1:_update_spectator_count(arg3)
+	if arg3 and not arg2 then
+		local v__get_my_offer = arg1:_get_my_offer()
+		local v__get_partner_offer = arg1:_get_partner_offer()
+		if next(v__get_my_offer.items) or next(v__get_partner_offer.items) then
+			arg1:_lock_trade_for_appropriate_time()
+			for _, v3 in v__get_my_offer.items do
+				local v4 = nil
+				local v5 = "%* added %*."
+				local v_name = arg1:_get_my_player().Name
+				local v6 = v_u_itemdb[v3.category][v3.kind]
+				local v7
+				if v6 then
+					v7 = v6.name
+				else
+					v7 = v6.kind
+				end
+				arg1:_render_message_in_trade_chat(v4, v5:format(v_name, v7), false)
+				arg1.can_suggest_removal_items[v3.unique] = v3
+				arg1.UIManager.apps.BackpackApp:set_item_unique_hidden(v3.unique, arg1.ClassName)
+			end
+			for _, v8 in v__get_partner_offer.items do
+				local v9 = nil
+				local v10 = "%* added %*."
+				local v_name = arg1:_get_partner().Name
+				local v11 = v_u_itemdb[v8.category][v8.kind]
+				local v12
+				if v11 then
+					v12 = v11.name
+				else
+					v12 = v11.kind
+				end
+				arg1:_render_message_in_trade_chat(v9, v10:format(v_name, v12), true)
+				arg1.can_suggest_removal_items[v8.unique] = v8
+				arg1.UIManager.apps.BackpackApp:set_item_unique_hidden(v8.unique, arg1.ClassName)
+			end
+		end
+	end
+	if arg2 ~= nil and (arg3 ~= nil and arg3.trade_id == arg2.trade_id) then
+		local v13
+		if arg2.current_stage == "negotiation" then
+			v13 = arg3.current_stage == "negotiation"
+		else
+			v13 = false
+		end
+		if v13 then
+			local v__get_partner = arg1:_get_partner()
+			local _, v14 = arg1:_get_partner_offer()
+			local v15 = {}
+			for _, v16 in arg2[v14].items do
+				v15[v16.unique] = v16
+			end
+			local v17 = {}
+			for _, v18 in arg3[v14].items do
+				v17[v18.unique] = v18
+			end
+			for v19, v20 in v15 do
+				if not v17[v19] then
+					local v21 = nil
+					local v22 = "%* removed %*."
+					local v_name = v__get_partner.Name
+					local v23 = v_u_itemdb[v20.category][v20.kind]
+					local v24
+					if v23 then
+						v24 = v23.name
+					else
+						v24 = v23.kind
+					end
+					arg1:_render_message_in_trade_chat(v21, v22:format(v_name, v24), true)
+					arg1.can_suggest_removal_items[v20.unique] = nil
+					arg1.UIManager.apps.BackpackApp:remove_item_unique_hidden(v20.unique, arg1.ClassName)
+				end
+			end
+			for v25, v26 in v17 do
+				if not v15[v25] then
+					local v27 = nil
+					local v28 = "%* added %*."
+					local v_name = v__get_partner.Name
+					local v29 = v_u_itemdb[v26.category][v26.kind]
+					local v30
+					if v29 then
+						v30 = v29.name
+					else
+						v30 = v29.kind
+					end
+					arg1:_render_message_in_trade_chat(v27, v28:format(v_name, v30), true)
+					arg1:_render_suggestion_finalized(arg1:_get_similar_suggested_item_unique(v26), true, v__get_partner)
+					arg1.can_suggest_removal_items[v26.unique] = v26
+					arg1.UIManager.apps.BackpackApp:set_item_unique_hidden(v26.unique, arg1.ClassName)
+				end
+			end
+		end
+		local v31
+		if arg2.offer_version == arg3.offer_version then
+			if arg2.current_stage == "negotiation" then
+				v31 = arg3.current_stage == "confirmation"
+			else
+				v31 = false
+			end
+		else
+			v31 = true
+		end
+		if v31 then
+			arg1:_lock_trade_for_appropriate_time()
+		end
+		if not arg1.spectating and (arg2.current_stage == "negotiation" and arg3.current_stage == "confirmation") then
+			arg1:_evaluate_trade_fairness()
+			arg1:_confirm_clear_colored_pets()
+		end
+	end
+end
+function v_tradeapp._remove_item_from_my_offer(arg1, arg2)
+	-- upvalues: (copy) v_u_routerclient, (copy) v_u_localplayer, (copy) v_u_itemdb
+	if arg2.category == "houses" then
+		arg1.UIManager.apps.HintApp:hint({
+			["text"] = "You can\'t remove this item.",
+			["length"] = 5,
+			["overridable"] = true,
+			["yields"] = false
+		})
+	else
+		v_u_routerclient.get("TradeAPI/RemoveItemFromOffer"):FireServer(arg2.unique)
+		local v__get_my_offer, v1 = arg1:_get_my_offer()
+		local v_find = table.find(v__get_my_offer.items, arg2)
+		table.remove(v__get_my_offer.items, v_find)
+		arg1:_change_local_trade_state({
+			[v1] = v__get_my_offer
+		}, true)
+		arg1:_lock_trade_for_appropriate_time()
+		arg1:refresh_all()
+		local v2 = nil
+		local v3 = "%* removed %*."
+		local v_name = v_u_localplayer.Name
+		local v4 = v_u_itemdb[arg2.category][arg2.kind]
+		local v5
+		if v4 then
+			v5 = v4.name
+		else
+			v5 = v4.kind
+		end
+		arg1:_render_message_in_trade_chat(v2, (v3:format(v_name, v5)))
+		arg1.can_suggest_removal_items[arg2.unique] = nil
+		arg1.UIManager.apps.BackpackApp:remove_item_unique_hidden(arg2.unique, arg1.ClassName)
+	end
+end
+function v_tradeapp._local_player_meets_license_requirement_for_item(arg1, arg2)
+	-- upvalues: (copy) v_u_tradelicensehelper
+	if v_u_tradelicensehelper.entry_requires_trade_license(arg2) then
+		local v__get_local_trade_state = arg1:_get_local_trade_state()
+		local _, v1 = arg1:_get_my_offer()
+		if v1 == "sender_offer" then
+			return v__get_local_trade_state.sender_has_trade_license
+		else
+			return v__get_local_trade_state.recipient_has_trade_license
+		end
+	else
+		return true
+	end
+end
+function v_tradeapp._has_item_been_declined_this_trade(arg1, arg2)
+	local v1 = arg1.suggestions[arg2]
+	if v1 then
+		v1 = v1.resolution == "declined"
+	end
+	return v1
+end
+local v_u21 = {
+	["success"] = 1,
+	["retry"] = 2,
+	["fail"] = 3
+}
+function v_tradeapp._add_item_to_my_offer(arg1, arg2)
+	-- upvalues: (copy) v_u_routerclient, (copy) v_u_kinddb, (copy) v_u5, (copy) v_u_clientdata, (copy) v_u21, (copy) v_u_itemdb, (copy) v_u_load, (copy) v_u_backpacklocktracker, (copy) v_u_tradelicensehelper, (ref) v_u19, (copy) v_u_tableutil, (copy) v_u_localplayer
+	local v_u_backpackapp = arg1.UIManager.apps.BackpackApp
+	if v_u_backpackapp:is_picking_item() then
+		return
+	else
+		local v__get_my_offer = arg1:_get_my_offer()
+		if #v__get_my_offer.items == 18 then
+			arg1.UIManager.apps.HintApp:hint({
+				["text"] = "Can\'t add any more items!",
+				["length"] = 4,
+				["overridable"] = true,
+				["yields"] = false
+			})
+			return
+		elseif v__get_my_offer.negotiated then
+			arg1.UIManager.apps.HintApp:hint({
+				["text"] = "Unaccept trade to add more items!",
+				["length"] = 4,
+				["overridable"] = true,
+				["yields"] = false
+			})
+		else
+			v_u_routerclient.get("TradeAPI/ToggleBusyIndication"):FireServer({
+				["picking"] = true
+			})
+			local function v1()
+				-- upvalues: (copy) arg2, (ref) v_u_kinddb, (copy) v_u_backpackapp, (ref) v_u5, (ref) v_u_clientdata, (copy) arg1, (ref) v_u21, (ref) v_u_itemdb, (ref) v_u_load, (ref) v_u_backpacklocktracker
+				local v1 = arg2
+				if v1 then
+					v1 = v_u_kinddb[arg2.kind]
+				end
+				local v2 = v_u_backpackapp
+				local v3 = {
+					["visible_backpack_categories"] = v1 and { v1.grid_category or v1.category } or nil,
+					["keep_cached_scroll_positions_on_open"] = true
+				}
+				local v4
+				if arg2 then
+					v4 = function(arg1)
+						-- upvalues: (ref) arg2
+						return are_items_similar_for_suggestion(arg2, arg1)
+					end
+				else
+					v4 = v_u5
+				end
+				v3.allow_callback = v4
+				local v_pick_item = v2:pick_item(v3)
+				if v_pick_item and v_pick_item.category == "stickers" then
+					for _, v5 in (v_u_clientdata.get("player_profile") or {}).pages or {} do
+						for _, v6 in v5.stickers or {} do
+							if v6.unique == v_pick_item.unique and arg1.UIManager.apps.DialogApp:dialog({
+								["text"] = "This sticker is currently in use. Continue?",
+								["left"] = "No",
+								["right"] = "Yes"
+							}) ~= "Yes" then
+								return v_u21.retry
+							end
+						end
+					end
+				end
+				if v_pick_item and not v_u_backpackapp:check_if_item_hidden(v_pick_item) then
+					local v7 = v_u_itemdb[v_pick_item.category][v_pick_item.kind]
+					local v_is_item_tradeable = v_u_load("ItemHider").is_item_tradeable(v7, v_pick_item)
+					if v_is_item_tradeable then
+						v_is_item_tradeable = not v_u_backpacklocktracker.is_locked(v_pick_item)
+					end
+					if v_is_item_tradeable then
+						if arg1:is_last_pet(v_pick_item, true) then
+							return v_u21.retry
+						else
+							return v_u21.success, v_pick_item, v7
+						end
+					else
+						arg1.UIManager.apps.DialogApp:dialog({
+							["text"] = "You can\'t trade that item!",
+							["button"] = "Okay",
+							["yield"] = false
+						})
+						return v_u21.retry
+					end
+				else
+					return v_u21.fail
+				end
+			end
+			local v2 = nil
+			local v3 = nil
+			local v4, v5
+			repeat
+				local v6
+				v6, v4, v5 = v1()
+			until v6 ~= v_u21.retry
+			if v6 ~= v_u21.success then
+				v5 = v3
+				v4 = v2
+			end
+			v_u_routerclient.get("TradeAPI/ToggleBusyIndication"):FireServer({
+				["picking"] = false
+			})
+			if not (v4 and v5) then
+				return false
+			end
+			if arg1:_local_player_meets_license_requirement_for_item(v5) then
+				local v7
+				if v_u19 or v4.category ~= "pets" then
+					v7 = false
+				else
+					v7 = (v4.properties.friendship_level or 0) > 0
+				end
+				if v7 then
+					if arg1.UIManager.apps.DialogApp:dialog({
+						["text"] = "Note: Friendship Level will be reset to 0 when trading a pet away.",
+						["left"] = "Cancel",
+						["right"] = "Continue"
+					}) == "Cancel" then
+						return
+					end
+					v_u19 = true
+				end
+				if arg1:_has_item_been_declined_this_trade(v4.unique) and not v_u_clientdata.get("skip_confirmation_key_declined_suggestion") then
+					local v_dialog, v8 = arg1.UIManager.apps.DialogApp:dialog({
+						["dialog_type"] = "CheckboxDialog",
+						["checkbox_text"] = "Do not show again this session",
+						["text"] = "You have previously declined a suggestion for this item. Are you sure?",
+						["left"] = "Cancel",
+						["right"] = "Continue"
+					})
+					if v8 then
+						v_u_clientdata.update("skip_confirmation_key_declined_suggestion", true)
+					end
+					if v_dialog == "Cancel" then
+						return
+					end
+				end
+				v_u_routerclient.get("TradeAPI/AddItemToOffer"):FireServer(v4.unique)
+				local v__get_my_offer, v9 = arg1:_get_my_offer()
+				local v_deep_copy = v_u_tableutil.deep_copy(v__get_my_offer.items)
+				table.insert(v_deep_copy, v4)
+				arg1:_change_local_trade_state({
+					[v9] = {
+						["items"] = v_deep_copy
+					}
+				})
+				arg1:_lock_trade_for_appropriate_time()
+				arg1:refresh_all()
+				local v10 = nil
+				local v11 = "%* added %*."
+				local v_name = v_u_localplayer.Name
+				local v12 = v_u_itemdb[v4.category][v4.kind]
+				local v13
+				if v12 then
+					v13 = v12.name
+				else
+					v13 = v12.kind
+				end
+				arg1:_render_message_in_trade_chat(v10, (v11:format(v_name, v13)))
+				arg1.can_suggest_removal_items[v4.unique] = v4
+				arg1.UIManager.apps.BackpackApp:set_item_unique_hidden(v4.unique, arg1.ClassName)
+				return true, v4
+			end
+			arg1.UIManager.apps.DialogApp:dialog({
+				["text"] = v_u_tradelicensehelper.FAILURE_MESSAGE,
+				["button"] = "Okay"
+			})
+			arg1.should_prompt_safety_hub_navigation = true
+		end
+	end
+end
+function v_tradeapp._render_suggestion(arg1, arg2, arg3)
+	-- upvalues: (copy) v_u_clientdata, (copy) v_u_itemdb, (copy) v_u_localplayer, (copy) v_u_kinddb
+	if arg2 and (not arg1.suggestions[arg2] and (arg3 == arg1:_get_my_player() or arg3 == arg1:_get_partner())) then
+		local v1 = arg3 == arg1:_get_my_player()
+		local v2 = arg1:_get_local_trade_state() or {}
+		local v_u3 = not (v2.sender_suggestions and v2.sender_suggestions[arg2]) and v2.recipient_suggestions
+		if v_u3 then
+			v_u3 = v2.recipient_suggestions[arg2]
+		end
+		if not v_u3 then
+			local v4
+			if v1 then
+				v4 = v_u_clientdata.get("inventory") or {}
+			else
+				v4 = arg1:_get_suggestible_items() or {}
+			end
+			for _, v5 in v4 do
+				v_u3 = v5[arg2]
+				if v_u3 then
+					break
+				end
+			end
+			if not v_u3 then
+				return
+			end
+		end
+		local v__is_scrolled_to_bottom_of_chat = arg1:_is_scrolled_to_bottom_of_chat()
+		local v6 = v1 and arg1:_get_partner() or arg1:_get_my_player()
+		local v7 = nil
+		local v8 = "%* suggested adding %*."
+		local v_name = v6.Name
+		local v9 = v_u_itemdb[v_u3.category][v_u3.kind]
+		local v10
+		if v9 then
+			v10 = v9.name
+		else
+			v10 = v9.kind
+		end
+		arg1:_render_message_in_trade_chat(v7, v8:format(v_name, v10), v6 ~= v_u_localplayer)
+		local v11 = v_u_kinddb[v_u3.kind]
+		local v_clone = arg1.suggestion_message_template:Clone()
+		if v1 then
+			arg1.UIManager.wrap(v_clone.Buttons.Accept, "DepthButton"):start({
+				["mouse_button1_click"] = function()
+					-- upvalues: (copy) arg1, (ref) v_u3, (ref) v_u_localplayer
+					local v__add_item_to_my_offer, _ = arg1:_add_item_to_my_offer(v_u3)
+					if v__add_item_to_my_offer then
+						arg1:_select_default_chat_frame_object()
+						arg1:_render_suggestion_finalized(v_u3.unique, true, v_u_localplayer)
+					end
+				end
+			})
+		end
+		v_clone.Buttons.Accept.Visible = v1
+		v_clone.Buttons.Decline.Face.TextLabel.Text = v1 and "DECLINE" or "CANCEL"
+		arg1.UIManager.wrap(v_clone.Buttons.Decline, "DepthButton"):start({
+			["mouse_button1_click"] = function()
+				-- upvalues: (copy) arg1, (copy) arg3, (ref) v_u3
+				arg1:_remove_suggested_item_for(arg3, v_u3)
+				arg1:_select_default_chat_frame_object()
+			end
+		})
+		v_clone.NameLabel.Text = ("<font weight=\"900\">%*</font> <i>Suggested Adding:</i>"):format(v1 and (arg1:_get_partner().Name or "You") or "You")
+		v_clone.ItemLabel.Text = v11.name
+		arg1.UIManager.wrap(v_clone.ItemIcon, "ItemDataImage"):start({
+			["item_data"] = v_u3,
+			["size"] = "icon"
+		})
+		arg1.UIManager.wrap(v_clone.ItemIcon, "ItemDataTagDisplay"):start({
+			["item_data"] = v_u3
+		})
+		local v_frame = Instance.new("Frame")
+		v_frame.BackgroundTransparency = 1
+		v_frame.Size = v_clone.Size
+		v_frame.Parent = arg1.chat_scrolling_frame.Content
+		v_clone.Parent = v_frame
+		if not v1 then
+			arg1:_create_speech_bubble("Item suggested!", true)
+			if not arg1.negotiation_chat.Visible then
+				arg1:_set_unread_messages_count(arg1.unread_chat_count + 1)
+			end
+		end
+		arg1.suggestions[arg2] = {
+			["active"] = true,
+			["item_owner"] = arg3,
+			["item"] = v_u3,
+			["instance"] = v_frame
+		}
+		local v_chat_scrolling_frame = arg1.chat_scrolling_frame
+		v_chat_scrolling_frame.CanvasSize = v_chat_scrolling_frame.CanvasSize + UDim2.new(0, 0, 0, v_clone.Size.Y.Offset)
+		if v__is_scrolled_to_bottom_of_chat then
+			arg1:_scroll_to_bottom_of_chat()
+		end
+	end
+end
+function v_tradeapp._get_similar_suggested_item_unique(arg1, arg2)
+	if not arg2 then
+		return nil
+	end
+	if arg1.suggestions[arg2.unique] then
+		return arg2.unique
+	end
+	for v1, v2 in arg1.suggestions do
+		if v2.active and are_items_similar_for_suggestion(arg2, v2.item) then
+			return v1
+		end
+	end
+	return nil
+end
+function v_tradeapp._render_suggestion_finalized(arg1, arg2, arg3, arg4)
+	-- upvalues: (copy) v_u_itemdb, (copy) v_u_localplayer
+	if arg2 then
+		arg2 = arg1.suggestions[arg2]
+	end
+	if arg2 and arg2.active then
+		arg2.active = false
+		arg2.remove_timestamp = tick()
+		arg2.instance:ClearAllChildren()
+		local v_clone = arg1.suggestion_finalized_template:Clone()
+		v_clone.AcceptedIcon.Visible = arg3
+		v_clone.DeclinedIcon.Visible = not arg3
+		local v1
+		if arg3 then
+			v_clone.AcceptedLabel.Text = "ACCEPTED"
+			v1 = Color3.fromRGB(74, 198, 85)
+			arg2.resolution = "accepted"
+		else
+			local v2 = arg4 ~= arg2.item_owner
+			v_clone.AcceptedLabel.Text = v2 and "CANCELED" or "DECLINED"
+			arg2.resolution = v2 and "canceled" or "declined"
+			v1 = Color3.fromRGB(216, 42, 63)
+			local v3 = nil
+			local v4 = "%* %* suggestion for %*."
+			local v_name = arg4.Name
+			local v5 = v2 and "canceled" or "declined"
+			local v_item = arg2.item
+			local v6 = v_u_itemdb[v_item.category][v_item.kind]
+			local v7
+			if v6 then
+				v7 = v6.name
+			else
+				v7 = v6.kind
+			end
+			arg1:_render_message_in_trade_chat(v3, v4:format(v_name, v5, v7), arg4 ~= v_u_localplayer)
+		end
+		v_clone.Background.BackgroundColor3 = v1
+		v_clone.Fade.BackgroundColor3 = v1
+		arg1.UIManager.wrap(v_clone.ItemIcon, "ItemDataImage"):start({
+			["item_data"] = arg2.item,
+			["size"] = "icon"
+		})
+		arg1.UIManager.wrap(v_clone.ItemIcon, "ItemDataTagDisplay"):start({
+			["item_data"] = arg2.item
+		})
+		local v__is_scrolled_to_bottom_of_chat = arg1:_is_scrolled_to_bottom_of_chat()
+		local v_chat_scrolling_frame = arg1.chat_scrolling_frame
+		v_chat_scrolling_frame.CanvasSize = v_chat_scrolling_frame.CanvasSize + UDim2.new(0, 0, 0, (v_clone.Size - arg2.instance.Size).Y.Offset)
+		arg2.instance.Size = v_clone.Size
+		v_clone.Parent = arg2.instance
+		if v__is_scrolled_to_bottom_of_chat then
+			arg1:_scroll_to_bottom_of_chat()
+		end
+	end
+end
+function v_tradeapp.try_suggest_item(arg1)
+	-- upvalues: (copy) v_u_routerclient
+	if arg1.backpack_access == false then
+		arg1.UIManager.apps.HintApp:hint({
+			["text"] = "Backpack access denied.",
+			["length"] = 3,
+			["overridable"] = true,
+			["yields"] = false
+		})
+		return
+	elseif arg1.backpack_access == nil then
+		arg1.UIManager.apps.HintApp:hint({
+			["text"] = "Backpack access requested..",
+			["length"] = 3,
+			["overridable"] = true,
+			["yields"] = false
+		})
+		if arg1._requesting_backpack_access then
+			return
+		else
+			local v__get_partner = arg1:_get_partner()
+			arg1._requesting_backpack_access = true
+			local v_invokeserver = v_u_routerclient.get("TradeAPI/RequestBackpackAccess"):InvokeServer(v__get_partner)
+			arg1._requesting_backpack_access = false
+			if v__get_partner == arg1:_get_partner() then
+				arg1.backpack_access = v_invokeserver
+				if v_invokeserver then
+					if arg1.UIManager.apps.DialogApp:dialog({
+						["text"] = ("%* has granted you access to view their backpack! Make a suggestion now?"):format(v__get_partner.Name),
+						["left"] = "Cancel",
+						["right"] = "Suggest"
+					}) == "Suggest" then
+						arg1:suggest_item()
+						return
+					end
+				else
+					arg1.UIManager.apps.DialogApp:dialog({
+						["text"] = ("%* has denied access to view their backpack."):format(v__get_partner.Name),
+						["button"] = "Okay"
+					})
+				end
+			end
+		end
+	else
+		arg1:suggest_item()
+		return
+	end
+end
+function v_tradeapp.suggest_item(arg1, arg2)
+	-- upvalues: (copy) v_u_routerclient
+	local v_backpackapp = arg1.UIManager.apps.BackpackApp
+	if not v_backpackapp:is_picking_item() then
+		local v_u__get_my_player = arg1:_get_my_player()
+		local v1 = arg2 or v_backpackapp:pick_item({
+			["friendship_hidden"] = true,
+			["title_override"] = ("%*\'S BACKPACK"):format((arg1:_get_partner().Name:upper())),
+			["inventory_override"] = arg1:_get_suggestible_items() or {},
+			["force_no_filters"] = true,
+			["allow_callback"] = function(arg1)
+				-- upvalues: (copy) arg1, (copy) v_u__get_my_player
+				local v1 = arg1.suggestions[arg1.unique]
+				return (not v1 or v1.item_owner == v_u__get_my_player) and true or false
+			end
+		})
+		if v1 then
+			if arg1.suggestions[v1.unique] then
+				arg1.UIManager.apps.HintApp:hint({
+					["text"] = "Item already suggested!",
+					["length"] = 3,
+					["overridable"] = true,
+					["yields"] = false
+				})
+				return false
+			end
+			for _, v2 in arg1:_get_partner_offer().items do
+				if v2.unique == v1.unique then
+					arg1.UIManager.apps.HintApp:hint({
+						["text"] = "Item already added to offer!",
+						["length"] = 4,
+						["overridable"] = true,
+						["yields"] = false
+					})
+					return false
+				end
+			end
+			if v_u_routerclient.get("TradeAPI/SuggestItem"):InvokeServer(v1.unique) then
+				arg1:_render_suggestion(v1.unique, arg1:_get_partner())
+				return true
+			end
+			arg1.UIManager.apps.HintApp:hint({
+				["text"] = "Cannot suggest item!",
+				["length"] = 3,
+				["overridable"] = true,
+				["yields"] = false
+			})
+		end
+		return false
+	end
+end
+function v_tradeapp._remove_suggested_item_for(arg1, arg2, arg3)
+	-- upvalues: (copy) v_u_localplayer, (copy) v_u_routerclient
+	if arg3 and (arg3.unique and not arg1.spectating) then
+		arg1:_render_suggestion_finalized(arg3.unique, false, v_u_localplayer)
+		v_u_routerclient.get("TradeAPI/RemoveSuggestion"):FireServer(arg2, arg3.unique)
+	end
+end
+function v_tradeapp._initialize_suggestions(self)
+	-- upvalues: (copy) v_u_routerclient, (copy) v_u_settingshelper, (copy) v_u_settingsdb
+	self.backpack_access = nil
+	self.suggestions = {}
+	self.can_suggest_removal_items = {}
+	v_u_routerclient.get("TradeAPI/SuggestionAdded").OnClientEvent:Connect(function(arg1)
+		-- upvalues: (copy) self
+		self:_render_suggestion(arg1, self:_get_my_player())
+	end)
+	v_u_routerclient.get("TradeAPI/SuggestionRemoved").OnClientEvent:Connect(function(arg1)
+		-- upvalues: (copy) self
+		self:_render_suggestion_finalized(arg1, false, self:_get_partner())
+	end)
+	v_u_routerclient.get("TradeAPI/BackpackAccessRequest").OnClientInvoke = function()
+		-- upvalues: (ref) v_u_settingshelper, (copy) self, (ref) v_u_settingsdb
+		local v_get_setting_client = v_u_settingshelper.get_setting_client({
+			["setting_id"] = "trade_backpack_viewing"
+		})
+		if v_get_setting_client ~= "Always Ask" then
+			return v_get_setting_client == "Always Allow"
+		end
+		local v_dialog, v1 = self.UIManager.apps.DialogApp:dialog({
+			["dialog_type"] = "CheckboxDialog",
+			["checkbox_text"] = "Always use this choice",
+			["left"] = "No",
+			["right"] = "Yes",
+			["text"] = ("Would you like to allow %* access to view your backpack items?"):format(self:_get_partner().Name)
+		})
+		local v2 = v_dialog == "Yes"
+		if v1 then
+			v_u_settingshelper.set_setting_client({
+				["setting_id"] = "trade_backpack_viewing",
+				["value"] = table.find(v_u_settingsdb.by_id.trade_backpack_viewing.element_options.choices, v2 and "Always Allow" or "Never Allow")
+			})
+			self.UIManager.apps.DialogApp:dialog({
+				["button"] = "Okay",
+				["text"] = ("You have chosen to automatically %* access to view your backpack items. This can be changed any time in your settings!"):format(v2 and "allow" or "deny")
+			})
+		end
+		return v2
+	end
+end
+function v_tradeapp._decline_trade(arg1, arg2)
+	-- upvalues: (copy) v_u_routerclient
+	if not arg2 then
+		v_u_routerclient.get("TradeAPI/DeclineTrade"):FireServer()
+	end
+	arg1.lock_countdown:stop()
+	arg1:_overwrite_local_trade_state(nil)
+	arg1.UIManager.set_app_visibility(arg1.ClassName, false)
+end
+function v_tradeapp.prompt_safety_hub_navigation(arg1)
+	arg1.should_prompt_safety_hub_navigation = false
+	if arg1.UIManager.apps.DialogApp:dialog({
+		["left"] = "Cancel",
+		["right"] = "Go!",
+		["text"] = "Travel to the Safety Hub to get your Trading License?"
+	}) == "Go!" then
+		arg1.UIManager.apps.GuideArrowApp:navigate("TradeLicenseZone", nil, nil, false)
+	end
+end
+function v_tradeapp.check_and_warn_if_trading_restricted(arg1)
+	-- upvalues: (copy) v_u_policyhelper, (copy) v_u_localplayer, (copy) v_u_servertype, (copy) v_u3
+	local v_is_trading_prohibited, v1 = v_u_policyhelper.is_trading_prohibited(v_u_localplayer)
+	if v_is_trading_prohibited then
+		arg1.UIManager.apps.DialogApp:dialog({
+			["text"] = v1,
+			["button"] = "Okay"
+		})
+	end
+	if v_u_servertype.use_test_lab_behavior() and not v_u3.allow_trading then
+		arg1.UIManager.apps.DialogApp:dialog({
+			["text"] = "Trading has been turned off for this Test Lab session.",
+			["button"] = "Okay"
+		})
+		v_is_trading_prohibited = true
+	end
+	return v_is_trading_prohibited
+end
+function v_tradeapp.show_scam_warning(arg1)
+	-- upvalues: (ref) v_u6
+	if v_u6 then
+		v_u6 = false
+		arg1.UIManager.apps.DialogApp:dialog({
+			["text"] = "Be careful when trading - never trade items for Bucks or Robux! Only use the Trade menu to trade items, or you may get scammed. Stay safe!",
+			["button"] = "Okay"
+		})
+	end
+end
+function v_tradeapp.show(arg1)
+	-- upvalues: (copy) v_u_servertype
+	arg1.UIManager.set_app_visibility("PlayerProfileApp", false)
+	arg1.instance.Frame.Visible = true
+	arg1:refresh_all()
+	arg1:_listen_for_typing(true)
+	arg1:_initialize_quick_chat_with_player(arg1:_get_partner())
+	if not arg1.spectating and v_u_servertype.use_test_lab_behavior() then
+		arg1:_show_experimental_warning()
+	end
+end
+function v_tradeapp.hide(self)
+	-- upvalues: (copy) v_u1
+	self.instance.Frame.Visible = false
+	self:_initialize_quick_chat_with_player(nil)
+	self:_listen_for_typing(false)
+	self:_cancel_infinite_confirmation_detection()
+	self:_set_confirmation_arrow_rotating(false)
+	self.UIManager.apps.BackpackApp:reset_hidden_item_tag(self.ClassName)
+	if self.should_prompt_safety_hub_navigation == true then
+		v_u1.try(function()
+			-- upvalues: (copy) self
+			self:prompt_safety_hub_navigation()
+		end)
+	end
+	self.my_negotiation_offer_pane:set_items({})
+	self.my_confirmation_offer_pane:set_items({})
+	self.partner_negotiation_offer_pane:set_items({})
+	self.partner_confirmation_offer_pane:set_items({})
+	self.negotiation_chat.InputFrame.TextboxGroup.TextBox:ReleaseFocus()
+	self:_decline_trade()
+	self:_show_friendship_border(false)
+end
+function v_tradeapp._move_xbox_selection_between_negotiation_and_confirmation(arg1)
+	-- upvalues: (copy) v_u_gui
+	if v_u_gui.SelectedObject then
+		if arg1.negotiation_frame.Visible == false and v_u_gui.SelectedObject:IsDescendantOf(arg1.negotiation_frame) then
+			arg1.watch:select_object(arg1.confirmation_frame.Accept)
+		elseif arg1.confirmation_frame.Visible == false and v_u_gui.SelectedObject:IsDescendantOf(arg1.confirmation_frame) then
+			arg1.watch:select_object(arg1.negotiation_body.Accept)
+		end
+	else
+		return
+	end
+end
+function v_tradeapp._is_trade_empty(arg1)
+	local v__get_my_offer = arg1:_get_my_offer()
+	local v__get_partner_offer = arg1:_get_partner_offer()
+	return 0 + #v__get_my_offer.items + #v__get_partner_offer.items == 0
+end
+function v_tradeapp._refresh_lock_related_ui(arg1)
+	if arg1.lock_countdown:is_going() then
+		local v_get_remaining_time = arg1.lock_countdown:get_remaining_time()
+		local v_ceil = math.ceil(v_get_remaining_time)
+		arg1.negotiation_accept_button_label.Text = ("Accept (%d)"):format(v_ceil)
+		arg1.negotiation_accept_button:set_state("unpressable")
+		arg1.confirmation_accept_button:set_state("unpressable")
+		arg1.confirmation_frame.TradeIcon.Countdown.Visible = true
+		arg1.confirmation_frame.LockIcon.Visible = not arg1.spectating
+		arg1.negotiation_frame.Body.LockIcon.Visible = not arg1.spectating
+		arg1.confirmation_frame.TradeIcon.Countdown.Text = tostring(v_ceil)
+		arg1.confirmation_frame.TradeIcon.ImageTransparency = 0.7
+		return
+	elseif arg1:_get_local_trade_state() then
+		local v__get_my_offer = arg1:_get_my_offer()
+		if not v__get_my_offer.negotiated then
+			if arg1:_is_trade_empty() then
+				arg1.negotiation_accept_button_label.Text = "Accept"
+				arg1.negotiation_accept_button:set_state("unpressable")
+			else
+				arg1.negotiation_accept_button_label.Text = "Accept"
+				arg1.negotiation_accept_button:set_state("normal")
+			end
+		end
+		if v__get_my_offer.confirmed then
+			arg1.confirmation_accept_button:set_state("unpressable")
+		else
+			arg1.confirmation_accept_button:set_state("normal")
+		end
+		arg1.confirmation_frame.TradeIcon.Countdown.Visible = false
+		arg1.confirmation_frame.LockIcon.Visible = false
+		arg1.negotiation_frame.Body.LockIcon.Visible = false
+		arg1.confirmation_frame.TradeIcon.ImageTransparency = 0
+	end
+end
+function v_tradeapp._start_infinite_confirmation_detection(self)
+	-- upvalues: (copy) v_u1, (copy) v_u_routerclient
+	if not self._debug_infinite_confirmation_promise then
+		local v_u_andthen = v_u1.delay(30):andThen(function()
+			-- upvalues: (ref) v_u_routerclient
+			v_u_routerclient.get("ErrorReportAPI/TradeDebugStashInfiniteConfirmation"):FireServer()
+		end)
+		self._debug_infinite_confirmation_promise = v_u_andthen
+		v_u_andthen:finally(function()
+			-- upvalues: (copy) self, (copy) v_u_andthen
+			if self._debug_infinite_confirmation_promise == v_u_andthen then
+				self._debug_infinite_confirmation_promise = nil
+			end
+		end)
+	end
+end
+function v_tradeapp._cancel_infinite_confirmation_detection(arg1)
+	if arg1._debug_infinite_confirmation_promise then
+		arg1._debug_infinite_confirmation_promise:cancel()
+	end
+end
+function v_tradeapp._show_friendship_border(arg1, arg2)
+	-- upvalues: (copy) v_u_colorthememanager
+	arg1.instance.Frame.NegotiationFrame.FriendHighlight.Visible = arg2
+	arg1.instance.Frame.NegotiationFrame.FriendBorder.Visible = arg2
+	local v_partnerframe = arg1.instance.Frame.NegotiationFrame.Header.PartnerFrame
+	v_partnerframe.NameLabel.FriendLabel.Visible = arg2
+	local v_lookup = v_u_colorthememanager.lookup(arg2 and "background" or "saturated")
+	v_partnerframe.ProfileIcon.ImageColor3 = v_lookup
+	v_partnerframe.NameLabel.TextColor3 = v_lookup
+end
+function v_tradeapp.refresh_all(self)
+	-- upvalues: (copy) v_u_xboxsupport, (copy) v_u_gui, (copy) v_u_platformm, (copy) v_u_grouprankhelper, (copy) v_u_friendsclient
+	if self:_get_local_trade_state() then
+		local v_attempt_preserve_selection_on_recreation = v_u_xboxsupport.attempt_preserve_selection_on_recreation()
+		local v_selectedobject = v_u_gui.SelectedObject
+		local v__get_my_offer = self:_get_my_offer()
+		local v__get_partner_offer = self:_get_partner_offer()
+		local v_u__get_current_trade_stage = self:_get_current_trade_stage()
+		if v_u__get_current_trade_stage == "negotiation" then
+			self.negotiation_my_profile_icon.Visible = self.spectating
+			self.negotiation_partner_profile_icon.Visible = true
+			self.my_profile_button.instance.Visible = self.spectating
+			self.instance.Frame.NegotiationFrame.Visible = true
+			self.instance.Frame.ConfirmationFrame.Visible = false
+			self.spectate_frame.Parent = self.negotiation_frame
+			self.my_negotiation_offer_pane:set_items(v__get_my_offer.items)
+			self.partner_negotiation_offer_pane:set_items(v__get_partner_offer.items)
+			if v__get_my_offer.negotiated then
+				self.my_negotiation_offer_pane:set_accepted(true)
+				self.negotiation_accept_button:set_state("selected")
+				self.negotiation_accept_button_label.Text = "Unaccept"
+			else
+				self.my_negotiation_offer_pane:set_accepted(false)
+				self.negotiation_accept_button:set_state("normal")
+				self.negotiation_accept_button_label.Text = "Accept"
+			end
+			if v__get_partner_offer.negotiated then
+				self.partner_negotiation_offer_pane:set_accepted(true)
+			else
+				self.partner_negotiation_offer_pane:set_accepted(false)
+			end
+		elseif v_u__get_current_trade_stage == "confirmation" then
+			self.instance.Frame.NegotiationFrame.Visible = false
+			self.instance.Frame.ConfirmationFrame.Visible = true
+			self.spectate_frame.Parent = self.confirmation_frame
+			self.my_confirmation_offer_pane:set_items(v__get_my_offer.items)
+			self.partner_confirmation_offer_pane:set_items(v__get_partner_offer.items)
+			if v__get_my_offer.confirmed then
+				self.my_confirmation_offer_pane:set_accepted(true)
+				self.confirmation_accept_button:set_state("unpressable")
+				self.confirmation_accept_button.instance.Face.TextLabel.Text = "Confirmed!"
+			else
+				self.my_confirmation_offer_pane:set_accepted(false)
+				self.confirmation_accept_button.instance.Face.TextLabel.Text = "Confirm"
+				self.confirmation_accept_button:set_state("normal")
+			end
+			if v__get_partner_offer.confirmed then
+				self.partner_confirmation_offer_pane:set_accepted(true)
+			else
+				self.partner_confirmation_offer_pane:set_accepted(false)
+			end
+		end
+		if v__get_my_offer.confirmed and v__get_partner_offer.confirmed then
+			self:_set_confirmation_arrow_rotating(true)
+			self.confirmation_decline_button:set_state("unpressable")
+			self:_start_infinite_confirmation_detection()
+		else
+			self.confirmation_decline_button:set_state("cancel")
+			self:_set_confirmation_arrow_rotating(false)
+			self:_cancel_infinite_confirmation_detection()
+		end
+		self:_refresh_lock_related_ui()
+		self.update_partner_icons_promise:cancel()
+		self.update_my_icons_promise:cancel()
+		local v1
+		if v_u_platformm.get_platform() == v_u_platformm.platform.phone then
+			v1 = self.spectating and 125 or 140
+		else
+			v1 = self.spectating and 195 or 220
+		end
+		if v__get_partner_offer then
+			local v_player_name = v__get_partner_offer.player_name
+			self.negotiation_partner_name_label.Text = v_player_name:lower()
+			self.confirmation_partner_name_label.Text = v_player_name:lower()
+			self.negotiation_partner_name_label.Size = UDim2.new(0, v1, 1, 0)
+			self.negotiation_partner_name_label.Size = UDim2.new(0, math.min(v1, self.negotiation_partner_name_label.TextBounds.X), 1, 0)
+			self.confirmation_partner_icon.Image = ""
+			self.negotiation_partner_icon.Image = ""
+			self.update_partner_icons_promise = self:promise_get_verified_status(self:_get_partner()):andThen(function(arg1)
+				-- upvalues: (ref) v_u_grouprankhelper, (copy) self, (ref) v_u_friendsclient, (copy) v_u__get_current_trade_stage
+				local v1 = arg1 and v_u_grouprankhelper.get_icon_from_tag(arg1) or ""
+				self.confirmation_partner_icon.Image = v1
+				self.negotiation_partner_icon.Image = v1
+				return v_u_friendsclient.promise_get_is_friends_with(self:_get_partner().UserId):andThen(function(arg1)
+					-- upvalues: (ref) self, (ref) v_u__get_current_trade_stage
+					local v1 = self
+					if arg1 then
+						if v_u__get_current_trade_stage == "negotiation" then
+							arg1 = not self.spectating
+						else
+							arg1 = false
+						end
+					end
+					v1:_show_friendship_border(arg1)
+				end)
+			end)
+		end
+		local v_player_name = v__get_my_offer.player_name
+		self.confirmation_my_name_label.Text = v_player_name:lower()
+		self.negotiation_my_name_label.Text = v_player_name:lower()
+		self.negotiation_my_name_label.Size = UDim2.new(0, v1, 1, 0)
+		self.negotiation_my_name_label.Size = UDim2.new(0, math.min(v1, self.negotiation_my_name_label.TextBounds.X), 1, 0)
+		self.confirmation_my_icon.Image = ""
+		self.negotiation_my_icon.Image = ""
+		self.update_my_icons_promise = self:promise_get_verified_status(self:_get_my_player()):andThen(function(arg1)
+			-- upvalues: (ref) v_u_grouprankhelper, (copy) self
+			local v1 = arg1 and v_u_grouprankhelper.get_icon_from_tag(arg1) or ""
+			self.confirmation_my_icon.Image = v1
+			self.negotiation_my_icon.Image = v1
+		end)
+		v_attempt_preserve_selection_on_recreation()
+		local v2 = v_selectedobject and v_selectedobject.Name == "AddItem" and self.my_negotiation_offer_pane:get_add_item_button_if_exists()
+		if v2 then
+			self.watch:select_object(v2)
+		end
+		self:_move_xbox_selection_between_negotiation_and_confirmation()
+	else
+		self:_cancel_infinite_confirmation_detection()
+	end
+end
+function v_tradeapp.get_negotiation_frame(arg1)
+	return arg1.negotiation_frame
+end
+function v_tradeapp.get_chat_message_template(arg1)
+	return arg1.chat_message_template
+end
+function v_tradeapp._send_chat_message_from_trade_chat(arg1)
+	-- upvalues: (copy) v_u4, (copy) v_u_textchat
+	local v_textbox = arg1.negotiation_chat.InputFrame.TextboxGroup.TextBox
+	if v_textbox.Text ~= "" then
+		local v_text = v_textbox.Text
+		local v__get_partner = arg1:_get_partner()
+		if v_u4.can_i_chat_with_player(v__get_partner) then
+			local v_textchannels = v_u_textchat:FindFirstChild("TextChannels")
+			if v_textchannels then
+				v_textchannels = v_textchannels:FindFirstChild("RBXGeneral")
+			end
+			if v_textchannels then
+				v_textchannels:SendAsync(v_text)
+			end
+		end
+		v_textbox.Text = ""
+	end
+end
+function v_tradeapp._refresh_unread_notification(arg1, arg2)
+	-- upvalues: (copy) v_u_tweenpromise
+	if arg1._unread_notif_tween then
+		arg1._unread_notif_tween:cancel()
+	end
+	local v1 = not arg1._speech_bubble_displayed and arg1.unread_chat_count
+	if v1 then
+		v1 = arg1.unread_chat_count > 0
+	end
+	arg1._unread_notif_tween = v_u_tweenpromise.new(arg1.unread_notification, TweenInfo.new(arg2), {
+		["GroupTransparency"] = v1 and 0 or 1
+	})
+end
+function v_tradeapp._set_unread_messages_count(arg1, arg2)
+	-- upvalues: (copy) v_u_spring, (copy) v_u1, (copy) v_u_run
+	assert(typeof(arg2) == "number", "Count must be a number")
+	local v1 = arg1.unread_chat_count or 0
+	arg1.unread_chat_count = arg2
+	if arg2 > 99 then
+		arg1.unread_notification.TextLabel.Text = "99+"
+	else
+		arg1.unread_notification.TextLabel.Text = arg2
+	end
+	arg1:_refresh_unread_notification(0.5)
+	if v1 < arg2 then
+		arg1.bell_spring = arg1.bell_spring or v_u_spring.new(0.3, 2.25, 0)
+		if not arg1.bell_spring_promise or arg1.bell_spring_promise:getStatus() ~= v_u1.Status.Started then
+			local v_u_icon = arg1.negotiation_body.ChatToggle.Icon
+			local v_u2 = 0
+			arg1.bell_spring_promise = v_u1.fromEvent(v_u_run.Heartbeat, function(arg1)
+				-- upvalues: (copy) arg1, (copy) v_u_icon, (ref) v_u2
+				arg1.bell_spring:update(arg1)
+				local v_get_position = arg1.bell_spring:get_position()
+				v_u_icon.Rotation = v_get_position
+				if math.abs(arg1.bell_spring:get_goal() - v_get_position) < 0.1 then
+					if v_u2 + arg1 > 1 then
+						return true
+					end
+				else
+					v_u2 = 0
+				end
+				return false
+			end)
+		end
+		arg1.bell_spring:set_velocity(350)
+	end
+end
+function v_tradeapp.toggle_chat_visibility(arg1, arg2)
+	if arg2 == nil then
+		arg2 = not arg1.negotiation_chat.Visible
+	end
+	arg1.negotiation_chat.InputFrame.QuickChatGroup.ChatFrame.Visible = false
+	arg1.negotiation_chat.Visible = arg2
+	if arg1.instance.Frame.Visible then
+		if arg2 then
+			arg1:_select_default_chat_frame_object()
+		else
+			arg1.watch:select_object(arg1.negotiation_body.ChatToggle)
+		end
+	end
+	if arg2 then
+		arg1:_set_unread_messages_count(0)
+		arg1:_hide_speech_bubble()
+	end
+end
+function v_tradeapp._reset_chat_log_canvas_size(arg1)
+	arg1.chat_scrolling_frame.CanvasSize = UDim2.new(1, 0, 0, 10)
+end
+function v_tradeapp._clear_chat(arg1)
+	arg1:_reset_chat_log_canvas_size()
+	for _, v1 in ipairs(arg1.chat_scrolling_frame.Content:GetChildren()) do
+		if v1:IsA("TextLabel") or v1:IsA("Frame") then
+			v1:Destroy()
+		end
+	end
+	arg1:_set_unread_messages_count(0)
+	arg1.negotiation_chat.InputFrame.TextboxGroup.TextBox.Text = ""
+end
+function v_tradeapp._fade_in_speech_bubble(arg1, arg2, arg3)
+	-- upvalues: (copy) v_u1, (copy) v_u_tweenpromise
+	if arg3 == nil then
+		arg3 = false
+	end
+	arg1.speech_bubble.Size = UDim2.new(0, arg1.speech_bubble_original_length, 0, arg1.speech_bubble.Size.Y.Offset)
+	arg1.speech_bubble.Body.TextLabel.Text = arg2
+	arg1.speech_bubble.Body.TextLabel.TextTransparency = 1
+	arg1.speech_bubble.ImageTransparency = 1
+	arg1.speech_bubble_system_message_marker.ImageTransparency = 1
+	arg1.speech_bubble.ClickToDismiss.Active = false
+	arg1.speech_bubble.Visible = true
+	arg1.speech_bubble.Parent = arg1.negotiation_body
+	arg1.speech_bubble.Size = arg1.speech_bubble.Size - UDim2.new(0, arg1.speech_bubble_text_original_length - arg1.speech_bubble.Body.TextLabel.TextBounds.X, 0, 0)
+	if arg3 then
+		local v_fromoffset = UDim2.fromOffset(10, 0)
+		local v_speech_bubble = arg1.speech_bubble
+		v_speech_bubble.Size = v_speech_bubble.Size + v_fromoffset
+	end
+	local v_new = TweenInfo.new(0.5)
+	local v_all = v_u1.all
+	local v1 = {}
+	local v_new = v_u_tweenpromise.new(arg1.speech_bubble, v_new, {
+		["ImageTransparency"] = 0.1
+	})
+	local v_new = v_u_tweenpromise.new(arg1.speech_bubble.Body.TextLabel, v_new, {
+		["TextTransparency"] = 0
+	})
+	local v2
+	if arg3 then
+		v2 = v_u_tweenpromise.new(arg1.speech_bubble_system_message_marker, v_new, {
+			["ImageTransparency"] = 0
+		})
+	else
+		v2 = nil
+	end
+	__set_list(v1, 1, {v_new, v_new, v2})
+	v_all(v1):expect()
+	arg1.speech_bubble.ClickToDismiss.Active = true
+end
+function v_tradeapp._fade_out_speech_bubble(arg1)
+	-- upvalues: (copy) v_u1, (copy) v_u_tweenpromise
+	arg1.speech_bubble.ClickToDismiss.Active = false
+	local v_new = TweenInfo.new(0.5)
+	v_u1.all({ v_u_tweenpromise.new(arg1.speech_bubble, v_new, {
+			["ImageTransparency"] = 1
+		}), v_u_tweenpromise.new(arg1.speech_bubble.Body.TextLabel, v_new, {
+			["TextTransparency"] = 1
+		}), v_u_tweenpromise.new(arg1.speech_bubble_system_message_marker, v_new, {
+			["ImageTransparency"] = 1
+		}) }):expect()
+	arg1.speech_bubble.Parent = nil
+end
+function v_tradeapp._create_speech_bubble(arg1, arg2, arg3)
+	-- upvalues: (copy) v_u_run
+	if not arg1.negotiation_chat.Visible then
+		arg1.current_bubble_message = arg2
+		task.spawn(function()
+			-- upvalues: (copy) arg1, (copy) arg2, (copy) arg3, (ref) v_u_run
+			arg1.speech_bubble_critical_section:run(function()
+				-- upvalues: (ref) arg2, (ref) arg1, (ref) arg3, (ref) v_u_run
+				if arg2 == arg1.current_bubble_message then
+					arg1._speech_bubble_displayed = true
+					arg1:_refresh_unread_notification(0.1)
+					arg1:_fade_in_speech_bubble(arg2, arg3)
+					local v_clock = os.clock()
+					while os.clock() - v_clock < 6 and arg2 == arg1.current_bubble_message do
+						v_u_run.Heartbeat:wait()
+					end
+					arg1:_fade_out_speech_bubble()
+					arg1._speech_bubble_displayed = false
+					arg1:_refresh_unread_notification(0.5)
+				end
+			end)
+		end)
+	end
+end
+function v_tradeapp._hide_speech_bubble(arg1)
+	arg1.current_bubble_message = nil
+end
+function v_tradeapp._is_scrolled_to_bottom_of_chat(arg1)
+	return arg1.chat_scrolling_frame.CanvasSize.Y.Offset < arg1.chat_scrolling_frame.AbsoluteSize.Y and true or math.abs(UNNAMED_1612050171928 - UNNAMED_1612050172984 - arg1.chat_scrolling_frame.CanvasPosition.Y) < 40
+end
+function v_tradeapp._scroll_to_bottom_of_chat(arg1)
+	arg1.chat_scrolling_frame.CanvasPosition = Vector2.new(0, arg1.chat_scrolling_frame.CanvasSize.Y.Offset - arg1.chat_scrolling_frame.AbsoluteSize.Y)
+end
+function v_tradeapp._render_message_in_trade_chat(arg1, arg2, arg3, arg4, arg5, arg6)
+	-- upvalues: (copy) v_u_localplayer, (copy) v_u_settingshelper, (copy) v_u_gettranslatorforplayer
+	if arg3 and not arg1.spectating then
+		arg1:_destroy_typing_indicator()
+		if arg4 == nil then
+			arg4 = false
+		end
+		if arg5 == nil then
+			arg5 = false
+		end
+		local v__is_scrolled_to_bottom_of_chat = arg1:_is_scrolled_to_bottom_of_chat()
+		local v1 = arg2 == nil
+		local v2 = not v1
+		if v2 then
+			v2 = arg2 ~= v_u_localplayer
+		end
+		if not arg5 then
+			local v_get_setting_client = v_u_settingshelper.get_setting_client({
+				["setting_id"] = "trade_chat"
+			})
+			if v_get_setting_client == "None" then
+				return
+			end
+			if v_get_setting_client == "Quick Replies" then
+				if not v1 and (v2 and not arg6) then
+					return
+				end
+			elseif v_get_setting_client == "System Only" then
+				if v2 then
+					return
+				end
+			elseif v_get_setting_client == "Partner Only" then
+				if v1 then
+					return
+				end
+			elseif v_get_setting_client ~= "All" then
+				warn((("Unexpected trade chat setting %*."):format(v_get_setting_client)))
+			end
+		end
+		local v_clone = arg1.chat_message_template:Clone()
+		v_clone.Name = "ChatMessage"
+		if v1 then
+			local v_translate = v_u_gettranslatorforplayer:Translate(v_clone, arg3)
+			v_clone.Text = string.format("<i>%s</i>", v_translate)
+			v_clone.AutoLocalize = false
+		else
+			v_clone.Text = string.format("<b>%s</b>: %s", arg2.Name:lower(), arg3)
+			v_clone.AutoLocalize = false
+		end
+		if arg2 == v_u_localplayer then
+			v_clone.TextColor3 = Color3.fromRGB(106, 106, 106)
+		end
+		v_clone.Parent = arg1.chat_scrolling_frame.Content
+		local v_y = v_clone.TextBounds.Y
+		v_clone.Size = UDim2.new(1, 0, 0, v_y)
+		arg1.chat_scrolling_frame.CanvasSize = arg1.chat_scrolling_frame.CanvasSize + UDim2.new(0, 0, 0, v_y)
+		if v__is_scrolled_to_bottom_of_chat then
+			arg1:_scroll_to_bottom_of_chat()
+		end
+		if arg4 or v2 then
+			arg1:_create_speech_bubble(arg3, v1)
+			if not arg1.negotiation_chat.Visible then
+				arg1:_set_unread_messages_count(arg1.unread_chat_count + 1)
+			end
+		end
+	end
+end
+function v_tradeapp._listen_to_global_chat(self)
+	-- upvalues: (copy) v_u_textchat, (copy) v_u4
+	v_u_textchat.MessageReceived:Connect(function(arg1)
+		-- upvalues: (copy) self, (ref) v_u4
+		local v_textsource = arg1.TextSource
+		if v_textsource then
+			v_textsource = game.Players:GetPlayerByUserId(arg1.TextSource.UserId)
+		end
+		local v1
+		if v_textsource then
+			if arg1.Text:gsub("%s+", "") == "" then
+				v1 = false
+			else
+				v1 = self:_get_local_trade_state()
+			end
+		else
+			v1 = v_textsource
+		end
+		if v1 and arg1.TextSource.CanSend then
+			local v__get_partner = self:_get_partner()
+			if not v_u4.can_i_chat_with_player(v__get_partner) then
+				return
+			end
+			if v_textsource == v1.sender then
+				self:_render_message_in_trade_chat(v1.sender, arg1.Text)
+				return
+			end
+			if v_textsource == v1.recipient then
+				self:_render_message_in_trade_chat(v1.recipient, arg1.Text)
+			end
+		end
+	end)
+end
+function v_tradeapp._select_default_chat_frame_object(arg1)
+	-- upvalues: (copy) v_u4
+	local v__get_partner = arg1:_get_partner()
+	if v_u4.can_i_chat_with_player(v__get_partner) then
+		arg1.watch:select_object(arg1.negotiation_chat.InputFrame.TextboxGroup.TextBox)
+	else
+		local v_get_emoji_buttons = arg1.quick_chat_emojis:get_emoji_buttons()
+		arg1.watch:select_object(v_get_emoji_buttons[1])
+	end
+end
+function v_tradeapp._initialize_quick_chat_with_player(arg1, arg2)
+	-- upvalues: (copy) v_u_maid, (copy) v_u4, (copy) v_u_tweenpromise, (copy) v_u_platformm, (copy) v_u_gui, (copy) v_u_quick_chat_phrases, (copy) v_u2, (copy) v_u_settingshelper, (copy) v_u_routerclient, (copy) v_u_sharedconstants
+	if arg1.quick_chat_maid then
+		arg1.quick_chat_maid:Destroy()
+		arg1.quick_chat_maid = nil
+	end
+	if arg2 ~= nil then
+		local v_u_new = v_u_maid.new()
+		arg1.quick_chat_maid = v_u_new
+		local v_u1 = {}
+		local v_u2 = not v_u4.can_i_chat_with_player(arg2)
+		local v_u3 = not v_u2 or v_u4.can_player_use_emojis()
+		local v_u_quickchatgroup = arg1.negotiation_chat.InputFrame.QuickChatGroup
+		local v_u_chatframe = v_u_quickchatgroup.ChatFrame
+		v_u_chatframe.ButtonContainer.Visible = false
+		arg1.negotiation_chat.ChatDisabledQuickChatContainer.Visible = false
+		local v_buttoncontainer = v_u_chatframe.ButtonContainer
+		if v_u2 then
+			v_buttoncontainer = arg1.negotiation_chat.ChatDisabledQuickChatContainer
+		end
+		v_buttoncontainer.Visible = v_u3
+		local function v_u4(self)
+			-- upvalues: (copy) v_u_chatframe, (ref) v_u_tweenpromise
+			if self then
+				v_u_chatframe.Visible = true
+			end
+			return v_u_tweenpromise.new(v_u_chatframe.UIScale, TweenInfo.new(0.1), {
+				["Scale"] = self and 1 or 0
+			}):andThen(function()
+				-- upvalues: (copy) self, (ref) v_u_chatframe
+				if not self then
+					v_u_chatframe.Visible = false
+				end
+			end)
+		end
+		local function v5(arg1, arg2)
+			-- upvalues: (ref) v_u_platformm, (copy) v_u2, (copy) v_u4, (copy) v_u_chatframe, (copy) arg1, (copy) v_u_quickchatgroup, (copy) v_u_new, (ref) v_u_gui, (ref) v_u1
+			arg1.Frame.ImageLabel.Rotation = 8
+			if v_u_platformm.is_using_gamepad() then
+				if not v_u2 then
+					game:GetService("ContextActionService"):BindAction("TradeQuickChatClose" .. arg2, function(_, arg2)
+						-- upvalues: (ref) v_u4, (ref) v_u_chatframe, (ref) arg1, (ref) v_u_quickchatgroup
+						if arg2 == Enum.UserInputState.Begin then
+							v_u4(not v_u_chatframe.Visible)
+							arg1.watch:select_object(v_u_quickchatgroup.QuickChatOpen)
+						end
+					end, false, Enum.KeyCode.ButtonB)
+					v_u_new:GiveTask(function()
+						-- upvalues: (copy) arg2
+						game:GetService("ContextActionService"):UnbindAction("TradeQuickChatClose" .. arg2)
+					end)
+				end
+				local v_u1 = nil
+				v_u1 = v_u_gui:GetPropertyChangedSignal("SelectedObject"):Connect(function()
+					-- upvalues: (ref) v_u_gui, (copy) arg1, (ref) v_u1, (ref) v_u2, (copy) arg2, (ref) v_u1, (ref) v_u4
+					if v_u_gui.SelectedObject ~= arg1 then
+						v_u1:Disconnect()
+						arg1.Frame.ImageLabel.Rotation = 0
+						if not v_u2 then
+							game:GetService("ContextActionService"):UnbindAction("TradeQuickChatClose" .. arg2)
+							if not table.find(v_u1, v_u_gui.SelectedObject) then
+								v_u4(false)
+							end
+						end
+					end
+				end)
+			end
+		end
+		arg1.negotiation_chat.InputFrame.Visible = not v_u2
+		arg1.negotiation_chat.SuggestButton.Visible = v_u2
+		local v_u6 = (-1 / 0)
+		local v_wrap = arg1.UIManager.wrap(v_buttoncontainer, "EmojiGrid")
+		local v7 = {
+			["icons"] = v_u2.Dictionary.map(v_u_quick_chat_phrases, function(arg1)
+				-- upvalues: (copy) v_u2
+				return v_u2 and arg1.icon_large or arg1.icon_small
+			end),
+			["on_hover"] = v5,
+			["on_hover_end"] = function(arg1)
+				arg1.Frame.ImageLabel.Rotation = 0
+			end,
+			["mouse_button1_down"] = function(_, arg2)
+				-- upvalues: (ref) v_u_quick_chat_phrases, (ref) v_u_settingshelper, (ref) v_u6, (copy) arg1, (ref) v_u_routerclient, (copy) v_u2, (copy) v_u3
+				if not v_u_quick_chat_phrases[arg2] then
+					return false
+				end
+				local v_get_setting_client = v_u_settingshelper.get_setting_client({
+					["setting_id"] = "trade_chat"
+				})
+				if v_get_setting_client ~= "None" and v_get_setting_client ~= "System Only" then
+					v_u_routerclient.get("TradeAPI/SendQuickChat"):FireServer(arg1:_get_partner(), arg2)
+					local v1
+					if v_u2 then
+						if v_u3 then
+							v1 = v_u_quick_chat_phrases[arg2].emoji
+						else
+							v1 = nil
+						end
+					else
+						v1 = v_u_quick_chat_phrases[arg2].text
+					end
+					if v1 then
+						arg1:_render_message_in_trade_chat(game.Players.LocalPlayer, v1, nil, nil, true)
+					end
+					return true
+				end
+				if tick() - v_u6 > 4 then
+					v_u6 = tick()
+					arg1:_render_message_in_trade_chat(nil, "You currently have Quick Replies disabled.", nil, true)
+				end
+			end
+		}
+		local v8 = {
+			["up"] = nil
+		}
+		local v9
+		if v_u2 then
+			v9 = nil
+		else
+			v9 = v_u_quickchatgroup.QuickChatOpen
+		end
+		v8.down = v9
+		v8.left = nil
+		local v10
+		if v_u2 then
+			v10 = arg1.negotiation_chat.SuggestButton
+		else
+			v10 = nil
+		end
+		v8.right = v10
+		v7.next_selections = v8
+		v7.cooldown_progression = v_u_sharedconstants.trade_quick_chat_cooldown_progression
+		arg1.quick_chat_emojis = v_wrap:start(v7)
+		local v_u_get_emoji_buttons = arg1.quick_chat_emojis:get_emoji_buttons()
+		v_u_new:GiveTask(function()
+			-- upvalues: (copy) arg1
+			arg1.quick_chat_emojis:destroy()
+			arg1.quick_chat_emojis = nil
+		end)
+		v_u_new:GiveTask(arg1.negotiation_chat:GetPropertyChangedSignal("Visible"):connect(function()
+			-- upvalues: (copy) v_u2, (copy) arg1, (ref) v_u_platformm, (ref) v_u_get_emoji_buttons, (copy) v_u_chatframe
+			if v_u2 then
+				arg1.negotiation_body.Accept.Visible = not arg1.negotiation_chat.Visible
+				arg1.negotiation_body.Decline.Visible = not arg1.negotiation_chat.Visible
+				if v_u_platformm.is_using_gamepad() and (arg1.negotiation_chat.Visible and v_u_get_emoji_buttons[1]) then
+					arg1.watch:select_object(v_u_get_emoji_buttons[1])
+				end
+			end
+			v_u_chatframe.Visible = false
+			v_u_chatframe.UIScale.Scale = 0
+		end))
+		if not v_u2 then
+			v_u_new:GiveTask(v_u_quickchatgroup.QuickChatOpen.MouseButton1Down:Connect(function()
+				-- upvalues: (copy) v_u4, (copy) v_u_chatframe, (ref) v_u_get_emoji_buttons, (copy) arg1
+				v_u4(not v_u_chatframe.Visible):andThen(function()
+					-- upvalues: (ref) v_u_chatframe, (ref) v_u_get_emoji_buttons, (ref) arg1
+					if v_u_chatframe.Visible and v_u_get_emoji_buttons[1] then
+						arg1.watch:select_object(v_u_get_emoji_buttons[1])
+					end
+				end)
+			end))
+			v_u_chatframe.Size = UDim2.fromOffset(#v_u_quick_chat_phrases * 45 + 35, 75)
+			v_u_new:GiveTask(arg1.negotiation_chat.InputFrame.TextboxGroup.TextBox.Focused:Connect(function()
+				-- upvalues: (copy) v_u4
+				v_u4(false)
+			end))
+		end
+		v_u_chatframe.Visible = false
+		v_u_new:GiveTask(v_u_routerclient.get("TradeAPI/QuickChatReceived").OnClientEvent:connect(function(arg1, arg2)
+			-- upvalues: (copy) arg1, (copy) v_u2, (ref) v_u_quick_chat_phrases, (copy) v_u3
+			if arg1:_get_partner() == arg1 then
+				local v1
+				if v_u2 then
+					if v_u3 then
+						v1 = v_u_quick_chat_phrases[arg2].emoji
+					else
+						v1 = nil
+					end
+				else
+					v1 = v_u_quick_chat_phrases[arg2].text
+				end
+				if v1 then
+					arg1:_render_message_in_trade_chat(arg1, v1, nil, nil, true)
+				end
+			end
+		end))
+		v_u_new:GiveTask(arg1.chat_scrolling_frame.InputBegan:Connect(function(arg1)
+			-- upvalues: (copy) v_u4
+			if arg1.UserInputType == Enum.UserInputType.MouseButton1 or arg1.UserInputType == Enum.UserInputType.Touch then
+				v_u4(false)
+			end
+		end))
+	end
+end
+function v_tradeapp._initialize_spectate(self)
+	-- upvalues: (copy) v_u_platformm, (copy) v_u_trade_spectate_reactions, (copy) v_u_tweenpromise, (copy) v_u_spring, (copy) v_u1, (copy) v_u_run, (copy) v_u4, (copy) v_u_routerclient, (copy) v_u_localplayer
+	self:_toggle_spectate(false)
+	local v_get_platform = v_u_platformm.get_platform()
+	if v_get_platform == v_u_platformm.platform.phone or v_get_platform == v_u_platformm.platform.tablet then
+		self.spectate_frame.EmojiFrame.Size = UDim2.fromOffset(#v_u_trade_spectate_reactions * 35 + 5, 40)
+	else
+		self.spectate_frame.EmojiFrame.Size = UDim2.fromOffset(#v_u_trade_spectate_reactions * 48 + 8, 47)
+	end
+	local v_u1 = {}
+	local v_u_reactionframe = self.spectate_frame.ReactionFrame
+	local v_u_reactiontemplate = v_u_reactionframe.ReactionTemplate
+	v_u_reactiontemplate.Parent = nil
+	v_u_reactionframe.Visible = true
+	local function v_u2(arg1)
+		-- upvalues: (ref) v_u_trade_spectate_reactions, (copy) v_u_reactiontemplate, (copy) v_u_reactionframe, (ref) v_u_tweenpromise, (ref) v_u_spring, (copy) v_u1, (ref) v_u1, (ref) v_u_run
+		if v_u_trade_spectate_reactions[arg1] then
+			local v_u_clone = v_u_reactiontemplate:Clone()
+			v_u_clone.Image = v_u_trade_spectate_reactions[arg1]
+			v_u_clone.Parent = v_u_reactionframe
+			v_u_clone.ImageTransparency = 1
+			v_u_clone.Size = UDim2.fromScale(0, 0)
+			local v_new = TweenInfo.new(0.4, Enum.EasingStyle.Sine, Enum.EasingDirection.In)
+			v_u_tweenpromise.new(v_u_clone, v_new, {
+				["ImageTransparency"] = 0,
+				["Size"] = v_u_reactiontemplate.Size
+			})
+			local v_new = Random.new()
+			local v_u_nextnumber = v_new:NextNumber(2, 3.5)
+			local v_u_nextnumber = v_new:NextNumber(0.23, 0.29)
+			local v_u1 = v_u_nextnumber * v_new:NextNumber(0.65, 0.8)
+			local v_nextnumber = v_new:NextNumber(0.35, 0.45)
+			local v_nextnumber = v_new:NextNumber(1.1, 1.25)
+			local v_u_new = v_u_spring.new(v_nextnumber, v_nextnumber, -0.5)
+			v_u_new:set_goal(v_new:NextNumber(0.1, 0.9))
+			local v_u2 = tick()
+			v_u1[v_u_clone] = v_u1.fromEvent(v_u_run.Heartbeat, function(arg1)
+				-- upvalues: (copy) v_u2, (copy) v_u_nextnumber, (copy) v_u_new, (copy) v_u_clone, (copy) v_u_nextnumber, (copy) v_u1
+				local v1 = tick() - v_u2
+				if v_u_nextnumber <= v1 then
+					return true
+				end
+				v_u_new:update(arg1)
+				local v_get_position = v_u_new:get_position()
+				v_u_clone.Position = UDim2.fromScale(v_get_position, v_u_clone.Position.Y.Scale - v_u_nextnumber * arg1)
+				if v_u1 <= v1 then
+					v_u_clone.ImageTransparency = (v1 - v_u1) / (v_u_nextnumber - v_u1)
+				end
+				return false
+			end):finally(function()
+				-- upvalues: (ref) v_u1, (copy) v_u_clone
+				v_u1[v_u_clone] = nil
+				v_u_clone:Destroy()
+			end)
+		end
+	end
+	local v_u_start = self.UIManager.wrap(self.spectate_frame.EmojiFrame.EmojiContainer, "EmojiGrid"):start({
+		["icons"] = v_u_trade_spectate_reactions,
+		["on_hover"] = function(arg1)
+			arg1.Frame.ImageLabel.Rotation = 8
+		end,
+		["on_hover_end"] = function(arg1)
+			arg1.Frame.ImageLabel.Rotation = 0
+		end,
+		["mouse_button1_down"] = function(_, arg2)
+			-- upvalues: (ref) v_u4, (copy) v_u2, (ref) v_u_routerclient
+			if v_u4.can_player_use_emojis() then
+				v_u2(arg2)
+				v_u_routerclient.get("TradeAPI/ReactToTrade"):FireServer(arg2)
+			end
+		end,
+		["next_selections"] = {
+			["up"] = nil,
+			["down"] = self.spectate_frame.Close,
+			["left"] = self.spectate_frame.Close,
+			["right"] = nil
+		},
+		["cooldown_progression"] = { 0.45 }
+	})
+	self.spectate_frame:GetPropertyChangedSignal("Visible"):connect(function()
+		-- upvalues: (ref) v_u_platformm, (copy) self, (copy) v_u_start, (ref) v_u_localplayer, (copy) v_u1
+		if v_u_platformm.is_using_gamepad() and self.spectate_frame.Visible then
+			local v_get_emoji_buttons = v_u_start:get_emoji_buttons()
+			if v_get_emoji_buttons[1] and v_get_emoji_buttons[1]:IsDescendantOf(v_u_localplayer.PlayerGui) then
+				self.watch:select_object(v_get_emoji_buttons[1])
+			end
+		end
+		for _, v1 in v_u1 do
+			v1:cancel()
+		end
+	end)
+	self.UIManager.wrap(self.spectate_frame.Close, "DepthButton"):start({
+		["mouse_button1_click"] = function()
+			-- upvalues: (copy) self
+			self:_overwrite_local_trade_state(nil)
+			self.UIManager.set_app_visibility(self.ClassName, false)
+		end
+	})
+	v_u_routerclient.get("TradeAPI/TradeReactedTo").OnClientEvent:connect(function(arg1, arg2)
+		-- upvalues: (copy) self, (ref) v_u4, (copy) v_u2
+		local v__get_local_trade_state = self:_get_local_trade_state()
+		if v__get_local_trade_state and v__get_local_trade_state.trade_id == arg1 then
+			if v_u4.can_player_use_emojis() then
+				v_u2(arg2)
+			end
+		else
+			return
+		end
+	end)
+	self.spectate_frame.Visible = true
+end
+function v_tradeapp._toggle_spectate(arg1, arg2)
+	-- upvalues: (copy) v_u_routerclient, (copy) v_u4, (copy) v_u_platformm
+	if arg1.spectating and not arg2 then
+		v_u_routerclient.get("TradeAPI/SpectateTrade"):FireServer(false)
+	end
+	arg1.spectating = arg2
+	arg1.my_negotiation_offer_pane:toggle_ability_to_add_and_remove_items(not arg1.spectating)
+	arg1.negotiation_body.Accept.Visible = not arg1.spectating
+	arg1.negotiation_body.Decline.Visible = not arg1.spectating
+	local v_can_player_use_emojis = v_u4.can_player_use_emojis()
+	local v_chattoggle = arg1.negotiation_body.ChatToggle
+	local v1 = not arg1.spectating
+	if v1 then
+		if v_u_platformm.get_platform() == v_u_platformm.platform.console then
+			v1 = false
+		else
+			v1 = v_can_player_use_emojis
+		end
+	end
+	v_chattoggle.Visible = v1
+	arg1.confirmation_frame.Accept.Visible = not arg1.spectating
+	arg1.confirmation_frame.Decline.Visible = not arg1.spectating
+	arg1.spectate_frame.Close.Visible = arg1.spectating
+	arg1.spectate_frame.EmojiFrame.Visible = arg1.spectating and v_can_player_use_emojis
+	arg1.speech_bubble.Parent = nil
+end
+function v_tradeapp._listen_for_typing(arg1, arg2)
+	-- upvalues: (copy) v_u_routerclient, (copy) v_u_maid, (copy) v_u_chatinputbarconfiguration
+	if arg1.typing_listener_maid then
+		arg1.typing_listener_maid:Destroy()
+	end
+	if arg2 then
+		local v_u1 = false
+		arg1.typing_listener_maid = v_u_maid.new()
+		arg1.typing_listener_maid:GiveTask(function()
+			-- upvalues: (ref) v_u1, (ref) v_u_routerclient
+			if v_u1 ~= false then
+				v_u_routerclient.get("TradeAPI/ToggleTyping"):FireServer(false)
+			end
+		end)
+		local v_u_textbox = arg1.negotiation_chat.InputFrame.TextboxGroup.TextBox
+		arg1.typing_listener_maid:GiveTask(v_u_textbox.Focused:Connect(function()
+			-- upvalues: (copy) v_u_textbox, (ref) v_u1, (ref) v_u_routerclient
+			local v1 = v_u_textbox.Text ~= ""
+			if v_u1 ~= v1 then
+				v_u_routerclient.get("TradeAPI/ToggleTyping"):FireServer(v1)
+			end
+		end))
+		arg1.typing_listener_maid:GiveTask(v_u_textbox:GetPropertyChangedSignal("Text"):Connect(function()
+			-- upvalues: (copy) v_u_textbox, (ref) v_u1, (ref) v_u_routerclient
+			local v1 = v_u_textbox.Text ~= ""
+			if v_u1 ~= v1 then
+				v_u_routerclient.get("TradeAPI/ToggleTyping"):FireServer(v1)
+			end
+		end))
+		arg1.typing_listener_maid:GiveTask(v_u_textbox.FocusLost:Connect(function()
+			-- upvalues: (ref) v_u1, (ref) v_u_routerclient
+			if v_u1 ~= false then
+				v_u_routerclient.get("TradeAPI/ToggleTyping"):FireServer(false)
+			end
+		end))
+		arg1.typing_listener_maid:GiveTask(v_u_chatinputbarconfiguration:GetPropertyChangedSignal("IsFocused"):Connect(function()
+			-- upvalues: (ref) v_u_chatinputbarconfiguration, (ref) v_u1, (ref) v_u_routerclient
+			task.wait(0.1)
+			if v_u1 ~= v_u_chatinputbarconfiguration.IsFocused then
+				v_u_routerclient.get("TradeAPI/ToggleTyping"):FireServer(UNNAMED_1612052196616)
+			end
+		end))
+	end
+end
+function v_tradeapp._destroy_typing_indicator(arg1)
+	if arg1.typing_indicator_label then
+		arg1.typing_indicator_label:Destroy()
+		arg1.typing_indicator_label = nil
+		arg1.chat_scrolling_frame.CanvasSize = arg1.chat_scrolling_frame.CanvasSize - UDim2.new(0, 0, 0, arg1.typing_indicator_label.Size.Y.Offset)
+	end
+end
+function v_tradeapp._initialize_typing_indicator(self)
+	-- upvalues: (copy) v_u_settingshelper, (copy) v_u_gettranslatorforplayer, (copy) v_u1, (copy) v_u_tweenpromise, (copy) v_u_routerclient, (copy) v_u_mutehandler, (copy) v_u4
+	local v_get_setting_client = v_u_settingshelper.get_setting_client({
+		["setting_id"] = "trade_chat"
+	})
+	local v_u1 = v_get_setting_client == "All" and true or v_get_setting_client == "Partner Only"
+	v_u_settingshelper.promise_setting_changed_signal("trade_chat"):andThen(function(arg1)
+		-- upvalues: (ref) v_u1
+		arg1:Connect(function(arg1)
+			-- upvalues: (ref) v_u1
+			v_u1 = arg1 == "All" and true or arg1 == "Partner Only"
+		end)
+	end)
+	local function v_u2(arg1, arg2)
+		-- upvalues: (ref) v_u_gettranslatorforplayer
+		local v_format = string.format("<b>%s</b> is typing", arg1.Name:lower())
+		local v_translate = v_u_gettranslatorforplayer:Translate(workspace, v_format)
+		for _ = 1, arg2 do
+			v_translate = v_translate .. "."
+		end
+		return string.format("<i>%s</i>", v_translate)
+	end
+	local function v_u3(arg1)
+		-- upvalues: (copy) self, (ref) v_u_gettranslatorforplayer
+		local v_clone = self.chat_message_template:Clone()
+		v_clone.Name = "TypingMessage"
+		local v_format = string.format("<b>%s</b> is typing", arg1.Name:lower())
+		local v_translate = v_u_gettranslatorforplayer:Translate(workspace, v_format)
+		v_clone.Text = string.format("<i>%s</i>", v_translate)
+		v_clone.TextColor3 = Color3.fromRGB(150, 150, 150)
+		v_clone.TextSize = 22
+		v_clone.TextTransparency = 1
+		v_clone.LayoutOrder = 1
+		v_clone.Parent = self.chat_scrolling_frame.Content
+		local v_y = v_clone.TextBounds.Y
+		v_clone.Size = UDim2.new(1, 0, 0, v_y)
+		self.chat_scrolling_frame.CanvasSize = self.chat_scrolling_frame.CanvasSize + UDim2.new(0, 0, 0, v_y)
+		if math.abs(self.chat_scrolling_frame.CanvasSize.Y.Offset - self.chat_scrolling_frame.AbsoluteSize.Y - self.chat_scrolling_frame.CanvasPosition.Y) < 40 then
+			self.chat_scrolling_frame.CanvasPosition = Vector2.new(0, self.chat_scrolling_frame.CanvasSize.Y.Offset - self.chat_scrolling_frame.AbsoluteSize.Y)
+		end
+		return v_clone
+	end
+	local v_u_resolve = v_u1.resolve()
+	local v_u_resolve = v_u1.resolve()
+	local v_u4 = false
+	v_u_routerclient.get("TradeAPI/TypingToggled").OnClientEvent:connect(function(arg1, arg2)
+		-- upvalues: (ref) v_u_mutehandler, (ref) v_u4, (ref) v_u1, (ref) v_u4, (copy) self, (copy) v_u3, (ref) v_u_resolve, (ref) v_u1, (copy) v_u2, (ref) v_u_resolve, (ref) v_u_tweenpromise
+		if v_u_mutehandler.is_muted(arg1) then
+			arg2 = false
+		end
+		if v_u4 == arg2 then
+			return
+		else
+			v_u4 = arg2
+			if arg2 and (v_u1 and v_u4.can_i_chat_with_player(arg1)) then
+				if not self.typing_indicator_label then
+					self.typing_indicator_label = v_u3(arg1)
+					v_u_resolve = v_u1.new(function(_, _, arg3)
+						-- upvalues: (ref) self, (ref) v_u2, (copy) arg1
+						local v1 = 0
+						while self.typing_indicator_label and not arg3() do
+							v1 = v1 % 3 + 1
+							self.typing_indicator_label.Text = v_u2(arg1, v1)
+							task.wait(0.8)
+						end
+					end)
+				end
+				local v_u_typing_indicator_label = self.typing_indicator_label
+				v_u_resolve:cancel()
+				v_u_typing_indicator_label.TextTransparency = v_u_typing_indicator_label.TextTransparency
+				local v_u1 = 0
+				v_u_resolve = v_u1.delay(0.15):andThen(function()
+					-- upvalues: (ref) v_u_tweenpromise, (copy) v_u_typing_indicator_label, (copy) v_u1
+					return v_u_tweenpromise.new(v_u_typing_indicator_label, TweenInfo.new(0.3), {
+						["TextTransparency"] = v_u1
+					})
+				end)
+			elseif self.typing_indicator_label then
+				local v_u_typing_indicator_label = self.typing_indicator_label
+				v_u_resolve:cancel()
+				v_u_typing_indicator_label.TextTransparency = v_u_typing_indicator_label.TextTransparency
+				local v_u2 = 1
+				v_u_resolve = v_u1.delay(1):andThen(function()
+					-- upvalues: (ref) v_u_tweenpromise, (copy) v_u_typing_indicator_label, (copy) v_u2
+					return v_u_tweenpromise.new(v_u_typing_indicator_label, TweenInfo.new(0.3), {
+						["TextTransparency"] = v_u2
+					})
+				end)
+				v_u_resolve:andThen(function()
+					-- upvalues: (ref) v_u_resolve, (ref) self
+					v_u_resolve:cancel()
+					self:_destroy_typing_indicator()
+				end)
+			end
+		end
+	end)
+end
+function v_tradeapp._create_system_message_marker(arg1)
+	local v_imagelabel = Instance.new("ImageLabel")
+	v_imagelabel.Name = "SystemMessageMarker"
+	v_imagelabel.BackgroundTransparency = 1
+	v_imagelabel.ImageTransparency = 1
+	v_imagelabel.BorderSizePixel = 0
+	v_imagelabel.Image = "rbxassetid://12198175963"
+	v_imagelabel.Size = UDim2.new(0, 40, 0, 40)
+	v_imagelabel.Position = UDim2.new(0, 8, 0, 8)
+	v_imagelabel.AnchorPoint = Vector2.new(0.5, 0.5)
+	v_imagelabel.Parent = arg1.speech_bubble
+	return v_imagelabel
+end
+function v_tradeapp.refresh(arg1, arg2)
+	local v_is_closed = arg1.UIManager.is_closed({ "StickerRewardsApp" })
+	if not arg2[arg1.ClassName] then
+		v_is_closed = false
+	end
+	arg1:set_visibility(v_is_closed)
+end
+function v_tradeapp.start(self)
+	-- upvalues: (copy) v_u1, (copy) v_u_criticalsection, (copy) v_u8, (copy) v_u11, (copy) v_u_localplayer, (copy) v_u_run, (copy) v_u_tweenpromise, (copy) v_u_routerclient, (copy) v_u_itemdb, (copy) v_u_colorthememanager, (copy) v_u_platformm, (copy) v_u_countdownclock, (copy) v_u_clientdata, (copy) v_u_tradeexcluder, (copy) v_u_kinddb, (copy) v_u_grouprankhelper, (copy) v_u_xboxsupport
+	self.spectating = false
+	self.confirmation_frame = self.instance.Frame.ConfirmationFrame
+	self.negotiation_frame = self.instance.Frame.NegotiationFrame
+	self.spectate_frame = self.instance.Frame.SpectateFrame
+	self.negotiation_body = self.negotiation_frame.Body
+	self.negotiation_chat = self.negotiation_frame.ChatFrame
+	self.unread_notification = self.negotiation_body.ChatToggle.Notification
+	self.unread_notification.GroupTransparency = 1
+	self.unread_notification.Visible = true
+	self.chat_scrolling_frame = self.negotiation_chat.ChatLog.ScrollComplex.ScrollingFrame
+	self:_reset_chat_log_canvas_size()
+	self.chat_message_template = self.chat_scrolling_frame.Content.MessageTemplate
+	self.chat_message_template.Parent = nil
+	self.suggestion_message_template = self.chat_scrolling_frame.Content.SuggestionTemplate
+	self.suggestion_message_template.Parent = nil
+	self.suggestion_finalized_template = self.chat_scrolling_frame.Content.SuggestionFinalizedTemplate
+	self.suggestion_finalized_template.Parent = nil
+	self.speech_bubble = self.negotiation_body.SpeechBubble
+	self.speech_bubble.Parent = nil
+	self.speech_bubble_original_length = self.speech_bubble.Size.X.Offset
+	self.speech_bubble_text_original_length = self.speech_bubble.Body.TextLabel.AbsoluteSize.X
+	self.update_partner_icons_promise = v_u1.resolve()
+	self.update_my_icons_promise = v_u1.resolve()
+	local v_body = self.speech_bubble.Body
+	v_body.AnchorPoint = Vector2.new(1, 0)
+	v_body.Position = UDim2.new(1, -8, 0, 2)
+	v_body.TextLabel.TextXAlignment = Enum.TextXAlignment.Right
+	self.speech_bubble_system_message_marker = self:_create_system_message_marker()
+	self:_set_unread_messages_count(0)
+	self.speech_bubble_critical_section = v_u_criticalsection.new()
+	self.negotiation_partner_name_label = self.negotiation_frame.Header.PartnerFrame.NameLabel
+	self.negotiation_my_name_label = self.negotiation_frame.Header.YouFrame.NameLabel
+	self.negotiation_partner_icon = self.negotiation_frame.Header.PartnerFrame.Icon
+	self.negotiation_my_icon = self.negotiation_frame.Header.YouFrame.Icon
+	self.negotiation_my_profile_icon = self.negotiation_frame.Header.YouFrame.ProfileIcon
+	self.negotiation_partner_profile_icon = self.negotiation_frame.Header.PartnerFrame.ProfileIcon
+	self.my_profile_button = self.UIManager.wrap(self.negotiation_frame.Header.ProfileButtonMe, "CustomButton")
+	self.my_profile_button:start({
+		["mouse_button1_click"] = function()
+			-- upvalues: (copy) self
+			local v__get_my_player = self:_get_my_player()
+			if v__get_my_player then
+				self.UIManager.apps.PlayerProfileApp:open_player_profile_for_user_id(v__get_my_player.UserId)
+			end
+		end
+	})
+	self.partner_profile_button = self.UIManager.wrap(self.negotiation_frame.Header.ProfileButtonPartner, "CustomButton")
+	self.partner_profile_button:start({
+		["mouse_button1_click"] = function()
+			-- upvalues: (copy) self
+			local v__get_partner = self:_get_partner()
+			if v__get_partner then
+				self.UIManager.apps.PlayerProfileApp:open_player_profile_for_user_id(v__get_partner.UserId)
+			end
+		end
+	})
+	self.confirmation_partner_name_label = self.confirmation_frame.PartnerLabel
+	self.confirmation_my_name_label = self.confirmation_frame.YouLabel
+	self.confirmation_partner_icon = self.confirmation_frame.PartnerIcon
+	self.confirmation_my_icon = self.confirmation_frame.YouIcon
+	self.negotiation_accept_button_label = self.negotiation_body.Accept.Face.TextLabel
+	self.negotiation_trade_icon = self.negotiation_body.TradeIcon
+	self.my_negotiation_offer_pane = self.UIManager.wrap(self.negotiation_body.MyOffer, "OfferPane"):start({
+		["num_condensed_slots"] = 4,
+		["num_slots"] = 18,
+		["should_tween_mobile_layout"] = true,
+		["mobile_layout_properties"] = v_u8,
+		["can_add_and_remove_items"] = true,
+		["app"] = self,
+		["optional_xbox_tablet_parent_override"] = self.instance.Frame,
+		["force_display_post_trade_values"] = false
+	})
+	self.partner_negotiation_offer_pane = self.UIManager.wrap(self.negotiation_body.PartnerOffer, "OfferPane"):start({
+		["num_condensed_slots"] = 4,
+		["num_slots"] = 18,
+		["should_tween_mobile_layout"] = true,
+		["mobile_layout_properties"] = v_u8,
+		["can_add_and_remove_items"] = false,
+		["app"] = self,
+		["optional_xbox_tablet_parent_override"] = self.instance.Frame,
+		["force_display_post_trade_values"] = true
+	})
+	self.my_confirmation_offer_pane = self.UIManager.wrap(self.confirmation_frame.MyOffer, "OfferPane"):start({
+		["num_condensed_slots"] = 4,
+		["num_slots"] = 18,
+		["should_tween_mobile_layout"] = false,
+		["mobile_layout_properties"] = v_u11,
+		["can_add_and_remove_items"] = false,
+		["app"] = self,
+		["optional_xbox_tablet_parent_override"] = self.instance.Frame,
+		["force_display_post_trade_values"] = false
+	})
+	self.partner_confirmation_offer_pane = self.UIManager.wrap(self.confirmation_frame.PartnerOffer, "OfferPane"):start({
+		["num_condensed_slots"] = 4,
+		["num_slots"] = 18,
+		["should_tween_mobile_layout"] = false,
+		["mobile_layout_properties"] = v_u11,
+		["can_add_and_remove_items"] = false,
+		["app"] = self,
+		["optional_xbox_tablet_parent_override"] = self.instance.Frame,
+		["force_display_post_trade_values"] = true
+	})
+	self.offer_panes = {
+		self.my_negotiation_offer_pane,
+		self.partner_negotiation_offer_pane,
+		self.my_confirmation_offer_pane,
+		self.partner_confirmation_offer_pane
+	}
+	self.my_negotiation_offer_pane:register_add_item_pressed_callback(function()
+		-- upvalues: (copy) self, (ref) v_u_localplayer
+		local v__add_item_to_my_offer, v1 = self:_add_item_to_my_offer()
+		if v__add_item_to_my_offer then
+			self:_render_suggestion_finalized(v1.unique, true, v_u_localplayer)
+		end
+	end)
+	self.my_negotiation_offer_pane:register_remove_item_pressed_callback(function(arg1)
+		-- upvalues: (copy) self
+		self:_remove_item_from_my_offer(arg1)
+	end)
+	local v_u1 = {}
+	local v_u2 = nil
+	local function v_u3(arg1)
+		-- upvalues: (copy) v_u1, (ref) v_u2, (ref) v_u1, (ref) v_u_run, (copy) self
+		v_u1[arg1] = tick() + 3
+		if not v_u2 then
+			v_u2 = v_u1.fromEvent(v_u_run.Heartbeat, function()
+				-- upvalues: (ref) v_u1, (ref) self
+				for v1, v2 in v_u1 do
+					local v3 = tick()
+					local v4 = v2 < v3
+					if v4 then
+						v_u1[v1] = nil
+					end
+					local v5 = self.my_negotiation_offer_pane:get_slot_with_unique(v1) or self.partner_negotiation_offer_pane:get_slot_with_unique(v1)
+					if v5 then
+						v5.RemoveIcon.Visible = true
+						v5.RemoveIcon.Icon.ImageTransparency = v4 and 1 or math.clamp(1 - (v2 - v3), 0.4, 1)
+					end
+				end
+				return next(v_u1) == nil
+			end):finally(function()
+				-- upvalues: (ref) v_u2
+				v_u2 = nil
+			end)
+		end
+	end
+	self.partner_negotiation_offer_pane:register_for_each_slot_callback(function(arg1, arg2)
+		-- upvalues: (copy) self, (ref) v_u_tweenpromise, (ref) v_u_routerclient, (copy) v_u3, (ref) v_u_itemdb
+		local v_u_removeicon = arg1.RemoveIcon
+		v_u_removeicon.Icon.ImageTransparency = 1
+		v_u_removeicon.Visible = true
+		if arg2 then
+			arg2 = arg2.item
+		end
+		if arg2 and not self.spectating then
+			local v_u_new = TweenInfo.new(0.17)
+			local function v1()
+				-- upvalues: (ref) self, (copy) arg2, (ref) v_u_tweenpromise, (copy) v_u_removeicon, (copy) v_u_new
+				if not self.negotiation_chat.Visible and self.can_suggest_removal_items[arg2.unique] then
+					v_u_tweenpromise.new(v_u_removeicon.Icon, v_u_new, {
+						["ImageTransparency"] = 0.4
+					})
+				end
+			end
+			local function v2()
+				-- upvalues: (ref) self, (copy) arg2, (ref) v_u_tweenpromise, (copy) v_u_removeicon, (copy) v_u_new
+				if self.can_suggest_removal_items[arg2.unique] then
+					v_u_tweenpromise.new(v_u_removeicon.Icon, v_u_new, {
+						["ImageTransparency"] = 1
+					})
+				end
+			end
+			self.UIManager.wrap(arg1, "CustomButton"):start({
+				["hover_render"] = v1,
+				["up_render"] = v2
+			})
+			arg1.SelectionGained:Connect(v1)
+			arg1.SelectionLost:Connect(v2)
+			arg1.Activated:Connect(function()
+				-- upvalues: (ref) self, (copy) arg2, (ref) v_u_routerclient, (ref) v_u3, (ref) v_u_itemdb
+				if self.can_suggest_removal_items[arg2.unique] then
+					v_u_routerclient.get("TradeAPI/SuggestRemoveItem"):FireServer(arg2.unique)
+					self.can_suggest_removal_items[arg2.unique] = nil
+					v_u3(arg2.unique)
+					local v1 = arg2
+					local v2 = v_u_itemdb[v1.category][v1.kind]
+					local v3
+					if v2 then
+						v3 = v2.name
+					else
+						v3 = v2.kind
+					end
+					self:_render_message_in_trade_chat(nil, ("You want %* to remove %* from their offer"):format(self:_get_partner().Name, v3), false)
+					self.UIManager.apps.HintApp:hint({
+						["text"] = ("Requested removal of %*"):format(v3),
+						["length"] = 5,
+						["overridable"] = true,
+						["yields"] = false
+					})
+				end
+			end)
+		end
+	end)
+	for _, v4 in { self.negotiation_chat.SuggestButton, self.negotiation_chat.InputFrame.SuggestButton } do
+		self.UIManager.wrap(v4, "DepthButton"):start({
+			["mouse_button1_click"] = function()
+				-- upvalues: (copy) self
+				self:try_suggest_item()
+			end
+		})
+	end
+	self.negotiation_accept_button = self.UIManager.wrap(self.negotiation_body.Accept, "DepthButton"):start({
+		["mouse_button1_click"] = function()
+			-- upvalues: (copy) self
+			if self:_get_local_trade_state() then
+				if self:_get_my_offer().negotiated then
+					self:_on_unaccept_pressed()
+				else
+					self:_on_accept_pressed()
+				end
+			else
+				return
+			end
+		end
+	})
+	self.confirmation_accept_button = self.UIManager.wrap(self.confirmation_frame.Accept, "DepthButton"):start({
+		["mouse_button1_click"] = function()
+			-- upvalues: (copy) self
+			self:_on_confirm_pressed()
+		end
+	})
+	local v5 = {
+		["mouse_button1_click"] = function()
+			-- upvalues: (copy) self
+			self:_decline_trade()
+		end
+	}
+	self.negotiation_decline_button = self.UIManager.wrap(self.negotiation_body.Decline, "DepthButton"):start(v5)
+	self.confirmation_decline_button = self.UIManager.wrap(self.confirmation_frame.Decline, "DepthButton"):start(v5)
+	local v_u_innerradius = self.negotiation_body.ChatToggle.Background.InnerRadius
+	self.UIManager.wrap(self.negotiation_body.ChatToggle, "CustomButton"):start({
+		["hover_render"] = function()
+			-- upvalues: (copy) v_u_innerradius, (ref) v_u_colorthememanager
+			v_u_innerradius.BackgroundColor3 = v_u_colorthememanager.lookup("medium_light")
+		end,
+		["up_render"] = function()
+			-- upvalues: (copy) v_u_innerradius, (ref) v_u_colorthememanager
+			v_u_innerradius.BackgroundColor3 = v_u_colorthememanager.lookup("saturated")
+		end,
+		["down_render"] = function()
+			-- upvalues: (copy) v_u_innerradius, (ref) v_u_colorthememanager
+			v_u_innerradius.BackgroundColor3 = v_u_colorthememanager.lookup("background_light")
+		end,
+		["mouse_button1_click"] = function()
+			-- upvalues: (copy) self
+			self:toggle_chat_visibility()
+		end
+	})
+	self.UIManager.wrap(self.negotiation_chat.Header.ExitButton, "DepthButton"):start({
+		["mouse_button1_click"] = function()
+			-- upvalues: (copy) self
+			self:toggle_chat_visibility(false)
+		end
+	})
+	self.negotiation_chat.InputFrame.TextboxGroup.TextBox.FocusLost:Connect(function(arg1)
+		-- upvalues: (copy) self, (ref) v_u_platformm, (ref) v_u_run
+		if arg1 then
+			self:_send_chat_message_from_trade_chat()
+			if v_u_platformm.get_platform() == v_u_platformm.platform.desktop then
+				v_u_run.Heartbeat:Wait()
+				self.negotiation_chat.InputFrame.TextboxGroup.TextBox:CaptureFocus()
+			end
+		end
+	end)
+	self.UIManager.wrap(self.negotiation_chat.InputFrame.SubmitButton, "DepthButton"):start({
+		["mouse_button1_click"] = function()
+			-- upvalues: (copy) self, (ref) v_u_platformm
+			self:_send_chat_message_from_trade_chat()
+			if v_u_platformm.get_platform() == v_u_platformm.platform.desktop then
+				self.negotiation_chat.InputFrame.TextboxGroup.TextBox:CaptureFocus()
+			end
+		end
+	})
+	self:_listen_to_global_chat()
+	self.speech_bubble.ClickToDismiss.MouseButton1Down:Connect(function()
+		-- upvalues: (copy) self
+		self:_hide_speech_bubble()
+	end)
+	self.lock_countdown = v_u_countdownclock.new()
+	self.lock_countdown:on_tick(function()
+		-- upvalues: (copy) self
+		self:_refresh_lock_related_ui()
+	end)
+	self.lock_countdown:on_stopped(function()
+		-- upvalues: (copy) self
+		self:_refresh_lock_related_ui()
+	end)
+	v_u_clientdata.register_callback_plus_existing("trade_partner_inventory", function(_)
+		-- upvalues: (copy) self
+		self:refresh_all()
+	end)
+	v_u_clientdata.register_callback_plus_existing("trade", function(_, arg2, arg3)
+		-- upvalues: (copy) self
+		if arg2 == nil then
+			self:_decline_trade(true)
+		else
+			self:_overwrite_local_trade_state(arg2)
+			self.UIManager.set_app_visibility(self.ClassName, true)
+			self:refresh_all()
+			if self.spectating and arg3 == nil then
+				self:_update_busy_indicators(arg2)
+			end
+		end
+	end)
+	v_u_routerclient.get_event("TradeAPI/SuggestedItemRemoval").OnClientEvent:connect(function(arg1)
+		-- upvalues: (copy) self, (copy) v_u3, (ref) v_u_itemdb
+		local v1 = self.can_suggest_removal_items[arg1]
+		if v1 then
+			self.can_suggest_removal_items[arg1] = nil
+			v_u3(arg1)
+			local v2 = self
+			local v3 = nil
+			local v4 = "%* wants you to remove %* from your offer"
+			local v_name = self:_get_partner().Name
+			local v5 = v_u_itemdb[v1.category][v1.kind]
+			local v6
+			if v5 then
+				v6 = v5.name
+			else
+				v6 = v5.kind
+			end
+			v2:_render_message_in_trade_chat(v3, v4:format(v_name, v6), true)
+		end
+	end)
+	v_u_routerclient.get_event("TradeAPI/TradeRequestReceived").OnClientEvent:connect(function(arg1, arg2, arg3)
+		-- upvalues: (ref) v_u_tradeexcluder, (ref) v_u_routerclient, (ref) v_u_kinddb, (copy) self, (ref) v_u_grouprankhelper
+		if v_u_tradeexcluder.is_player_excluded(arg1) then
+			v_u_routerclient.get("TradeAPI/AcceptOrDeclineTradeRequest"):InvokeServer(arg1, false)
+		else
+			local v1 = nil
+			local v2
+			if arg2 and #arg2 > 0 then
+				v2 = string.format("%s wants you to offer on their %s", arg1.Name, #arg2 ~= 1 and "items" or v_u_kinddb[arg2[1].kind].name)
+				v1 = arg2
+			elseif arg3 and #arg3 > 0 then
+				v2 = string.format("%s wants to offer for your %s", arg1.Name, #arg3 ~= 1 and "items" or v_u_kinddb[arg3[1].kind].name)
+				v1 = arg3
+			else
+				v2 = string.format("%s sent you a trade request", arg1.Name)
+			end
+			local v_expect = self:promise_get_verified_status(arg1):expect()
+			local v_dialog = self.UIManager.apps.DialogApp:dialog({
+				["text"] = v2,
+				["left"] = "Decline",
+				["right"] = "Accept",
+				["center"] = v_u_tradeexcluder.is_player_exclusion_candidate(arg1) and "Block" or nil,
+				["handle"] = "trade_request",
+				["header"] = v_expect and {
+					["text"] = "Verified " .. v_expect:sub(1, 1):upper() .. v_expect:sub(2),
+					["icon"] = v_u_grouprankhelper.get_icon_from_tag(v_expect)
+				} or nil,
+				["dialog_type"] = v1 and "ItemPreviewDialog" or nil,
+				["items"] = v1,
+				["tooltip_options"] = {
+					["force_display_post_trade_values"] = true
+				}
+			})
+			local v3 = v_dialog == "Accept"
+			if v3 then
+				v3 = self:_confirm_player_if_suspicious(arg1)
+			elseif v_dialog == "Block" then
+				v_u_tradeexcluder.confirm_and_exclude_player(arg1)
+			else
+				v_u_tradeexcluder.trade_was_declined(arg1)
+			end
+			if v3 and not self:check_and_warn_if_trading_restricted() then
+				self:show_scam_warning()
+			end
+			v_u_routerclient.get("TradeAPI/AcceptOrDeclineTradeRequest"):InvokeServer(arg1, v3)
+		end
+	end)
+	self:_initialize_spectate()
+	task.spawn(function()
+		-- upvalues: (copy) self
+		self:_initialize_typing_indicator()
+	end)
+	self:_initialize_suggestions()
+	self.watch = v_u_xboxsupport.quick_watch({
+		["selection_parent"] = self.instance.Frame,
+		["default_selection"] = function()
+			-- upvalues: (copy) self
+			local v__get_current_trade_stage = self:_get_current_trade_stage()
+			if v__get_current_trade_stage and v__get_current_trade_stage ~= "confirmation" then
+				if self.negotiation_chat.Visible then
+					return self.negotiation_chat.InputFrame.TextboxGroup.TextBox
+				else
+					return self.my_negotiation_offer_pane:get_add_item_button_if_exists() or self.negotiation_body.Accept
+				end
+			else
+				return self.confirmation_frame.Accept
+			end
+		end,
+		["app_name"] = self.ClassName,
+		["exit_buttons"] = { self.negotiation_chat.Header.ExitButton },
+		["close_override"] = function()
+			-- upvalues: (copy) self
+			if self:_get_current_trade_stage() ~= "negotiation" or not self.negotiation_chat.Visible then
+				return true
+			end
+			self:toggle_chat_visibility(false)
+			return false
+		end
+	})
+end
+return v_tradeapp

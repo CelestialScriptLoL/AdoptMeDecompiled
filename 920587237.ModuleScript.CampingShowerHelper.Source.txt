@@ -1,0 +1,120 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_u_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u1 = v_u_load("FurnitureUseHelperLegacy")
+local v_u_liveopstime = v_u_load("LiveOpsTime")
+local v_u_maid = v_u_load("Maid")
+return {
+	["CAMPING_SHOWER"] = function()
+		-- upvalues: (copy) v_u1, (copy) v_u_load, (copy) v_u_maid, (copy) v_u_liveopstime
+		local v_generic_shower = v_u1.GENERIC_SHOWER()
+		function v_generic_shower.init(arg1, arg2, arg3)
+			-- upvalues: (ref) v_u_load, (ref) v_u_maid, (ref) v_u_liveopstime
+			local v_u1 = v_u_load("new:AilmentsCadenceServer")
+			local v_u_weatherserver = v_u_load("WeatherServer")
+			arg1.locked = true
+			local v_new = v_u_maid.new()
+			local v_u2 = nil
+			local function v3()
+				-- upvalues: (ref) v_u2, (copy) v_u1, (copy) arg1, (copy) arg2, (copy) v_u_weatherserver, (ref) v_u_liveopstime
+				if v_u2 then
+					v_u2:cancel()
+					v_u2 = nil
+				end
+				if v_u1.is_camping_night() and arg1.locked then
+					arg1.locked = false
+					arg2()
+				elseif v_u_weatherserver.is_day() and not arg1.locked then
+					v_u2 = v_u_liveopstime.delay_until(v_u_weatherserver.get_cycle_start_time() + 180):andThen(function()
+						-- upvalues: (ref) arg1, (ref) arg2
+						arg1.locked = true
+						arg2()
+					end)
+				end
+			end
+			v_new.weather_changed = v_u_weatherserver.on_weather_changed:Connect(v3)
+			function v_new.cancel_lock_promise()
+				-- upvalues: (ref) v_u2
+				if v_u2 then
+					v_u2:cancel()
+					v_u2 = nil
+				end
+			end
+			arg3.maid = v_new
+			v3()
+		end
+		function v_generic_shower.server_furniture_deactivated(arg1)
+			arg1.maid:DoCleaning()
+		end
+		v_generic_shower.interaction_locking = {
+			["is_locked"] = function(arg1)
+				return arg1.locked or false
+			end,
+			["on_attempt_locked_interaction"] = function()
+				-- upvalues: (ref) v_u_load
+				v_u_load("UIManager").apps.HintApp:hint({
+					["text"] = "Campsite showers are not open at this time.",
+					["overridable"] = true,
+					["length"] = 4.5
+				})
+			end
+		}
+		function v_generic_shower.post_render(arg1, arg2, _, arg4, _)
+			local v1 = (arg1.occupied or {}).UseBlock and true or false
+			local v_locked = arg1.locked
+			if not v_locked then
+				arg2.Rotatable.PushOut.ClosedSign:Destroy()
+			end
+			local v_u2, v_u3, v_u4, v_u5, v_u6, v_u7
+			if v1 or v_locked then
+				v_u2 = 110
+				v_u3 = 0.5
+				v_u4 = 0
+				v_u5 = 0.8
+				v_u6 = 0
+				v_u7 = 1.4
+			else
+				v_u2 = 0
+				v_u3 = 0
+				v_u4 = 110
+				v_u5 = 0.8
+				v_u6 = 0.5
+				v_u7 = 0.3
+			end
+			if arg4 == nil then
+				arg2.Rotatable:SetPrimaryPartCFrame(arg2.Rotatable.PrimaryPart.CFrame * CFrame.Angles(0, math.rad(v_u4), 0))
+				arg2.Rotatable.PushOut:SetPrimaryPartCFrame(arg2.Rotatable.PushOut.PrimaryPart.CFrame * CFrame.new(0, 0, -v_u4))
+			else
+				arg2.Rotatable:SetPrimaryPartCFrame(arg2.Rotatable.PrimaryPart.CFrame * CFrame.Angles(0, math.rad(v_u2), 0))
+				arg2.Rotatable.PushOut:SetPrimaryPartCFrame(arg2.Rotatable.PushOut.PrimaryPart.CFrame * CFrame.new(0, 0, -v_u3))
+				task.spawn(function()
+					-- upvalues: (ref) v_u4, (ref) v_u2, (copy) arg2, (ref) v_u5
+					local v1 = v_u4 - v_u2
+					local v_cframe = arg2.Rotatable.PrimaryPart.CFrame
+					local v2 = 0
+					while v2 < v_u5 do
+						v2 = v2 + task.wait()
+						if not arg2.Parent then
+							break
+						end
+						arg2.Rotatable:SetPrimaryPartCFrame(v_cframe * CFrame.Angles(0, math.rad(v1) * (v2 / v_u5), 0))
+					end
+				end)
+				task.spawn(function()
+					-- upvalues: (ref) v_u6, (ref) v_u3, (ref) v_u7, (copy) arg2
+					local v1 = (v_u6 - v_u3) / v_u7
+					local v2 = 0
+					while v2 < v_u7 do
+						local v_wait = task.wait()
+						v2 = v2 + v_wait
+						if not arg2.Parent then
+							break
+						end
+						arg2.Rotatable.PushOut:SetPrimaryPartCFrame(arg2.Rotatable.PushOut.PrimaryPart.CFrame * CFrame.new(0, 0, -v_wait * v1))
+					end
+				end)
+			end
+		end
+		return v_generic_shower
+	end
+}

@@ -1,0 +1,369 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u_clientdata = v_load("ClientData")
+local v_u_tableutil = v_load("TableUtil")
+local v_u_routerclient = v_load("RouterClient")
+local v_u_interiorsm = v_load("InteriorsM")
+local v_u_animationmanager = v_load("AnimationManager")
+local v_u_soundplayer = v_load("SoundPlayer")
+local v_u_uimanager = v_load("UIManager")
+local v_u_raycast = v_load("Raycast")
+local v_platformm = v_load("PlatformM")
+local v_u1 = v_load("package:Promise")
+local v_u_tween = game:GetService("TweenService")
+local v_u_debris = game:GetService("Debris")
+local v_u2 = {
+	["num_condensed_slots"] = 9,
+	["num_slots"] = 9,
+	["should_tween_mobile_layout"] = false,
+	["can_add_and_remove_items"] = false,
+	["app"] = v_u_uimanager.apps.TooltipApp,
+	["platform_override"] = v_platformm.platform.desktop
+}
+local v_u3 = {}
+local v_u4 = {}
+local v_u5 = {}
+local v_u6 = {}
+local v_u7 = nil
+local v_u8 = nil
+local v_u9 = nil
+local function v_u10(arg1, arg2, arg3)
+	-- upvalues: (copy) v_u_debris
+	local v_clone = game.ReplicatedStorage.Resources.Particles[arg1]:Clone()
+	v_clone.CanCollide = false
+	v_clone.Anchored = true
+	v_clone.Position = arg2
+	v_clone.Parent = workspace
+	for _, v1 in pairs(v_clone:GetChildren()) do
+		if v1:IsA("ParticleEmitter") then
+			v1:Emit(arg3)
+		end
+	end
+	v_u_debris:AddItem(v_clone, 4)
+end
+local function v_u11(arg1, arg2)
+	-- upvalues: (copy) v_u_interiorsm, (copy) v_u_tableutil, (copy) v_u_clientdata, (copy) v_u10, (copy) v_u_soundplayer, (copy) v_u_tween, (copy) v_u3
+	assert(arg1, "Index must be provided to get gate")
+	local v1 = v_u_interiorsm.get_current_location().interior:FindFirstChild("Gate" .. tostring(arg1 or v_u_tableutil.deep_copy(v_u_clientdata.get("trade_license_quiz_manager")).question_index))
+	v_u10("CorrectAnswer", v1.Base.Position - Vector3.new(0, 10, 0), 10)
+	v_u_soundplayer.FX:play("GoldSparklePrize", v1.Base)
+	v_u_soundplayer.FX:play("ClickKeyboardLow", v1.Base)
+	v1.PrimaryPart.SurfaceGui.Enabled = false
+	local v_new = TweenInfo.new(2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false)
+	local v_create = v_u_tween:Create(v1.Display, v_new, {
+		["CFrame"] = v1.Base.CFrame * CFrame.new(0, -v1.Base.Size.Y * 1.2, 0)
+	})
+	v_create.Completed:Connect(function(arg1)
+		-- upvalues: (copy) arg2
+		if arg2 and arg1 == Enum.PlaybackState.Completed then
+			arg2()
+		end
+	end)
+	v_create:Play()
+	table.insert(v_u3, v_create)
+end
+local function v_u12()
+	-- upvalues: (copy) v_u_interiorsm, (copy) v_u3
+	local v_interior = v_u_interiorsm.get_current_location().interior
+	for v1, v2 in pairs(v_u3) do
+		v2:Cancel()
+		v_u3[v1] = nil
+	end
+	for _, v3 in pairs(v_interior:GetChildren()) do
+		if string.find(v3.Name, "Gate") then
+			v3.Display.CFrame = v3.Base.CFrame
+			v3.PrimaryPart.SurfaceGui.Enabled = false
+		end
+	end
+end
+local function v_u13(arg1)
+	-- upvalues: (copy) v_u_tableutil, (copy) v_u_clientdata, (copy) v_u_interiorsm, (copy) v_u6, (copy) v_u_uimanager, (copy) v_u2
+	assert(v_u_tableutil.deep_copy(v_u_clientdata.get("trade_license_quiz_manager")).question_index, "Index must be provided to get gate")
+	local v1 = v_u_interiorsm.get_current_location().interior:FindFirstChild("Gate" .. tostring(UNNAMED_1612052934280 or v_u_tableutil.deep_copy(v_u_clientdata.get("trade_license_quiz_manager")).question_index))
+	v1.PrimaryPart.SurfaceGui.Enabled = true
+	local v_confirmationframe = v1.PrimaryPart.SurfaceGui.Frame.ConfirmationFrame
+	if not v_u6[v1] then
+		v_u6[v1] = {}
+	end
+	local v2 = v_u6[v1]
+	v2.my_offer = v2.my_offer or v_u_uimanager.wrap(v_confirmationframe.MyOffer, "OfferPane"):start(v_u2)
+	v2.partner_offer = v2.partner_offer or v_u_uimanager.wrap(v_confirmationframe.PartnerOffer, "OfferPane"):start(v_u2)
+	local v_my_offer = v2.my_offer
+	local v_partner_offer = v2.partner_offer
+	v_my_offer:set_items(arg1.trade.your_offer)
+	v_my_offer:set_accepted(true)
+	v_partner_offer:set_items(arg1.trade.other_offer)
+	v_partner_offer:set_accepted(true)
+	v_confirmationframe.PartnerLabel.Text = "STRANGER"
+	v_confirmationframe.YouLabel.Text = game.Players.LocalPlayer.Name
+end
+local function v_u14()
+	-- upvalues: (copy) v_u_interiorsm, (copy) v_u_tableutil, (copy) v_u_clientdata, (copy) v_u_soundplayer, (copy) v_u_debris, (copy) v_u_animationmanager, (copy) v_u1, (copy) v_u4
+	local v_interior = v_u_interiorsm.get_current_location().interior
+	assert(v_u_tableutil.deep_copy(v_u_clientdata.get("trade_license_quiz_manager")).question_index, "Index must be provided to get gate")
+	local v1 = v_u_interiorsm.get_current_location().interior:FindFirstChild("Gate" .. tostring(UNNAMED_1612052931784 or v_u_tableutil.deep_copy(v_u_clientdata.get("trade_license_quiz_manager")).question_index))
+	local v_character = game.Players.LocalPlayer.Character
+	v_character.Archivable = true
+	local v_clone = v_character:Clone()
+	for _, v2 in v_clone:GetTags() do
+		v_clone:RemoveTag(v2)
+	end
+	for _, v3 in pairs(v_clone:GetDescendants()) do
+		if v3:IsA("JointInstance") then
+			if v3.Part0 and not v3.Part0:IsDescendantOf(v_clone) then
+				v3:Destroy()
+			elseif v3.Part1 and not v3.Part1:IsDescendantOf(v_clone) then
+				v3:Destroy()
+			end
+		end
+	end
+	v_clone.Humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	v_clone:SetPrimaryPartCFrame(v1.Dummy1.CFrame * CFrame.new(0, v_clone.Humanoid.HipHeight + v_clone.PrimaryPart.Size.Y / 2, 0))
+	v_clone.PrimaryPart.Anchored = true
+	local v_clone = game.ReplicatedStorage.Resources.Dummy:Clone()
+	v_clone:SetPrimaryPartCFrame(v1.Dummy2.CFrame * CFrame.new(0, v_clone.Humanoid.HipHeight + v_clone.PrimaryPart.Size.Y / 2, 0))
+	v_clone.PrimaryPart.Anchored = true
+	v_clone:SetPrimaryPartCFrame(CFrame.new(v_clone.PrimaryPart.Position, v_clone.PrimaryPart.Position))
+	v_clone:SetPrimaryPartCFrame(CFrame.new(v_clone.PrimaryPart.Position, v_clone.PrimaryPart.Position))
+	v_clone.Parent = v_interior
+	v_u_soundplayer.FX:play("PopShort", v_clone.PrimaryPart)
+	local v_clone = game.ReplicatedStorage.Resources.Particles.Clouds:Clone()
+	v_clone.Parent = v_clone.PrimaryPart
+	v_clone:Emit(10)
+	v_u_debris:AddItem(v_clone, 4)
+	local v_clone = game.ReplicatedStorage.Resources.Particles.Clouds2:Clone()
+	v_clone.Parent = v_clone.PrimaryPart
+	v_clone:Emit(10)
+	v_u_debris:AddItem(v_clone, 4)
+	local v_robloxdefaultidle = v_u_animationmanager.get_track("RobloxDefaultIdle")
+	v_clone.Humanoid:LoadAnimation(v_robloxdefaultidle):Play()
+	v_u1.delay(0.25):await()
+	v_clone.Parent = v_interior
+	v_u_soundplayer.FX:play("PopShort", v_clone.PrimaryPart)
+	local v_clone = game.ReplicatedStorage.Resources.Particles.Clouds:Clone()
+	v_clone.Parent = v_clone.PrimaryPart
+	v_clone:Emit(10)
+	v_u_debris:AddItem(v_clone, 4)
+	local v_clone = game.ReplicatedStorage.Resources.Particles.Clouds2:Clone()
+	v_clone.Parent = v_clone.PrimaryPart
+	v_clone:Emit(10)
+	v_u_debris:AddItem(v_clone, 4)
+	local v_robloxdefaultidle = v_u_animationmanager.get_track("RobloxDefaultIdle")
+	v_clone.Humanoid:LoadAnimation(v_robloxdefaultidle):Play()
+	table.insert(v_u4, v_clone)
+	table.insert(v_u4, v_clone)
+	return v_clone, v_clone
+end
+local function v_u15(arg1)
+	-- upvalues: (copy) v_u_interiorsm, (copy) v_u_debris, (copy) v_u_soundplayer
+	local v_clone = arg1.PrimaryPart:Clone()
+	v_clone.Transparency = 1
+	v_clone.CanCollide = false
+	v_clone.Parent = v_u_interiorsm.get_current_location().interior
+	v_u_debris:AddItem(v_clone, 1)
+	v_u_soundplayer.FX:play("PopShort", v_clone)
+	local v_clone = game.ReplicatedStorage.Resources.Particles.Clouds:Clone()
+	v_clone.Parent = v_clone
+	v_clone:Emit(5)
+	v_u_debris:AddItem(v_clone, 4)
+	local v_clone = game.ReplicatedStorage.Resources.Particles.Clouds2:Clone()
+	v_clone.Parent = v_clone
+	v_clone:Emit(5)
+	v_u_debris:AddItem(v_clone, 4)
+end
+local function v_u16()
+	-- upvalues: (copy) v_u5, (copy) v_u_debris
+	for v1, v2 in pairs(v_u5) do
+		if v2.PrimaryPart then
+			local v_clone = v2.PrimaryPart:Clone()
+			v_clone.Transparency = 1
+			v_clone.CanCollide = false
+			v_clone.Parent = workspace
+			local v_clone = game.ReplicatedStorage.Resources.Particles.Clouds:Clone()
+			v_clone.Parent = v_clone
+			v_clone:Emit(12)
+			v_u_debris:AddItem(v_clone, 4)
+			v_u_debris:AddItem(v_clone, 4)
+		end
+		v2:Destroy()
+		v_u5[v1] = nil
+	end
+end
+local function v_u17(arg1, arg2)
+	-- upvalues: (copy) v_u_soundplayer, (copy) v_u_debris, (copy) v_u_tween, (copy) v_u1
+	v_u_soundplayer.FX:play("Click10", arg1.PrimaryPart)
+	local v_clone = game.ReplicatedStorage.Resources.Particles.ButtonSparkles:Clone()
+	v_clone.Parent = arg1.Top
+	v_clone:Emit(12)
+	v_u_debris:AddItem(v_clone, 4)
+	local v_new = TweenInfo.new(0.01, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false)
+	local v_u_create = v_u_tween:Create(arg1.Top, v_new, {
+		["CFrame"] = arg1.TopDown.CFrame
+	})
+	v_u_create.Completed:Connect(function()
+		-- upvalues: (ref) v_u1, (copy) v_u_create, (copy) arg2
+		v_u1.delay(0.5):await()
+		v_u_create:Destroy()
+		arg2()
+	end)
+	v_u_create:Play()
+end
+local function v_u18(arg1, arg2, arg3, arg4)
+	-- upvalues: (copy) v_u_tableutil, (copy) v_u_clientdata, (copy) v_u_interiorsm, (copy) v_u_raycast, (copy) v_u_routerclient, (copy) v_u16, (copy) v_u17, (copy) v_u_debris
+	assert(v_u_tableutil.deep_copy(v_u_clientdata.get("trade_license_quiz_manager")).question_index, "Index must be provided to get gate")
+	local v1 = v_u_interiorsm.get_current_location().interior:FindFirstChild("Gate" .. tostring(UNNAMED_1612048621192 or v_u_tableutil.deep_copy(v_u_clientdata.get("trade_license_quiz_manager")).question_index))
+	local v_u_clone = game.ReplicatedStorage.Resources.Button:Clone()
+	v_u_clone.Parent = v_u_interiorsm.get_current_location().interior
+	local v_new = Ray.new(arg1, Vector3.new(0, -20, 0))
+	local _, v2 = v_u_raycast.FindPartOnRay(v_new, { v1, v_u_clone })
+	v_u_clone:SetPrimaryPartCFrame(CFrame.new(arg1.X, v2.Y + v_u_clone.PrimaryPart.Size.Y / 2, arg1.Z))
+	v_u_clone.Top.BrickColor = BrickColor.new(arg2)
+	v_u_clone.ButtonBase.BillboardGui.TextLabel.Text = arg4
+	local function v_u3()
+		-- upvalues: (ref) v_u_routerclient, (copy) arg3, (ref) v_u16
+		v_u_routerclient.get("TradeAPI/AnswerQuizQuestion"):FireServer(arg3)
+		v_u16()
+	end
+	local v_u4 = false
+	v_u_clone.Top.Touched:Connect(function(arg1)
+		-- upvalues: (ref) v_u4, (ref) v_u17, (copy) v_u_clone, (copy) v_u3
+		if arg1.Parent == game.Players.LocalPlayer.Character and not v_u4 then
+			v_u4 = true
+			v_u17(v_u_clone, v_u3)
+		end
+	end)
+	local v_clone = game.ReplicatedStorage.Resources.Particles.Clouds:Clone()
+	v_clone.Parent = v_u_clone.Top
+	v_clone:Emit(7)
+	v_u_debris:AddItem(v_clone, 4)
+	return v_u_clone
+end
+local function v_u19()
+	-- upvalues: (copy) v_u_tableutil, (copy) v_u_clientdata, (copy) v_u4, (copy) v_u14, (copy) v_u_animationmanager, (copy) v_u_uimanager, (copy) v_u1, (copy) v_u15, (copy) v_u13, (copy) v_u_interiorsm, (copy) v_u18, (copy) v_u5
+	local v_deep_copy = v_u_tableutil.deep_copy(v_u_clientdata.get("trade_license_quiz_manager"))
+	local v1 = v_deep_copy.quiz[v_deep_copy.question_index]
+	for v2, v3 in pairs(v_u4) do
+		v3:Destroy()
+		v_u4[v2] = nil
+	end
+	local v4, v5 = v_u14()
+	for _, v6 in pairs(v1.dialogue) do
+		assert(v_u_tableutil.deep_copy(v_u_clientdata.get("trade_license_quiz_manager")) ~= nil)
+		local v7 = v6.speaker == "player" and v4 and v4 or v5
+		if v6.anim then
+			local v_get_track = v_u_animationmanager.get_track(v6.anim)
+			v7.Humanoid:LoadAnimation(v_get_track):Play()
+		end
+		v_u_uimanager.apps.SpeechBubbleApp:create(v7.Head, v6.text)
+		v_u1.delay(v6.wait_time):await()
+	end
+	assert(v_u_tableutil.deep_copy(v_u_clientdata.get("trade_license_quiz_manager")) ~= nil)
+	v_u15(v4)
+	v_u15(v5)
+	for v8, v9 in pairs(v_u4) do
+		v9:Destroy()
+		v_u4[v8] = nil
+	end
+	v_u13(v1)
+	assert(v_u_tableutil.deep_copy(v_u_clientdata.get("trade_license_quiz_manager")).question_index, "Index must be provided to get gate")
+	local v10 = v_u_interiorsm.get_current_location().interior:FindFirstChild("Gate" .. tostring(UNNAMED_1612046157640 or v_u_tableutil.deep_copy(v_u_clientdata.get("trade_license_quiz_manager")).question_index))
+	local v11 = v_u18(v10.Button1.Position, "Persimmon", "not safe", "Scam")
+	local v12 = v_u18(v10.Button2.Position, "Shamrock", "safe", "Safe")
+	table.insert(v_u5, v11)
+	table.insert(v_u5, v12)
+end
+local function v_u20()
+	-- upvalues: (ref) v_u9, (ref) v_u7, (ref) v_u8, (copy) v_u_soundplayer, (copy) v_u_debris, (copy) v_u16, (copy) v_u12, (copy) v_u4
+	v_u9:Disconnect()
+	v_u9 = nil
+	v_u7:SetPrimaryPartCFrame(v_u8)
+	v_u_soundplayer.FX:play("PopShort", v_u7.PrimaryPart)
+	local v_clone = game.ReplicatedStorage.Resources.Particles.Clouds:Clone()
+	v_clone.Parent = v_u7.PrimaryPart
+	v_clone:Emit(5)
+	v_u_debris:AddItem(v_clone, 4)
+	local v_clone = game.ReplicatedStorage.Resources.Particles.Clouds2:Clone()
+	v_clone.Parent = v_u7.PrimaryPart
+	v_clone:Emit(5)
+	v_u_debris:AddItem(v_clone, 4)
+	v_u16()
+	v_u12()
+	for v1, v2 in pairs(v_u4) do
+		v2:Destroy()
+		v_u4[v1] = nil
+	end
+end
+local function v_u21()
+	-- upvalues: (copy) v_u_interiorsm, (copy) v_u_soundplayer, (copy) v_u_debris, (copy) v_u_uimanager
+	local v_touchtoenter = v_u_interiorsm.get_current_location().interior.Doors.MainDoor.WorkingParts.TouchToEnter
+	local v_character = game.Players.LocalPlayer.Character
+	if v_character and v_character.PrimaryPart then
+		v_character:SetPrimaryPartCFrame(v_touchtoenter.CFrame * CFrame.new(0, 0, -9))
+		v_u_soundplayer.FX:play("PopShort", v_character.PrimaryPart)
+		local v_clone = game.ReplicatedStorage.Resources.Particles.Clouds:Clone()
+		v_clone.Parent = v_character.PrimaryPart
+		v_clone:Emit(10)
+		v_u_debris:AddItem(v_clone, 4)
+		local v_clone = game.ReplicatedStorage.Resources.Particles.Clouds2:Clone()
+		v_clone.Parent = v_character.PrimaryPart
+		v_clone:Emit(10)
+		v_u_debris:AddItem(v_clone, 4)
+	end
+	v_u_uimanager.apps.DialogApp:dialog({
+		["text"] = "Oh no! That answer was wrong, but you can retake the quiz whenever you want.",
+		["button"] = "Okay"
+	})
+end
+local function v_u22()
+	-- upvalues: (copy) v_u_interiorsm, (ref) v_u9, (ref) v_u8, (ref) v_u7, (copy) v_u15, (copy) v_u1, (copy) v_u19
+	local v_u_interior = v_u_interiorsm.get_current_location().interior
+	v_u9 = game:GetService("RunService").Heartbeat:Connect(function(arg1)
+		-- upvalues: (copy) v_u_interior
+		if v_u_interior:FindFirstChild("License") and v_u_interior.License:FindFirstChild("License") then
+			v_u_interior.License.License.CFrame = v_u_interior.License.License.CFrame * CFrame.Angles(0, 0.7853981633974483 * arg1, 0)
+		end
+	end)
+	v_u8 = v_u7.PrimaryPart.CFrame
+	v_u15(v_u7)
+	v_u7:SetPrimaryPartCFrame(v_u7.PrimaryPart.CFrame * CFrame.new(0, 200, 0))
+	v_u1.delay(2):await()
+	v_u1.defer(v_u19)
+end
+local v23 = {
+	["set_trade_license_agent_model"] = function(arg1)
+		-- upvalues: (ref) v_u7
+		v_u7 = arg1
+	end,
+	["init"] = function()
+		-- upvalues: (copy) v_u_clientdata, (copy) v_u22, (copy) v_u20, (copy) v_u_routerclient, (copy) v_u11, (copy) v_u_uimanager, (copy) v_u19, (copy) v_u21
+		v_u_clientdata.register_callback_plus_existing("trade_license_quiz_manager", function(_, arg2, arg3)
+			-- upvalues: (ref) v_u22, (ref) v_u20
+			if arg3 == nil and arg2 ~= nil then
+				v_u22()
+			elseif arg3 ~= nil and arg2 == nil then
+				v_u20()
+			end
+		end)
+		v_u_routerclient.get_event("TradeAPI/QuizAnswerReported").OnClientEvent:Connect(function(arg1, arg2, arg3)
+			-- upvalues: (ref) v_u11, (ref) v_u_uimanager, (ref) v_u19, (ref) v_u21
+			if arg1 then
+				v_u11(arg3, function()
+					-- upvalues: (copy) arg2, (ref) v_u_uimanager, (ref) v_u19
+					if arg2 then
+						v_u_uimanager.apps.DialogApp:dialog({
+							["text"] = "Congratulations! You passed! Step forward and claim your license!",
+							["button"] = "Okay"
+						})
+					else
+						v_u19()
+					end
+				end)
+			else
+				v_u21()
+			end
+		end)
+	end
+}
+v23.init()
+return v23

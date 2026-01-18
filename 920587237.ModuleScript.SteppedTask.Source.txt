@@ -1,0 +1,95 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_class = v_load("Class")
+local v_u1 = v_load("package:Promise")
+local function v_u2(arg1)
+	local v1 = tostring(arg1)
+	local v_gsub = string.gsub(v1, "^[\r\n]+", "")
+	local v_gsub = string.gsub(v_gsub, "[\r\n]+$", "")
+	local v_gsub = string.gsub(v_gsub, "\n", "\n  ")
+	return string.format("{\n  %s\n}", v_gsub)
+end
+local v_u_steppedtaskinternal = v_class("SteppedTaskInternal")
+function v_u_steppedtaskinternal.__init(arg1, arg2)
+	arg1._stepped_task = arg2
+end
+function v_u_steppedtaskinternal.out(arg1, ...)
+	arg1._stepped_task:_set_out_values(...)
+end
+function v_u_steppedtaskinternal.wait_for_step(arg1)
+	if coroutine.running() ~= arg1._stepped_task._coroutine then
+		error("Attempted to :wait_for_step() outside of the SteppedTask\'s coroutine.")
+	end
+	coroutine.yield(arg1._stepped_task._unique_symbol)
+end
+function v_u_steppedtaskinternal.wait(arg1, arg2)
+	local v1 = os.clock() + arg2
+	while os.clock() < v1 do
+		arg1:wait_for_step()
+	end
+end
+function v_u_steppedtaskinternal.wait_until(arg1, arg2)
+	while os.clock() < arg2 do
+		arg1:wait_for_step()
+	end
+end
+function v_u_steppedtaskinternal.repeat_for(arg1, arg2, arg3)
+	local v1 = os.clock() + arg2
+	while true do
+		arg3()
+		if v1 <= os.clock() then
+			break
+		end
+		arg1:wait_for_step()
+	end
+end
+function v_u_steppedtaskinternal.run_async(arg1, arg2, ...)
+	-- upvalues: (copy) v_u1
+	local v_try = v_u1.try(arg2, ...)
+	while v_try:getStatus() == v_u1.Status.Started do
+		arg1:wait_for_step()
+	end
+	return v_try:expect()
+end
+local v_steppedtask = v_class("SteppedTask")
+function v_steppedtask.__init(arg1, arg2)
+	-- upvalues: (copy) v_u_steppedtaskinternal
+	arg1._created_at = debug.traceback(nil, 4)
+	arg1._callback = arg2
+	arg1._coroutine = coroutine.create(function(...)
+		-- upvalues: (copy) arg1, (copy) arg2
+		arg1:_set_out_values(arg2(...))
+	end)
+	arg1._unique_symbol = { "SteppedTaskUniqueSymbol" }
+	arg1._internal_api = v_u_steppedtaskinternal.new(arg1)
+	arg1._out = {
+		["n"] = 0
+	}
+end
+function v_steppedtask._set_out_values(arg1, ...)
+	arg1._out = table.pack(...)
+end
+function v_steppedtask._get_out_values(arg1)
+	return unpack(arg1._out, 1, arg1._out.n)
+end
+function v_steppedtask.step(arg1)
+	-- upvalues: (copy) v_u2
+	local v_status = coroutine.status(arg1._coroutine)
+	if v_status == "running" then
+		error(string.format("Cannot :step() because the previous step is still running. SteppedTask created at: %s", v_u2(arg1._created_at)))
+	elseif v_status == "normal" then
+		error(string.format("Cannot :step() because the previous step is waiting on another coroutine. SteppedTask created at: %s", v_u2(arg1._created_at)))
+	end
+	if v_status == "suspended" then
+		local v_resume, v1 = coroutine.resume(arg1._coroutine, arg1._internal_api)
+		if not v_resume then
+			error(string.format("SteppedTask failed. Error: %s\nTraceback: %s\nSteppedTask created at: %s", v_u2(v1), v_u2(debug.traceback(arg1._coroutine)), v_u2(arg1._created_at)))
+		end
+		if coroutine.status(arg1._coroutine) == "suspended" and v1 ~= arg1._unique_symbol then
+			error(string.format("SteppedTask yielded internally by calling an async method. This will cause strange and unpredictable behavior. SteppedTask functions should never call async methods and should only yield by :wait_for_step().\nTry using run_async instead if you need to run code under the normal task scheduler.\nSteppedTask yielded at: %s\nSteppedTask created at: %s", v_u2(debug.traceback(arg1._coroutine)), v_u2(arg1._created_at)))
+		end
+	end
+	return arg1:_get_out_values()
+end
+return v_steppedtask

@@ -1,0 +1,41 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u_petentityhelper = v_load("PetEntityHelper")
+local v1 = v_load("package:t")
+local v_u2 = {
+	["wait_for_performance_ended"] = function(arg1, arg2, arg3)
+		-- upvalues: (copy) v_u_petentityhelper
+		repeat
+			arg1:wait_for_step()
+		until v_u_petentityhelper.was_performance_ended(arg2, arg3)
+	end
+}
+local v_u_strictinterface = v1.strictInterface({
+	["name"] = v1.string,
+	["options"] = v1.optional(v1.table),
+	["manager_reaction_name"] = v1.optional(v1.string),
+	["should_end_performance"] = v1.optional(v1.callback)
+})
+function v_u2.run_performance(arg1, arg2, arg3)
+	-- upvalues: (copy) v_u_strictinterface, (copy) v_u_petentityhelper, (copy) v_u2
+	assert(v_u_strictinterface(arg3))
+	if not (arg3.should_end_performance and arg3.should_end_performance()) then
+		v_u_petentityhelper.stage_performance(arg2, arg3)
+		if arg3.should_end_performance then
+			while true do
+				arg1:wait_for_step()
+				if v_u_petentityhelper.was_performance_ended(arg2, arg3.name) then
+					break
+				end
+				if arg3.should_end_performance() then
+					v_u_petentityhelper.end_performance(arg2, arg3.name)
+					return
+				end
+			end
+		else
+			v_u2.wait_for_performance_ended(arg1, arg2, arg3.name)
+		end
+	end
+end
+return v_u2

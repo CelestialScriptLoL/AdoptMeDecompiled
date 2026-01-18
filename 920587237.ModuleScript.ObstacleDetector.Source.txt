@@ -1,0 +1,279 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u_raycast = v_load("Raycast")
+local v_debug = v_load("Debug")
+local v_u1 = v_load("AdoptMeEnums/PetEntities/ObstacleType")
+local v_maid = v_load("Maid")
+local v_u_workspace = game:GetService("Workspace")
+local v_u_players = game:GetService("Players")
+local v_u_waypoint_completion = v_debug.create_debug_log("waypoint_completion", false)
+local v_u_raycast_hit = v_debug.create_debug_log("raycast_hit", false)
+local v_u_stuck_timeout = v_debug.create_debug_log("stuck_timeout", false)
+local v_u_new = v_maid.new()
+local function v_u2(arg1, arg2, arg3)
+	-- upvalues: (copy) v_u_raycast, (copy) v_u_workspace, (copy) v_u_players
+	return v_u_raycast.FindPartOnRay(Ray.new(arg2, arg3), {
+		v_u_workspace.PetObjects,
+		v_u_workspace.Pets,
+		v_u_players.LocalPlayer.Character,
+		arg1.base.char
+	}, nil, {
+		["ignore_non_cancollide"] = true,
+		["ignore_transparent"] = false,
+		["ignore_water"] = true,
+		["ignore_function"] = function(arg1)
+			-- upvalues: (ref) v_u_workspace, (copy) arg1
+			local v_isdescendantof = arg1:IsDescendantOf(v_u_workspace)
+			assert(v_isdescendantof, "Part is not a descendant of workspace")
+			local v_isdescendantof = arg1.base.root:IsDescendantOf(v_u_workspace)
+			assert(v_isdescendantof, "Root is not a descendant of workspace")
+			return not arg1.base.root:CanCollideWith(arg1)
+		end
+	})
+end
+local function v_u3(arg1, _)
+	-- upvalues: (copy) v_u_waypoint_completion, (copy) v_u1
+	local v_speed_state = arg1.speed_state
+	local v_pathfinding = arg1.pathfinding
+	local v_obstacle_detection = arg1.obstacle_detection
+	local v_is_current_waypoint_ready = v_pathfinding.path:is_current_waypoint_ready()
+	if v_is_current_waypoint_ready then
+		v_is_current_waypoint_ready = v_pathfinding.path:get_current_waypoint()
+	end
+	if v_is_current_waypoint_ready then
+		if v_is_current_waypoint_ready.position ~= v_obstacle_detection.recent_waypoint_position then
+			v_obstacle_detection.recent_waypoint_position = v_is_current_waypoint_ready.position
+			v_obstacle_detection.recent_waypoint_changed_tick = tick()
+			v_u_waypoint_completion("Set recent_waypoint_changed_tick")
+		end
+		local v_get_previous_waypoint = v_pathfinding.path:get_previous_waypoint()
+		v_obstacle_detection.last_successful_move_time = tick()
+		local v_max = math.max(0.1, (v_is_current_waypoint_ready.position - v_get_previous_waypoint.position).Magnitude)
+		local v1 = v_max / math.max(0.01, v_speed_state.pathfinding_speed)
+		local v2 = tick() - v_obstacle_detection.recent_waypoint_changed_tick - 0.5
+		local v3 = v2 / v1
+		local v4 = v_max + (0 - v_max) * v3 + 7
+		if v_is_current_waypoint_ready.action == "Jump" then
+			v4 = v4 + 10
+		end
+		local v_magnitude = (v_is_current_waypoint_ready.position - arg1.base.root.Position).Magnitude
+		v_u_waypoint_completion("---")
+		v_u_waypoint_completion(("total_dist: %.2f"):format(v_max))
+		v_u_waypoint_completion(("total_time / current_time: %.2f / %.2f"):format(v1, v2))
+		v_u_waypoint_completion(("total_dist / current_dist: %.2f / %.2f"):format(v_max, v_magnitude))
+		v_u_waypoint_completion(("expct_dist / current_dist: %.2f / %.2f"):format(v4, v_magnitude))
+		v_u_waypoint_completion(("time_pct / dist_pct: %.2f / %.2f"):format(v3, v_magnitude / v_max))
+		v_u_waypoint_completion("---")
+		if v3 < 0 then
+			v_u_waypoint_completion("Ok < 0")
+			return v_u1.None
+		elseif v4 < v_magnitude then
+			v_u_waypoint_completion("Teleporting to next waypoint")
+			return v_u1.Impassable
+		else
+			v_u_waypoint_completion("Ok")
+			return v_u1.None
+		end
+	else
+		v_obstacle_detection.recent_waypoint_position = nil
+		v_obstacle_detection.recent_waypoint_changed_tick = nil
+		v_u_waypoint_completion("Cleared recent_waypoint _changed_tick and _position")
+		v_u_waypoint_completion("Missing current_waypoint")
+		return v_u1.None
+	end
+end
+local function v_u4(arg1)
+	-- upvalues: (copy) v_u_workspace
+	local v_root = arg1.base.root
+	local v1 = (2 * (arg1.modifier_values_from_performances.jump_height or arg1.jump_state.base_jump_height) / v_u_workspace.Gravity) ^ 0.5 * arg1.base.humanoid.WalkSpeed
+	local v_target = arg1.goal_state.target
+	if not v_target then
+		return v1
+	end
+	local v_get_position = v_target:get_position(arg1)
+	local v2 = v_root.Position - v_get_position
+	return math.min(Vector3.new(v2.X, 0, v2.Z).Magnitude, v1)
+end
+local function v_u5(arg1)
+	-- upvalues: (copy) v_u_raycast_hit, (copy) v_u1, (copy) v_u4, (copy) v_u2, (copy) v_u_workspace
+	local v_movedirection = arg1.base.humanoid.MoveDirection
+	local v_new = Vector3.new(v_movedirection.X, 0, v_movedirection.Z)
+	if v_new ~= Vector3.new() then
+		v_new = v_new.Unit
+	end
+	if v_new == Vector3.new() then
+		v_u_raycast_hit("skipping because 0, 0, 0 movement_direction_heading")
+		return v_u1.None
+	else
+		local v_head = arg1.base.char:FindFirstChild("Head")
+		if v_head then
+			local v_root = arg1.base.root
+			local v_humanoid = arg1.base.humanoid
+			local v1 = v_new * v_u4(arg1)
+			local v2, v3, v4 = v_u2(arg1, v_root.Position - Vector3.new(0, v_root.Size.Y / 2, 0), v1)
+			if not v2 then
+				v2, v3, v4 = v_u2(arg1, v_head.Position + Vector3.new(0, v_head.Size.Y / 2, 0), v1)
+			end
+			v_u_raycast_hit("hit_forward:", v2)
+			if v2 then
+				local v_acos = math.acos(v4.Y)
+				local v_deg = math.deg(v_acos)
+				v_u_raycast_hit("hit_forward_slope_angle:", v_deg)
+				if v_deg > 1 and v_deg < v_humanoid.MaxSlopeAngle then
+					return v_u1.None
+				else
+					local v_head = arg1.base.char:FindFirstChild("Head")
+					local v_root = arg1.base.root
+					local v5 = arg1.base.humanoid.HipHeight + (v_head.Position.Y + v_head.Size.Y / 2 - (v_root.Position.Y - v_root.Size.Y / 2))
+					local v6 = arg1.modifier_values_from_performances.jump_height or arg1.jump_state.base_jump_height
+					local v7 = v_root.Position - Vector3.new(0, v_root.Size.Y / 2 + v_humanoid.HipHeight, 0)
+					local v8, v9 = v_u2(arg1, v7 + Vector3.new(0, 0.2, 0), (Vector3.new(0, v6 + v_humanoid.HipHeight - 0.5 + v5 - 0.2, 0)))
+					local v10, _, v11 = v_u2(arg1, v7 + Vector3.new(0, v9.Y - v7.Y - v5, 0), v1)
+					local v_acos = math.acos(v11.Y)
+					local v_deg = math.deg(v_acos)
+					v_u_raycast_hit("hit_up:", v8)
+					v_u_raycast_hit("hit_jump:", v10)
+					v_u_raycast_hit("hit_jump_slope_angle:", v_deg)
+					if v10 and (v_deg <= 0 or v_deg >= v_humanoid.MaxSlopeAngle) then
+						return v_u1.NotJumpable
+					else
+						local v12, v13 = v_u2(arg1, Vector3.new(v3.X, v9.Y - 0.1, v3.Z) + v_new * 0.1, Vector3.new(0, -10, 0))
+						local v14 = v13.Y - v7.Y
+						if v8 and v9.Y - v14 < v5 then
+							return v_u1.NotJumpable
+						else
+							if v12 and v13.Y >= v3.Y then
+								v6 = v14
+							elseif v8 then
+								v6 = v9.Y - v5 - 0.5
+							end
+							local v15 = v3 - v_root.Position
+							if Vector3.new(v15.X, 0, v15.Z).Magnitude < v_humanoid.WalkSpeed * (2 * v6 / v_u_workspace.Gravity) ^ 0.5 then
+								return v_u1.Jumpable, v6
+							else
+								return v_u1.None
+							end
+						end
+					end
+				end
+			else
+				return v_u1.None
+			end
+		else
+			return v_u1.None
+		end
+	end
+end
+local function v_u6(arg1, _)
+	local v_move_state = arg1.move_state
+	local v_goal_state = arg1.goal_state
+	local v_velocity = arg1.base.root.Velocity
+	local v_new = Vector3.new(v_velocity.X, 0, v_velocity.Z)
+	local v1
+	if v_new == Vector3.new() then
+		v1 = v_new
+	else
+		v1 = v_new.Unit
+	end
+	local v_movedirection = arg1.base.humanoid.MoveDirection
+	local v_new = Vector3.new(v_movedirection.X, 0, v_movedirection.Z)
+	if v_new ~= Vector3.new() then
+		v_new = v_new.Unit
+	end
+	if v_move_state.is_moving then
+		if v_goal_state.target then
+			local v_character = game.Players.LocalPlayer.Character
+			if v_character then
+				v_character = v_character:FindFirstChild("HumanoidRootPart")
+			end
+			if not v_character then
+				return
+			end
+			if (v_character.Position - arg1.base.root.Position).Magnitude < 5 then
+				return true, "near owner"
+			end
+		end
+		local v_dot = v1:Dot(v_new)
+		local v_acos = math.acos(v_dot)
+		if math.deg(v_acos) > 5 then
+			return false, "bad heading"
+		elseif v_new.Magnitude < 1 and arg1.base.humanoid.WalkSpeed > 1 then
+			return false, "not moving"
+		else
+			return true, "default"
+		end
+	else
+		return true, "not suppose to be moving anyways"
+	end
+end
+local function v_u7(arg1, arg2)
+	-- upvalues: (copy) v_u6, (copy) v_u_stuck_timeout, (copy) v_u1
+	local v_obstacle_detection = arg1.obstacle_detection
+	local v_pathfinding = arg1.pathfinding
+	local v1, v2 = v_u6(arg1, arg2)
+	if v1 then
+		v_u_stuck_timeout("Pet is moving: ", v2)
+		v_obstacle_detection.last_successful_move_time = tick()
+		return v_u1.None
+	else
+		v_u_stuck_timeout("Pet not moving:", v2)
+		local v3 = tick() - v_obstacle_detection.last_successful_move_time
+		v_u_stuck_timeout("Last move:", v3, "seconds ago")
+		if v3 > 1 then
+			if v_pathfinding.path then
+				v_u_stuck_timeout("Reporting Impassable obstacle")
+				return v_u1.Impassable
+			else
+				v_u_stuck_timeout("Reporting NotJumpable obstacle")
+				return v_u1.NotJumpable
+			end
+		else
+			return v_u1.None
+		end
+	end
+end
+return {
+	["optimization_run_only_for"] = "owned",
+	["step"] = function(arg1, arg2)
+		-- upvalues: (copy) v_u1, (copy) v_u_new, (copy) v_u3, (copy) v_u5, (copy) v_u7, (copy) v_u_stuck_timeout
+		if arg1.client_has_control then
+			if arg1.is_in_workspace then
+				local v_obstacle_detection = arg1.obstacle_detection
+				local v_pathfinding = arg1.pathfinding
+				local v_modifier_values_from_performances = arg1.modifier_values_from_performances
+				v_obstacle_detection.obstacle_type = v_u1.None
+				v_obstacle_detection.obstacle_height = nil
+				if arg1.mount_state.is_mounted then
+					return
+				else
+					local v1 = arg1.base.humanoid:GetState() ~= Enum.HumanoidStateType.Swimming
+					v_u_new:DoCleaning()
+					local v_shouldnt_avoid_obstacles_by = v_modifier_values_from_performances.shouldnt_avoid_obstacles_by
+					if v1 then
+						if v_shouldnt_avoid_obstacles_by.jumping and (v_shouldnt_avoid_obstacles_by.pathfinding and v_shouldnt_avoid_obstacles_by.teleporting) then
+							return
+						end
+						if v_pathfinding.path and not v_modifier_values_from_performances.ignore_goal_when_teleporting then
+							v_obstacle_detection.obstacle_type = v_u3(arg1, arg2)
+						else
+							local v2, v3 = v_u5(arg1, arg2)
+							v_obstacle_detection.obstacle_type = v2
+							v_obstacle_detection.obstacle_height = v3
+						end
+					end
+					local v4 = v_u7(arg1, arg2)
+					if v4 ~= v_u1.None then
+						v_obstacle_detection.obstacle_type = v4
+						v_u_stuck_timeout("Updating last successful move time: stuck obstacle reported (timeout reset)")
+						v_obstacle_detection.last_successful_move_time = tick()
+					end
+				end
+			else
+				return
+			end
+		else
+			return
+		end
+	end
+}

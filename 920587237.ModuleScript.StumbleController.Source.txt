@@ -1,0 +1,76 @@
+-- Decompiled with Bunni.lol Decompiler
+
+return {
+	["setup"] = function(arg1)
+		local v_bodygyro = Instance.new("BodyGyro")
+		v_bodygyro.Name = "StumbleBodyGyro"
+		v_bodygyro.P = 30000
+		v_bodygyro.D = 500
+		v_bodygyro.MaxTorque = Vector3.new(1000000, 1000000, 1000000)
+		local v_bodyvelocity = Instance.new("BodyVelocity")
+		v_bodyvelocity.Name = "StumbleBodyVelocity"
+		v_bodyvelocity.P = 30000
+		v_bodyvelocity.MaxForce = Vector3.new(1000000, 0, 1000000)
+		arg1.stumble_state.stumble_bodygyro = v_bodygyro
+		arg1.stumble_state.stumble_bodyvelocity = v_bodyvelocity
+		arg1.stumble_state.enabled = false
+	end,
+	["cleanup"] = function(arg1)
+		if arg1.stumble_state.stumble_bodygyro then
+			arg1.stumble_state.stumble_bodygyro:Destroy()
+		end
+		if arg1.stumble_state.stumble_bodyvelocity then
+			arg1.stumble_state.stumble_bodyvelocity:Destroy()
+		end
+	end,
+	["step"] = function(arg1, _)
+		if arg1.base.entry.is_ice_skating_penguin then
+			local v_modifier_values_from_performances = arg1.modifier_values_from_performances
+			local v_stumble_time = v_modifier_values_from_performances.stumble_time
+			local v_stumble_direction = v_modifier_values_from_performances.stumble_direction
+			local v1 = v_stumble_time ~= nil
+			if v1 and not arg1.stumble_state.enabled then
+				local v_stumble_state = arg1.stumble_state
+				v_stumble_state.stumble_bodygyro.Parent = arg1.base.root
+				v_stumble_state.stumble_bodyvelocity.Parent = arg1.base.root
+				v_stumble_state.enabled = true
+			elseif not v1 and arg1.stumble_state.enabled then
+				local v_stumble_state = arg1.stumble_state
+				v_stumble_state.stumble_bodygyro.Parent = nil
+				v_stumble_state.stumble_bodyvelocity.Parent = nil
+				v_stumble_state.enabled = false
+			end
+			if v1 then
+				if v_stumble_time < 1.5 then
+					arg1.default_eyes.eyes_closed = true
+				else
+					arg1.default_eyes.eyes_closed = false
+				end
+				if v_stumble_time > 1.5 and v_stumble_time < 7 then
+					arg1.base.char.Brows.Transparency = 0
+				else
+					arg1.base.char.Brows.Transparency = 1
+				end
+				if v_stumble_time > 2 and v_stumble_time < 6 then
+					arg1.base.char.AngryVein.Transparency = 0
+					local v2 = os.clock() % 0.4 / 0.4
+					if v2 < 0.5 then
+						arg1.base.char.AngryVein.Size = Vector3.new(0.5, 0.5, 0.5) + Vector3.new(0.5, 0.5, 0.5) * v2 / 0.5
+					else
+						arg1.base.char.AngryVein.Size = Vector3.new(1, 1, 1) - Vector3.new(0.5, 0.5, 0.5) * (v2 - 0.5) / 0.5
+					end
+				else
+					arg1.base.char.AngryVein.Transparency = 1
+				end
+				local v3 = 1 - math.clamp(v_stumble_time / 1.5, 0, 1)
+				arg1.stumble_state.stumble_bodygyro.CFrame = CFrame.lookAt(Vector3.new(), v_stumble_direction) * CFrame.Angles(0, 12.566370614359172 * v3 ^ 2, 0)
+				arg1.stumble_state.stumble_bodyvelocity.Velocity = -v_stumble_direction * 15 * v3 ^ 2
+			else
+				arg1.base.char.Brows.Transparency = 1
+				arg1.base.char.AngryVein.Transparency = 1
+			end
+		else
+			return
+		end
+	end
+}

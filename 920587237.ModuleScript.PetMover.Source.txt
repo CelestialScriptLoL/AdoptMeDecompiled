@@ -1,0 +1,103 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u1 = v_load("AdoptMeEnums/PetEntities/ObstacleType")
+local v_u_statemanagerclient = v_load("StateManagerClient")
+local v2 = {}
+local function v_u3(arg1, arg2)
+	if arg2 == Vector3.new(0, 0, 0) or arg2 ~= arg2 then
+		arg1.base.humanoid:Move((Vector3.new()))
+		arg1.base.humanoid.WalkSpeed = 0
+		arg1.move_state.is_moving = false
+		arg1.move_state.final_move_vector = Vector3.new()
+		arg1.move_state.stopped_moving_time = tick()
+	else
+		local v_move_state = arg1.move_state
+		v_move_state.last_move_time = tick()
+		v_move_state.final_move_vector = arg2.Unit
+		arg1.base.humanoid:Move(arg2.Unit)
+		arg1.base.humanoid.WalkSpeed = arg2.Magnitude
+		v_move_state.is_moving = true
+	end
+end
+local function v_u4(arg1)
+	-- upvalues: (copy) v_u1
+	local v_modifier_values_from_performances = arg1.modifier_values_from_performances
+	if v_modifier_values_from_performances.should_jump then
+		return true
+	end
+	if v_modifier_values_from_performances.shouldnt_avoid_obstacles_by and (not v_modifier_values_from_performances.shouldnt_avoid_obstacles_by.jumping and arg1.obstacle_detection.obstacle_type == v_u1.Jumpable) then
+		return true
+	end
+	local v_path = arg1.pathfinding.path
+	if v_path and (v_path:is_current_waypoint_ready() and v_path:get_current_waypoint().action == "Jump") then
+		return true
+	end
+end
+local function v_u5(arg1)
+	-- upvalues: (copy) v_u4
+	local v_jump_state = arg1.jump_state
+	if v_u4(arg1) then
+		v_jump_state.last_jump_time = tick()
+		arg1.base.humanoid.Jump = true
+		local v_getstate = arg1.base.humanoid:GetState()
+		if v_getstate ~= Enum.HumanoidStateType.Freefall and v_getstate ~= Enum.HumanoidStateType.Jumping then
+			arg1.sounds.play_sound("Jump")
+		end
+		local v_jump_state = arg1.jump_state
+		local v_modifier_values_from_performances = arg1.modifier_values_from_performances
+		local v_obstacle_detection = arg1.obstacle_detection
+		local v1
+		if v_modifier_values_from_performances.jump_height then
+			v1 = v_modifier_values_from_performances.jump_height
+		elseif v_obstacle_detection.obstacle_height then
+			v1 = v_obstacle_detection.obstacle_height + 1
+		else
+			v1 = v_jump_state.base_jump_height
+		end
+		arg1.base.humanoid.JumpHeight = v1
+	else
+		arg1.base.humanoid.JumpHeight = v_jump_state.base_jump_height
+	end
+end
+local function v_u6(arg1)
+	-- upvalues: (copy) v_u3
+	local v_speed_state = arg1.speed_state
+	local v_move_state = arg1.move_state
+	local v_movement_vector = arg1.modifier_values_from_performances.movement_vector
+	if v_movement_vector then
+		v_u3(arg1, v_movement_vector)
+		return
+	elseif arg1.shared_cache.humanoid_state == Enum.HumanoidStateType.Swimming then
+		arg1.base.humanoid:Move((Vector3.new()))
+		arg1.base.humanoid.WalkSpeed = 0
+		arg1.move_state.is_moving = false
+		arg1.move_state.final_move_vector = Vector3.new()
+		arg1.move_state.stopped_moving_time = tick()
+	else
+		v_u3(arg1, v_move_state.move_vector + v_speed_state.owner_move_vector)
+	end
+end
+v2.optimization_prioritize = "owned"
+function v2.setup(arg1)
+	arg1.base.humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
+end
+function v2.step(arg1, _)
+	-- upvalues: (copy) v_u_statemanagerclient, (copy) v_u5, (copy) v_u6
+	if arg1.client_has_control then
+		local v_get = v_u_statemanagerclient.get(arg1.base.char)
+		if not (arg1.base.humanoid.Sit or v_get and v_u_statemanagerclient.has_state(v_get, "SitInVehicle")) then
+			v_u5(arg1)
+			v_u6(arg1)
+			return
+		end
+	end
+	if arg1.move_state.is_moving then
+		arg1.base.humanoid:Move((Vector3.new()))
+		arg1.base.humanoid.WalkSpeed = 0
+		arg1.move_state.is_moving = false
+		arg1.move_state.final_move_vector = Vector3.new()
+		arg1.move_state.stopped_moving_time = tick()
+	end
+end
+return v2

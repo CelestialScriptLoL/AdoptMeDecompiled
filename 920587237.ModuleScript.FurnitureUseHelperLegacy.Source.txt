@@ -1,0 +1,2549 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_replicatedstorage = game:GetService("ReplicatedStorage")
+local v_u1 = require(v_replicatedstorage.new.modules.Utf8Tools)
+local v_u_load = require(v_replicatedstorage:WaitForChild("Fsys")).load
+local v_u_animationmanager = v_u_load("AnimationManager")
+local v_u_sharedconstants = v_u_load("SharedConstants")
+local v_u_settingshelper = v_u_load("SettingsHelper")
+local v_u_equippedpets = v_u_load("EquippedPets")
+local v_u_policyhelper = v_u_load("PolicyHelper")
+local v_u_tweenpromise = v_u_load("TweenPromise")
+local v_u_utilities = v_u_load("Utilities")
+local v_u_npchelper = v_u_load("NPCHelper")
+local v_u_npcdb = v_u_load("NPCDB")
+local v_u2 = v_u_load("package:Sift")
+local v_u3 = v_u_load("package:Promise")
+local v_u_players = game:GetService("Players")
+local v_u_run = game:GetService("RunService")
+local v_u_tween = game:GetService("TweenService")
+local v_u4 = {}
+local v_u_new = Random.new()
+v_u4.FAN_ANIMATION = {
+	["post_render"] = function(_, arg2)
+		-- upvalues: (copy) v_u_animationmanager
+		arg2.AnimationController:LoadAnimation(v_u_animationmanager.get_track("FanSpin")):Play()
+	end
+}
+v_u4.RADIO = {
+	["plays_music"] = true,
+	["use_text"] = "Change Music",
+	["client_use"] = function()
+		-- upvalues: (copy) v_u_load
+		v_u_load("ClientStore").store:dispatch({
+			["type"] = "set_window_visibility",
+			["window_name"] = "radio",
+			["visible"] = true
+		})
+	end
+}
+function v_u4.INTERIOR_DOOR(arg1)
+	-- upvalues: (copy) v_u3, (copy) v_u2, (copy) v_u_animationmanager, (copy) v_u_run
+	local v_u1 = arg1 or {}
+	local function v_u2(arg1, arg2)
+		-- upvalues: (ref) v_u1
+		if v_u1.double_door then
+			local v_doors = arg1:FindFirstChild("Doors")
+			if v_doors then
+				for _, v1 in v_doors:GetChildren() do
+					arg2(v1)
+				end
+			end
+		else
+			arg2(arg1)
+			return
+		end
+	end
+	function v_u1.use_text(arg1)
+		local v_door_position = arg1.door_position
+		return v_door_position == "Closed" and "Open Door" or (v_door_position and "Close Door" or "Open Door")
+	end
+	v_u1.use_permissions = "EVERYONE"
+	v_u1.interaction_tag = "InteriorDoor"
+	v_u1.usable_in_preview_housing = true
+	function v_u1.init(arg1)
+		if not arg1.door_position then
+			arg1.door_position = "Closed"
+		end
+	end
+	function v_u1.client_get_data_for_server_use(arg1, _, arg3)
+		local v_humanoidrootpart = game.Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+		if v_humanoidrootpart and arg3.UseBlocks.UseBlock then
+			local v_position = v_humanoidrootpart.Position
+			return (arg1.door_position or "Closed") == "Closed" and ((v_position - (UNNAMED_1612051190760.CFrame * CFrame.new(0, 0, 1)).Position).Magnitude < (v_position - (UNNAMED_1612051190760.CFrame * CFrame.new(0, 0, -1)).Position).Magnitude and "Outward" or "Inward") or "Closed"
+		end
+	end
+	function v_u1.server_use(_, arg2, arg3, arg4)
+		-- upvalues: (ref) v_u1, (ref) v_u3
+		if arg4 == "Closed" or (arg4 == "Inward" or arg4 == "Outward") then
+			if arg4 and arg4 ~= arg2.door_position then
+				arg2.last_position = arg2.door_position
+				arg2.door_position = arg4
+				if v_u1.seconds_until_automatic_close then
+					if arg2.automatic_close_promise then
+						arg2.automatic_close_promise:cancel()
+						arg2.automatic_close_promise = nil
+					end
+					if arg4 == "Inward" or arg4 == "Outward" then
+						arg2.automatic_close_promise = v_u3.delay(v_u1.seconds_until_automatic_close):andThen(function()
+							-- upvalues: (copy) arg2, (copy) arg3
+							arg2.last_position = arg2.door_position
+							arg2.door_position = "Closed"
+							arg3()
+						end)
+					end
+				end
+			end
+		end
+	end
+	function v_u1.unrender(_, arg2, _, arg4)
+		-- upvalues: (copy) v_u2
+		v_u2(arg2, function(arg1)
+			-- upvalues: (copy) arg4
+			if arg1 and arg1:FindFirstChild("WorkingParts") then
+				if not arg4.previous_door_part_cframes then
+					arg4.previous_door_part_cframes = {}
+				end
+				arg4.previous_door_part_cframes[arg1.Name] = arg1.WorkingParts.DoorPart.CFrame
+			end
+		end)
+	end
+	function v_u1.render(arg1, arg2, _, _, arg5)
+		-- upvalues: (copy) v_u2
+		local v_get_house_owner = arg5:get_house_owner()
+		local v_u1
+		if arg1.collidable == nil then
+			v_u1 = v_get_house_owner == nil
+		else
+			v_u1 = arg1.collidable
+		end
+		v_u2(arg2, function(arg1)
+			-- upvalues: (copy) v_u1
+			if v_u1 then
+				for _, v1 in arg1.DoorParts:GetDescendants() do
+					if v1:IsA("BasePart") then
+						v1.CanCollide = true
+					end
+				end
+			else
+				for _, v2 in arg1:GetDescendants() do
+					if v2:IsA("BasePart") then
+						v2.CanCollide = false
+					end
+				end
+			end
+			arg1.WorkingParts.DoorPart.Anchored = false
+		end)
+	end
+	function v_u1.post_render(arg1, arg2, _, arg4, arg5)
+		-- upvalues: (copy) v_u2, (ref) v_u1, (ref) v_u2, (ref) v_u_animationmanager, (ref) v_u_run
+		if arg4 then
+			arg4 = arg4.door_position ~= arg1.door_position
+		end
+		v_u2(arg2, function(self)
+			-- upvalues: (copy) arg1, (ref) v_u1, (copy) arg5, (copy) arg2, (ref) v_u2, (ref) v_u_animationmanager, (copy) arg4, (ref) v_u_run
+			local v1 = arg1.last_position or "Closed"
+			local v2 = arg1.door_position or "Closed"
+			if v_u1.double_door and self.Name == "Left" then
+				v1 = v1 ~= "Closed" and (v1 == "Inward" and "Outward" or "Inward") or v1
+				if v2 ~= "Closed" then
+					if v2 == "Inward" then
+						v2 = "Outward"
+					else
+						v2 = "Inward"
+					end
+				end
+			end
+			local v_useblocks = self:FindFirstChild("UseBlocks")
+			if v_useblocks then
+				v_useblocks = self.UseBlocks.UseBlock
+			end
+			local v_workingparts = self.WorkingParts
+			local v_u_doorpart = v_workingparts.DoorPart
+			local v_doorparts = self.DoorParts
+			local v_u_animationcontroller = v_workingparts.AnimationController
+			local v_u_cframe = v_u_doorpart.CFrame
+			local v_previous_door_part_cframes = arg5.previous_door_part_cframes
+			if arg2:FindFirstChild("AnyoneCanOpenFromThisDirection") and arg2.AnyoneCanOpenFromThisDirection:FindFirstChild("SurfaceGui") then
+				arg2.AnyoneCanOpenFromThisDirection.SurfaceGui:Destroy()
+			end
+			local v_filter = v_u2.List.filter(self.DoorParts:GetDescendants(), function(arg1)
+				local v_basepart = arg1:IsA("BasePart")
+				if v_basepart then
+					v_basepart = arg1.CanCollide
+				end
+				return v_basepart
+			end)
+			for _, v3 in ipairs(v_filter) do
+				local v4
+				if v2 == "Closed" then
+					v4 = arg1.collidable ~= false
+				else
+					v4 = false
+				end
+				v3.CanCollide = v4
+			end
+			local v_u_clone = v_u_doorpart:Clone()
+			v_u_clone.Name = "IntermediaryDoorPart"
+			v_u_clone.Parent = self
+			if v_useblocks then
+				assert(v_useblocks and v_u_clone, "Missing part")
+				v_useblocks.Anchored = false
+				local v_weldconstraint = Instance.new("WeldConstraint")
+				v_weldconstraint.Part0 = v_useblocks
+				v_weldconstraint.Part1 = v_u_clone
+				v_weldconstraint.Parent = v_useblocks
+			end
+			for _, v5 in pairs(v_doorparts:GetDescendants()) do
+				if v5:IsA("BasePart") then
+					assert(v5 and v_u_clone, "Missing part")
+					v5.Anchored = false
+					local v_weldconstraint = Instance.new("WeldConstraint")
+					v_weldconstraint.Part0 = v5
+					v_weldconstraint.Part1 = v_u_clone
+					v_weldconstraint.Parent = v5
+				end
+			end
+			local v6 = (function()
+				-- upvalues: (copy) v_u_animationcontroller, (ref) v_u_animationmanager
+				local v1 = {}
+				for _, v2 in pairs({
+					"DoorOpenOutward",
+					"DoorOpenInward",
+					"DoorCloseOutward",
+					"DoorCloseInward",
+					"DoorIdleOutward",
+					"DoorIdleInward"
+				}) do
+					v1[v2] = v_u_animationcontroller:LoadAnimation(v_u_animationmanager.get_track(v2))
+				end
+				return v1
+			end)()
+			if v2 == "Closed" then
+				if arg4 then
+					(v1 ~= v2 and v6["DoorClose" .. v1] or v6.DoorCloseOutward):Play(0)
+				end
+			else
+				local v7 = v2 == "Inward" and v6.DoorOpenInward or v6.DoorOpenOutward
+				local v8 = v2 == "Inward" and v6.DoorIdleInward or v6.DoorIdleOutward
+				v8.Looped = true
+				v8.Priority = Enum.AnimationPriority.Idle
+				v7.Priority = Enum.AnimationPriority.Action
+				if arg4 then
+					v7:Play(0)
+				end
+				v8:Play(0)
+			end
+			if v_previous_door_part_cframes and v_previous_door_part_cframes[self.Name] then
+				v_u_clone.Anchored = true
+				v_u_clone.CFrame = v_previous_door_part_cframes[self.Name]
+				task.spawn(function()
+					-- upvalues: (copy) self, (copy) v_u_doorpart, (copy) v_u_cframe, (ref) v_u_run, (copy) v_u_clone
+					local v_clock = os.clock()
+					while os.clock() - v_clock < 0.5 do
+						if not (self.Parent and self:IsDescendantOf(workspace)) then
+							return
+						end
+						if v_u_doorpart.CFrame ~= v_u_cframe then
+							break
+						end
+						v_u_run.RenderStepped:Wait()
+					end
+					v_u_clone.Anchored = false
+					v_u_clone.CFrame = v_u_doorpart.CFrame
+					local v1 = v_u_clone
+					local v2 = v_u_doorpart
+					assert(v1 and v2, "Missing part")
+					v1.Anchored = false
+					local v_weldconstraint = Instance.new("WeldConstraint")
+					v_weldconstraint.Part0 = v1
+					v_weldconstraint.Part1 = v2
+					v_weldconstraint.Parent = v1
+				end)
+			else
+				assert(v_u_clone and v_u_doorpart, "Missing part")
+				v_u_clone.Anchored = false
+				local v_weldconstraint = Instance.new("WeldConstraint")
+				v_weldconstraint.Part0 = v_u_clone
+				v_weldconstraint.Part1 = v_u_doorpart
+				v_weldconstraint.Parent = v_u_clone
+			end
+		end)
+	end
+	return v_u1
+end
+function v_u4.CAULDRON(_)
+	-- upvalues: (copy) v_u_load, (copy) v_u_sharedconstants, (copy) v_u_tween
+	return {
+		["use_text"] = function(arg1)
+			local v1 = arg1.temp_state or "idle"
+			if v1 == "brewed" then
+				return "Take Potion"
+			end
+			if v1 == "idle" then
+				return "Brew Potion"
+			end
+		end,
+		["server_use"] = function(arg1, arg2, arg3)
+			-- upvalues: (ref) v_u_load, (ref) v_u_sharedconstants
+			arg2.temp_state = arg2.temp_state or "idle"
+			local v_datam = v_u_load("DataM")
+			local v_u_serverrouter = v_u_load("ServerRouter")
+			local v_u_inventorydb = v_u_load("InventoryDB")
+			local v_u1 = {
+				["bigheadcauldron"] = "big_head_potion",
+				["antigravcauldron"] = "nograv_potion",
+				["speedcauldron"] = "hyperspeed_potion"
+			}
+			local function v2(arg1)
+				local v_floor = math.floor(arg1 / 60)
+				local v_floor = math.floor((arg1 + 60) % 60)
+				if v_floor == 0 then
+					if v_floor == 1 then
+						return string.format("%d second", v_floor)
+					else
+						return string.format("%d seconds", v_floor)
+					end
+				elseif v_floor == 1 then
+					if v_floor == 0 then
+						return string.format("%d minute", v_floor)
+					elseif v_floor == 1 then
+						return string.format("%d minute and %d second", v_floor, v_floor)
+					else
+						return string.format("%d minute and %d seconds", v_floor, v_floor)
+					end
+				elseif v_floor == 0 then
+					return string.format("%d minutes", v_floor)
+				elseif v_floor == 1 then
+					return string.format("%d minutes and %d second", v_floor, v_floor)
+				else
+					return string.format("%d minutes and %d seconds", v_floor, v_floor)
+				end
+			end
+			local v3 = v_u_sharedconstants.cauldron_brew_times[arg2.id]
+			if arg2.temp_state == "idle" then
+				arg2.temp_state = "brewing"
+				v_u_serverrouter.get("MsgAPI/HintSent"):FireClient(arg1, {
+					["text"] = string.format("Brewing the %s will take %s...", v_u_inventorydb.food[v_u1[arg2.id]].name, v2(v3)),
+					["length"] = 5
+				})
+				delay(v3, function()
+					-- upvalues: (copy) arg2, (copy) v_u_serverrouter, (copy) arg1, (copy) v_u_inventorydb, (copy) v_u1, (copy) arg3
+					arg2.temp_state = "brewed"
+					v_u_serverrouter.get("MsgAPI/HintSent"):FireClient(arg1, {
+						["text"] = string.format("Your %s has finished brewing!", v_u_inventorydb.food[v_u1[arg2.id]].name),
+						["length"] = 5
+					})
+					arg3()
+				end)
+				return
+			elseif arg2.temp_state == "brewing" then
+				v_u_serverrouter.get("MsgAPI/HintSent"):FireClient(arg1, {
+					["text"] = "This potion is still brewing...",
+					["length"] = 5
+				})
+			elseif arg2.temp_state == "brewed" then
+				arg2.temp_state = "idle"
+				local v_id = arg2.id
+				if v_id == "bigheadcauldron" then
+					local v_get_store = v_datam.get_store(arg1)
+					local v_inventory = v_get_store:get("inventory")
+					v_get_store:get("equip_manager"):equip((v_inventory:add_item(v_u_inventorydb.food.big_head_potion)))
+					return
+				end
+				if v_id == "antigravcauldron" then
+					local v_get_store = v_datam.get_store(arg1)
+					local v_inventory = v_get_store:get("inventory")
+					v_get_store:get("equip_manager"):equip((v_inventory:add_item(v_u_inventorydb.food.nograv_potion)))
+					return
+				end
+				if v_id == "speedcauldron" then
+					local v_get_store = v_datam.get_store(arg1)
+					local v_inventory = v_get_store:get("inventory")
+					v_get_store:get("equip_manager"):equip((v_inventory:add_item(v_u_inventorydb.food.hyperspeed_potion)))
+				end
+			end
+		end,
+		["render"] = function(arg1, arg2)
+			-- upvalues: (ref) v_u_tween
+			local v_u_temp_state = arg1.temp_state
+			local function v1(arg1, arg2)
+				local v_clamp = math.clamp(arg1.r + (255 - arg1.r) * arg2, 0, 255)
+				local v_clamp = math.clamp(arg1.g + (255 - arg1.g) * arg2, 0, 255)
+				local v_clamp = math.clamp(arg1.b + (255 - arg1.b) * arg2, 0, 255)
+				return Color3.fromRGB(v_clamp, v_clamp, v_clamp)
+			end
+			local v_billboardgui = arg2.Msg.BillboardGui
+			local v_u_main = arg2.Main
+			arg2.ParticlePart.Bubbles.Enabled = v_u_temp_state == "brewed"
+			if v_u_temp_state == "brewing" then
+				local v_u_color = v_u_main.Color
+				local v_u2 = v1(v_u_color, 0.8)
+				spawn(function()
+					-- upvalues: (copy) arg2, (copy) v_u_temp_state, (ref) v_u_tween, (copy) v_u_main, (copy) v_u2, (copy) v_u_color
+					while arg2.Parent and v_u_temp_state == "brewing" do
+						v_u_tween:Create(v_u_main, TweenInfo.new(1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 1, true), {
+							["Color"] = v_u2
+						}):Play()
+						wait(2)
+						v_u_main.Color = v_u_color
+					end
+					if arg2.Parent then
+						v_u_tween:Create(v_u_main, TweenInfo.new(1), {
+							["Color"] = v_u_color
+						}):Play()
+					end
+				end)
+				v_billboardgui.Enabled = true
+			end
+		end
+	}
+end
+function v_u4.CHECK_FURNITURE_STATE_FOR_ROLEPLAY_REQUIREMENTS(arg1, _, _)
+	if arg1.building_id ~= nil or arg1.role_id ~= nil then
+		return {
+			["building_id"] = arg1.building_id,
+			["role_id"] = arg1.role_id,
+			["navigation_preferred_role_id"] = arg1.navigation_preferred_role_id
+		}
+	end
+end
+function v_u4.TOGGLEABLE(self)
+	-- upvalues: (copy) v_u_animationmanager, (copy) v_u_load, (copy) v_u4
+	return {
+		["use_text"] = function(arg1)
+			return arg1.on and "Turn Off" or "Turn On"
+		end,
+		["use_permissions"] = "FAMILY",
+		["init"] = function(arg1)
+			if arg1.on == nil then
+				arg1.on = true
+			end
+		end,
+		["server_use"] = function(_, arg2)
+			arg2.on = not arg2.on
+		end,
+		["post_render"] = function(arg1, arg2)
+			-- upvalues: (copy) self, (ref) v_u_animationmanager, (ref) v_u_load
+			local v_on = arg1.on
+			if self == "discoball" then
+				if v_on then
+					arg2.AnimationController:LoadAnimation(v_u_animationmanager.get_track("DiscoballSpin")):Play()
+				else
+					for _, v1 in pairs(arg2:GetChildren()) do
+						if v1.Name == "EnhancedCone" then
+							v1.Transparency = 1
+						end
+					end
+				end
+			else
+				if self == "funiture_2025_fairy_bat_dragon_music_box" and v_on then
+					arg2.AnimationController:LoadAnimation(v_u_animationmanager.get_track("FUNiture2025FairyBatDragonMusicBoxSpin")):Play()
+					v_u_load("SoundPlayer").FX:loop(({ "FUNiture2025FairyBatDragonMusicBoxMusic1", "FUNiture2025FairyBatDragonMusicBoxMusic2" })[Random.new():NextInteger(1, 2)], arg2.PrimaryPart)
+				end
+				return
+			end
+		end,
+		["roleplay_role_requirements"] = v_u4.CHECK_FURNITURE_STATE_FOR_ROLEPLAY_REQUIREMENTS
+	}
+end
+function v_u4.TOGGLEABLE_EFFECTS(arg1)
+	-- upvalues: (copy) v_u4
+	local v_toggleable = v_u4.TOGGLEABLE(arg1)
+	function v_toggleable.render(arg1, arg2)
+		local v_on = arg1.on
+		for _, v1 in pairs(arg2:GetDescendants()) do
+			if v1:IsA("ParticleEmitter") or v1:IsA("Beam") then
+				v1.Enabled = v_on == true
+			elseif v1:IsA("Sound") then
+				if v_on then
+					v1:Play()
+				else
+					v1:Stop()
+				end
+			end
+		end
+	end
+	return v_toggleable
+end
+function v_u4.LIGHT(arg1, arg2)
+	-- upvalues: (copy) v_u4
+	local v_u1 = arg2 or {}
+	local v_toggleable = v_u4.TOGGLEABLE(arg1)
+	function v_toggleable.render(arg1, arg2)
+		-- upvalues: (ref) v_u1
+		local v_on = arg1.on
+		for _, v1 in pairs(arg2:GetChildren()) do
+			if v1.Name == "LightPart" or v1:GetAttribute("LightPart") == true then
+				local v_light = v1:FindFirstChildWhichIsA("Light", true)
+				if v_light then
+					v_light.Enabled = v_on == true
+				end
+				if v_on then
+					v1.Material = "Neon"
+					if not v_u1.keep_reflectance then
+						v1.Reflectance = 0
+					end
+				else
+					if not v_u1.keep_color then
+						v1.Color = Color3.fromRGB(27, 42, 53)
+					end
+					v1.Material = "SmoothPlastic"
+					if not v_u1.keep_reflectance then
+						v1.Reflectance = 0.15
+					end
+				end
+			end
+		end
+	end
+	return v_toggleable
+end
+function v_u4.LIGHT_WITH_PARTICLES(arg1)
+	-- upvalues: (copy) v_u4
+	local v_light = v_u4.LIGHT(arg1)
+	local v_u_render = v_light.render
+	function v_light.render(arg1, arg2)
+		-- upvalues: (copy) v_u_render
+		v_u_render(arg1, arg2)
+		for _, v1 in pairs(arg2:GetDescendants()) do
+			if v1:IsA("ParticleEmitter") then
+				v1.Enabled = arg1.on
+			end
+		end
+	end
+	return v_light
+end
+local v_u5 = {
+	["on"] = {
+		["BasePart"] = function(arg1, arg2)
+			arg1.Color = arg2
+		end,
+		["ParticleEmitter"] = function(arg1, arg2)
+			arg1.Color = ColorSequence.new(arg2)
+		end,
+		["Light"] = function(arg1, arg2)
+			arg1.Color = arg2
+		end
+	},
+	["off"] = {
+		["BasePart"] = function(arg1)
+			arg1.Color = Color3.fromRGB(27, 42, 53)
+			arg1.Material = "SmoothPlastic"
+			arg1.Reflectance = 0.15
+		end,
+		["ParticleEmitter"] = function(arg1)
+			arg1.Transparency = NumberSequence.new(1)
+		end,
+		["Light"] = function(arg1)
+			arg1.Brightness = 0
+		end
+	}
+}
+function v_u4.COLORABLE_LIGHT(arg1, arg2)
+	-- upvalues: (copy) v_u4, (copy) v_u5
+	local v_u1 = arg2 or {}
+	local v_toggleable = v_u4.TOGGLEABLE(arg1)
+	function v_toggleable.render(arg1, arg2)
+		-- upvalues: (ref) v_u1, (ref) v_u5
+		local v1 = arg1.colors and arg1.colors[1] or v_u1.default_color
+		local v2 = arg1.on == true and v_u5.on or v_u5.off
+		for _, v3 in ipairs(arg2:GetDescendants()) do
+			if v3.Name == "Colorable" then
+				for v4, v5 in pairs(v2) do
+					if v3:IsA(v4) then
+						v5(v3, v1)
+						break
+					end
+				end
+			end
+		end
+	end
+	v_toggleable.available_colors = v_u1.available_colors
+	return v_toggleable
+end
+function v_u4.SCREEN(arg1, arg2)
+	-- upvalues: (copy) v_u4
+	local v_u1 = arg2 or {}
+	local v_toggleable = v_u4.TOGGLEABLE(arg1)
+	function v_toggleable.render(arg1, arg2)
+		-- upvalues: (ref) v_u1
+		local v_on = arg1.on
+		local v1 = {}
+		if arg2:FindFirstChild("Screen") then
+			table.insert(v1, arg2.Screen)
+		end
+		if arg2:FindFirstChild("Screens") then
+			for _, v2 in arg2.Screens:GetChildren() do
+				if v2:IsA("BasePart") then
+					table.insert(v1, v2)
+				end
+			end
+		end
+		if v_on then
+			for _, v3 in v1 do
+				v3.Color = v_u1.on_color or Color3.fromRGB(85, 161, 202)
+			end
+		else
+			for _, v4 in v1 do
+				local v_light = v4:FindFirstChildWhichIsA("Light")
+				if v_light then
+					v_light.Enabled = false
+				end
+			end
+		end
+	end
+	return v_toggleable
+end
+function v_u4.FOGMACHINE(arg1)
+	-- upvalues: (copy) v_u4
+	local v_toggleable = v_u4.TOGGLEABLE(arg1)
+	function v_toggleable.render(arg1, arg2)
+		local v_on = arg1.on
+		if arg2:FindFirstChild("FogPart") then
+			local v_smoke = arg2.FogPart:FindFirstChild("Smoke")
+			v_smoke.Color = ColorSequence.new(arg1.colors and arg1.colors[1] or Color3.fromRGB(255, 247, 0))
+			v_smoke.Enabled = v_on == true
+		end
+	end
+	return v_toggleable
+end
+function v_u4.FIREPLACE(arg1)
+	-- upvalues: (copy) v_u4
+	local v_toggleable = v_u4.TOGGLEABLE(arg1)
+	function v_toggleable.render(arg1, arg2)
+		local v_on = arg1.on
+		if arg2:FindFirstChild("FirePart") then
+			for _, v1 in pairs(arg2.FirePart:GetChildren()) do
+				v1.Enabled = v_on == true
+			end
+			if arg2.FirePart.Material == Enum.Material.Neon and not v_on then
+				arg2.FirePart.Transparency = 1
+			end
+		end
+	end
+	return v_toggleable
+end
+function v_u4.TV_SCREEN(arg1)
+	-- upvalues: (copy) v_u4, (copy) v_u_new, (copy) v_u_tween
+	local v_toggleable = v_u4.TOGGLEABLE(arg1)
+	function v_toggleable.render(arg1, arg2)
+		-- upvalues: (ref) v_u_new, (ref) v_u_tween
+		local v_on = arg1.on
+		local v1 = {}
+		if arg2:FindFirstChild("Screen") then
+			table.insert(v1, arg2.Screen)
+		end
+		if arg2:FindFirstChild("Screens") then
+			for _, v2 in arg2.Screens:GetChildren() do
+				if v2:IsA("BasePart") then
+					table.insert(v1, v2)
+				end
+			end
+		end
+		if v_on then
+			for _, v_u3 in v1 do
+				spawn(function()
+					-- upvalues: (copy) v_u3, (ref) v_u_new, (ref) v_u_tween, (copy) arg2
+					v_u3.Material = Enum.Material.Neon
+					v_u3.Reflectance = 0
+					v_u3.Transparency = 0
+					v_u3.Color = Color3.fromHSV(v_u_new:NextNumber(), v_u_new:NextNumber(), 0.8823529411764706)
+					repeat
+						local v_create = v_u_tween:Create(v_u3, TweenInfo.new(v_u_new:NextInteger(10, 15), Enum.EasingStyle.Linear), {
+							["Color"] = Color3.fromHSV(v_u_new:NextNumber(), v_u_new:NextNumber(), 0.8823529411764706)
+						})
+						v_create:Play()
+						v_create.Completed:Wait()
+					until arg2 == nil or arg2.Parent == nil
+				end)
+			end
+		else
+			for _, v4 in v1 do
+				local v_light = v4:FindFirstChildWhichIsA("Light")
+				if v_light then
+					v_light.Enabled = false
+				end
+			end
+		end
+	end
+	return v_toggleable
+end
+function v_u4.DRAWING_BOARD(arg1, arg2)
+	-- upvalues: (copy) v_u_players, (copy) v_u_load, (copy) v_u1
+	local v_u1 = arg1 or ""
+	local v_u2 = arg2 or 80
+	return {
+		["use_text"] = "Change Text",
+		["init"] = function(arg1, arg2, arg3)
+			-- upvalues: (ref) v_u_players
+			arg3.player_removing = v_u_players.PlayerRemoving:Connect(function(arg1)
+				-- upvalues: (copy) arg1, (copy) arg2
+				if arg1.Name == arg1.author_name then
+					arg1.text = nil
+					arg1.author_name = nil
+					arg2()
+				end
+			end)
+		end,
+		["server_furniture_deactivated"] = function(arg1)
+			arg1.player_removing:Disconnect()
+		end,
+		["client_get_data_for_server_use"] = function(arg1, _, _)
+			-- upvalues: (ref) v_u_load, (ref) v_u2
+			local v_uimanager = v_u_load("UIManager")
+			local v_paragraph_dialog, v1 = v_uimanager.apps.DialogApp:paragraph_dialog({
+				["left"] = "Cancel",
+				["right"] = "Save",
+				["existing_text"] = arg1.text,
+				["max_length"] = v_u2,
+				["use_utf8_length"] = true
+			})
+			if v_paragraph_dialog == "Save" then
+				return v1
+			end
+		end,
+		["server_use"] = function(arg1, arg2, _, arg4, arg5)
+			-- upvalues: (ref) v_u1, (ref) v_u2
+			if typeof(arg4) == "string" then
+				local v_sanitize_and_check_length, v1 = v_u1.sanitize_and_check_length(arg4, {
+					["limit_graphemes"] = v_u2
+				})
+				if v_sanitize_and_check_length then
+					arg2.text = game:GetService("TextService"):FilterStringAsync(v1, arg1.UserId):GetNonChatStringForBroadcastAsync()
+					if arg1 ~= arg5 then
+						arg2.author_name = arg1.Name
+					end
+				end
+			else
+				return
+			end
+		end,
+		["render"] = function(arg1, arg2)
+			-- upvalues: (ref) v_u1, (ref) v_u_load
+			local v_author_name = arg1.author_name
+			local v_textlabel = arg2.Board.SurfaceGui.TextLabel
+			arg2.Board.SurfaceGui.AutoLocalize = false
+			v_textlabel.Text = arg1.text or v_u1
+			if v_author_name then
+				v_textlabel.Size = v_textlabel.Size - UDim2.fromOffset(0, 32)
+				local v_frame = Instance.new("Frame")
+				v_frame.BackgroundTransparency = 1
+				v_frame.Size = UDim2.fromScale(1, 1)
+				v_frame.ZIndex = 256
+				v_frame.Parent = arg2.Board.SurfaceGui
+				local v_uilistlayout = Instance.new("UIListLayout")
+				v_uilistlayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
+				v_uilistlayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
+				v_uilistlayout.FillDirection = Enum.FillDirection.Horizontal
+				v_uilistlayout.SortOrder = Enum.SortOrder.LayoutOrder
+				v_uilistlayout.Padding = UDim.new(0, 4)
+				v_uilistlayout.Parent = v_frame
+				local v_textbutton = Instance.new("TextButton")
+				v_textbutton.BackgroundColor3 = Color3.new(1, 0, 0)
+				v_textbutton.TextColor3 = Color3.new(1, 1, 1)
+				v_textbutton.Size = UDim2.fromOffset(96, 32)
+				v_textbutton.LayoutOrder = 1
+				v_textbutton.Font = Enum.Font.GothamBold
+				v_textbutton.Text = "Report"
+				v_textbutton.TextSize = 20
+				v_textbutton.Activated:Connect(function()
+					-- upvalues: (ref) v_u_load
+					v_u_load("UIManager").apps.DialogApp:dialog({
+						["text"] = "Report bad content on this board using the Roblox menu!",
+						["button"] = "Okay"
+					})
+				end)
+				v_textbutton.Parent = v_frame
+				local v_uicorner = Instance.new("UICorner")
+				v_uicorner.CornerRadius = UDim.new(0, 4)
+				v_uicorner.Parent = v_textbutton
+				local v_textlabel = Instance.new("TextLabel")
+				for _, v1 in { "TextColor3", "TextStrokeColor3", "TextStrokeTransparency" } do
+					v_textlabel[v1] = v_textlabel[v1]
+				end
+				v_textlabel.BackgroundTransparency = 1
+				v_textlabel.AutoLocalize = false
+				v_textlabel.Text = string.format("@%s", v_author_name)
+				v_textlabel.Font = Enum.Font.Gotham
+				v_textlabel.TextSize = 20
+				v_textlabel.Size = UDim2.fromOffset(256, 32)
+				v_textlabel.LayoutOrder = 0
+				v_textlabel.TextXAlignment = Enum.TextXAlignment.Right
+				v_textlabel.Parent = v_frame
+			end
+		end
+	}
+end
+function v_u4.TELEPORTER(arg1, arg2)
+	-- upvalues: (copy) v_u_load
+	return {
+		["use_text"] = "Tele to Sky Castle",
+		["use_permissions"] = "EVERYONE",
+		["client_use"] = function()
+			-- upvalues: (ref) v_u_load, (copy) arg1, (copy) arg2
+			local v_uimanager = v_u_load("UIManager")
+			local v_interiorsm = v_u_load("InteriorsM")
+			v_uimanager.apps.TransitionsApp:transition({
+				["length"] = 0.5,
+				["start_transparency"] = 1,
+				["end_transparency"] = 0,
+				["color"] = Color3.new(1, 1, 1)
+			})
+			if game.Players.LocalPlayer.Character.Humanoid.Sit then
+				game.Players.LocalPlayer.Character.Humanoid.Jump = true
+				wait(0.1)
+			end
+			v_interiorsm.enter(arg1, arg2, {
+				["studs_ahead_of_door"] = 6
+			})
+			v_uimanager.apps.TransitionsApp:transition({
+				["length"] = 0.5,
+				["start_transparency"] = 0,
+				["end_transparency"] = 1,
+				["color"] = Color3.new(1, 1, 1)
+			})
+		end
+	}
+end
+function v_u4.EXAMINABLE(self)
+	-- upvalues: (copy) v_u_load
+	return {
+		["use_text"] = "Examine",
+		["use_permissions"] = "EVERYONE",
+		["client_use"] = function()
+			-- upvalues: (ref) v_u_load, (copy) self
+			v_u_load("UIManager").apps.HintApp:hint({
+				["text"] = self,
+				["overridable"] = true,
+				["yields"] = false
+			})
+		end
+	}
+end
+local v_u6 = false
+local v_u7 = nil
+local v_u8 = nil
+v_u4.MAGICALSHARD = {
+	["use_text"] = function()
+		-- upvalues: (ref) v_u6
+		return v_u6 and "Deactivate" or "Activate"
+	end,
+	["use_permissions"] = "EVERYONE",
+	["client_use"] = function()
+		-- upvalues: (ref) v_u8, (copy) v_u_load, (ref) v_u6, (ref) v_u7
+		v_u8 = v_u8 or v_u_load("TimerAction").new()
+		local v_u_uimanager = v_u_load("UIManager")
+		if v_u6 then
+			v_u6 = false
+			workspace.Gravity = v_u7
+			spawn(function()
+				-- upvalues: (copy) v_u_uimanager
+				v_u_uimanager.apps.HintApp:hint({
+					["overridable"] = true,
+					["text"] = "The Shard\'s effects wore off",
+					["length"] = 5
+				})
+			end)
+		else
+			v_u6 = true
+			v_u7 = workspace.Gravity
+			workspace.Gravity = 90
+			spawn(function()
+				-- upvalues: (copy) v_u_uimanager
+				v_u_uimanager.apps.HintApp:hint({
+					["overridable"] = true,
+					["text"] = "The Shard\'s magical powers make you light as a feather!",
+					["length"] = 7
+				})
+			end)
+			v_u8:restart(120, function()
+				-- upvalues: (ref) v_u6, (ref) v_u7, (copy) v_u_uimanager
+				v_u6 = false
+				workspace.Gravity = v_u7
+				spawn(function()
+					-- upvalues: (ref) v_u_uimanager
+					v_u_uimanager.apps.HintApp:hint({
+						["overridable"] = true,
+						["text"] = "The Shard\'s effects wore off",
+						["length"] = 5
+					})
+				end)
+			end)
+		end
+	end
+}
+v_u4.TENT = {
+	["use_text"] = function(arg1)
+		return arg1.open and "Close tent" or "Open tent"
+	end,
+	["use_permissions"] = "EVERYONE",
+	["init"] = function(arg1)
+		if arg1.open == nil then
+			arg1.open = true
+		end
+	end,
+	["server_use"] = function(_, arg2, _)
+		arg2.open = not arg2.open
+	end,
+	["render"] = function(arg1, arg2)
+		for _, v1 in pairs(arg2.TentOpenParts:GetChildren()) do
+			v1.Transparency = arg1.open and 1 or 0
+		end
+	end
+}
+v_u4.DANCE_FLOOR = {
+	["render"] = function(_, arg2)
+		spawn(function()
+			-- upvalues: (copy) arg2
+			while true do
+				for _, v1 in pairs(arg2.ChangingColors:GetChildren()) do
+					v1.Color = Color3.fromHSV(math.random(0, 359) / 360, 0.5686274509803921, 0.6666666666666666)
+				end
+				wait(1)
+				if arg2 == nil or arg2.Parent == nil then
+					return
+				end
+			end
+		end)
+	end
+}
+function v_u4.TRADE_HISTORY_NPC(arg1, arg2)
+	-- upvalues: (copy) v_u_npcdb, (copy) v_u_npchelper, (copy) v_u_load
+	local v_u1 = v_u_npcdb[arg1]
+	local v_npc, v_u2 = v_u_npchelper.NPC(v_u1, arg2)
+	function v_npc.client_use()
+		-- upvalues: (ref) v_u_load, (ref) v_u1, (ref) v_u_npcdb, (copy) v_u2
+		if v_u_load("TradeLicenseHelper").player_has_trade_license() then
+			v_u1 = v_u_npcdb.agent_lily_has_license
+		end
+		v_u2.play_focused_dialog(v_u1.dialogs[1])
+	end
+	return v_npc
+end
+function v_u4.LICENSE_TEST_INFORMATION_NPC(arg1, arg2)
+	-- upvalues: (copy) v_u_npcdb, (copy) v_u_npchelper, (copy) v_u_load
+	local v_u1 = v_u_npcdb[arg1]
+	local v_npc, v_u2 = v_u_npchelper.NPC(v_u1, arg2)
+	function v_npc.client_use()
+		-- upvalues: (ref) v_u_load, (ref) v_u1, (ref) v_u_npcdb, (copy) v_u2
+		v_u_load("RouterClient").get("SettingsAPI/SetBooleanFlag"):FireServer("has_talked_to_trade_quest_npc", true)
+		if v_u_load("TradeLicenseHelper").player_has_trade_license() then
+			v_u1 = v_u_npcdb.agent_jake_has_license
+		end
+		v_u2.play_focused_dialog(v_u1.dialogs[1])
+	end
+	return v_npc
+end
+function v_u4.BEGIN_LICENSE_TEST_NPC(arg1, arg2)
+	-- upvalues: (copy) v_u_npcdb, (copy) v_u_npchelper, (copy) v_u_load
+	local v_u1 = v_u_npcdb[arg1]
+	local v_npc, v_u2 = v_u_npchelper.NPC(v_u1, arg2)
+	local v_u_render = v_npc.render
+	function v_npc.client_use()
+		-- upvalues: (ref) v_u_load, (copy) v_u2, (copy) v_u1
+		local v_uimanager = v_u_load("UIManager")
+		local v_routerclient = v_u_load("RouterClient")
+		v_u2.play_focused_dialog(v_u1.dialogs[1])
+		if v_uimanager.apps.DialogApp:dialog({
+			["text"] = "Begin the Trade License test?",
+			["left"] = "No",
+			["right"] = "Yes"
+		}) == "Yes" then
+			v_routerclient.get("TradeAPI/BeginQuiz"):FireServer()
+		end
+	end
+	function v_npc.render(arg1, arg2, arg3, arg4, arg5)
+		-- upvalues: (ref) v_u_load, (copy) v_u_render
+		v_u_load("TradeLicenseClient").set_trade_license_agent_model(arg2)
+		v_u_render(arg1, arg2, arg3, arg4, arg5)
+	end
+	return v_npc
+end
+function v_u4.GAMEPASS_PET(arg1, arg2)
+	-- upvalues: (copy) v_u_npchelper, (copy) v_u_load
+	local v_npc_simple = v_u_npchelper.NPC_SIMPLE(arg1, arg2)
+	v_npc_simple.use_text = "Unlock"
+	function v_npc_simple.client_use()
+		-- upvalues: (ref) v_u_load, (copy) arg2, (copy) arg1
+		v_u_load("UIManager").apps.DialogApp:dialog({
+			["product_id"] = arg2.gamepass_id or arg1,
+			["dialog_type"] = "RobuxProductDialog"
+		})
+	end
+	return v_npc_simple
+end
+function v_u4.IDLE_PET(arg1, arg2)
+	-- upvalues: (copy) v_u_npchelper
+	local v_npc_simple = v_u_npchelper.NPC_SIMPLE(arg1, arg2)
+	v_npc_simple.use_text = nil
+	v_npc_simple.client_use = nil
+	return v_npc_simple
+end
+function v_u4.CURRENCY_PET(arg1, arg2)
+	-- upvalues: (copy) v_u_load, (copy) v_u_npchelper
+	local v_u1 = v_u_load("InventoryDB").pets[arg1]
+	if v_u1.cost ~= nil then
+		local v_npc_simple = v_u_npchelper.NPC_SIMPLE(arg1, arg2)
+		function v_npc_simple.use_text()
+			-- upvalues: (ref) v_u_load, (copy) v_u1
+			return v_u_load("ShopM").get_interaction_text(v_u1)
+		end
+		function v_npc_simple.client_use()
+			-- upvalues: (ref) v_u_load, (copy) arg1
+			v_u_load("ShopM").buy_item(arg1, {
+				["category"] = "pets",
+				["id"] = arg1
+			})
+		end
+		return v_npc_simple
+	end
+end
+function v_u4.DOCTOR(arg1)
+	-- upvalues: (copy) v_u_npcdb, (copy) v_u_npchelper, (copy) v_u_load
+	local v_npc, v_u1 = v_u_npchelper.NPC(v_u_npcdb[arg1])
+	v_npc.dont_automatically_mark_furniture_change_after_use = true
+	function v_npc.client_use() end
+	function v_npc.client_get_data_for_server_use(_, _, _)
+		-- upvalues: (ref) v_u_load, (copy) v_u1
+		local v_routerclient = v_u_load("RouterClient")
+		local v_u_uimanager = v_u_load("UIManager")
+		local v_u1 = false
+		v_u1.take_focus({}, function(arg1)
+			-- upvalues: (ref) v_u1, (copy) v_u_uimanager
+			local v1 = {
+				["dialog"] = {
+					{
+						["text"] = ("It\'s nice to see you again, %s!"):format(game.Players.LocalPlayer.Name),
+						["length"] = 2
+					}
+				}
+			}
+			arg1:play_speech(v1):expect()
+			v_u1 = v_u_uimanager.apps.DialogApp:dialog({
+				["text"] = "Ask Doctor Heart to heal your family?",
+				["left"] = "No",
+				["right"] = "Yes"
+			})
+			local v2 = {
+				["dialog"] = {
+					{
+						["text"] = "Come back if you ever feel sick!",
+						["length"] = 1.5
+					}
+				}
+			}
+			arg1:play_speech(v2):expect()
+		end)
+		v_routerclient.get("AchievementsAPI/CompleteAchievement"):FireServer("talk_to_the_doctor")
+		local v2
+		if v_u1 == "Yes" then
+			v2 = v_u1
+		else
+			v2 = nil
+		end
+		return v2
+	end
+	function v_npc.server_use(_, _, _, _, _, arg6)
+		-- upvalues: (ref) v_u_load
+		local v_u1 = v_u_load("new:AilmentsServer")
+		local v_u_characterwrapper = v_u_load("CharacterWrapper")
+		local v_serverrouter = v_u_load("ServerRouter")
+		local v2 = v_u_load("new:StreamingHelper")
+		local v3 = arg6 and arg6:FindFirstChild("HumanoidRootPart")
+		if v3 then
+			v3 = arg6.HumanoidRootPart.Position
+		end
+		if v3 then
+			local v4 = {}
+			for _, v5 in game.Players:GetPlayers() do
+				local v6 = v5.Character and v5.Character:FindFirstChild("HumanoidRootPart")
+				if v6 then
+					v6 = v5.Character.HumanoidRootPart.Position
+				end
+				if v6 and (v6 - v3).magnitude < 25 then
+					table.insert(v4, v5)
+				end
+			end
+			local v_u7 = {}
+			for _, v8 in v_u_characterwrapper.get_all_char_wrappers() do
+				local v_char = v8.char
+				if v_char then
+					v_char = v8.char:FindFirstChild("HumanoidRootPart")
+				end
+				if v_char and (v_char.Position - v3).magnitude < 25 then
+					table.insert(v_u7, v8.char)
+				end
+			end
+			for _, v9 in v4 do
+				v_serverrouter.get("AilmentsAPI/ShowHealingEffect"):FireClient(v9, v2.as_id_table(v_u7))
+			end
+			task.delay(3, function()
+				-- upvalues: (copy) v_u7, (copy) v_u_characterwrapper, (copy) v_u1
+				for _, v1 in v_u7 do
+					local v_get = v_u_characterwrapper.get(v1)
+					if v_get then
+						v_u1.add_progress(v_get, "sick", 1)
+					end
+				end
+			end)
+		end
+	end
+	return v_npc
+end
+function v_u4.PET_TRAINER(arg1)
+	-- upvalues: (copy) v_u_npcdb, (copy) v_u_npchelper, (copy) v_u_load, (copy) v_u_equippedpets
+	local v_npc, v_u1 = v_u_npchelper.NPC(v_u_npcdb[arg1])
+	function v_npc.client_use(_, _, arg3)
+		-- upvalues: (ref) v_u_load, (ref) v_u_equippedpets, (copy) v_u1
+		local v_u_uimanager = v_u_load("UIManager")
+		local v_u_clientdata = v_u_load("ClientData")
+		local v_inventorydb = v_u_load("InventoryDB")
+		local v_u_pettrickparser = v_u_load("PetTrickParser")
+		local v_u_petentityhelper = v_u_load("PetEntityHelper")
+		local v_petentitymanager = v_u_load("PetEntityManager")
+		local v_u_statemanagerclient = v_u_load("StateManagerClient")
+		local v_u_petreactionname = v_u_load("PetReactionName")
+		local v_u_choose_wrapper = v_u_equippedpets.choose_wrapper()
+		local v_u1
+		if v_u_choose_wrapper then
+			v_u1 = v_u_choose_wrapper.pet_id
+		else
+			v_u1 = v_u_choose_wrapper
+		end
+		if v_u1 then
+			v_u1 = v_inventorydb.pets[v_u1]
+		end
+		local v_u2
+		if v_u_choose_wrapper then
+			v_u2 = v_petentitymanager.get_pet_entity(v_u_choose_wrapper.char) or nil
+		else
+			v_u2 = nil
+		end
+		if v_u2 or #v_u_equippedpets.get_my_equipped() <= 0 then
+			local v_u_head = arg3.NPC.Head
+			v_u1.take_focus({}, function(arg1)
+				-- upvalues: (copy) v_u1, (copy) v_u_statemanagerclient, (copy) v_u_clientdata, (copy) v_u_choose_wrapper, (copy) v_u_pettrickparser, (copy) v_u_uimanager, (copy) v_u_petentityhelper, (copy) v_u2, (copy) v_u_petreactionname, (copy) v_u_head, (copy) arg3
+				if v_u1 then
+					if v_u1.is_doll then
+						arg1:play_speech({
+							["dialog"] = {
+								{
+									["text"] = "G\'day mate, want me to train your creature...",
+									["length"] = 3.5
+								},
+								{
+									["text"] = "Oh wait that\'s a doll. Nevermind, comeback when you have a pet with ya.",
+									["length"] = 4.5
+								}
+							}
+						}):expect()
+						return
+					elseif v_u1.is_egg then
+						arg1:play_speech({
+							["dialog"] = {
+								{
+									["text"] = "G\'day mate, come back when your egg has hatched!",
+									["length"] = 4
+								}
+							}
+						}):expect()
+					else
+						local v1 = false
+						local v2 = {}
+						local v3 = {
+							{
+								["text"] = ("G\'day mate, want me to train your %s?"):format(v_u1.name),
+								["length"] = 2.5
+							}
+						}
+						if v_u_choose_wrapper.pet_trick_level >= #v_u1.tricks then
+							table.insert(v3, {
+								["text"] = ("Looks like your %s already knows every trick in the book!"):format(v_u1.name),
+								["length"] = 3.5
+							})
+						else
+							v2 = v_u_pettrickparser.get_learnable_tricks(v_u1.tricks, v_u_choose_wrapper.pet_trick_level, v_u_choose_wrapper.pet_progression.age, v_u_choose_wrapper.neon)
+							if #v2 == 0 then
+								table.insert(v3, {
+									["text"] = ("Well mate, I wanna train your %s..."):format(v_u1.name),
+									["length"] = 2.5
+								})
+								table.insert(v3, {
+									["text"] = "But it\'s just too young to learn any more.",
+									["length"] = 2.5
+								})
+								table.insert(v3, {
+									["text"] = "Come back again when it ain\'t so little.",
+									["length"] = 2.5
+								})
+							else
+								v1 = true
+							end
+						end
+						arg1:play_speech({
+							["dialog"] = v3
+						}):expect()
+						if v1 and v_u_uimanager.apps.DialogApp:dialog({
+							["text"] = "Ask Pet Trainer to teach your pet new tricks?",
+							["left"] = "No",
+							["right"] = "Yes"
+						}) == "Yes" then
+							v_u_statemanagerclient.exit_seat_states()
+							v_u_petentityhelper.stage_reaction(v_u2, {
+								["name"] = v_u_petreactionname.LearnTricksReaction,
+								["options"] = {
+									["head"] = v_u_head,
+									["learnable_tricks"] = v2,
+									["furniture_model"] = arg3,
+									["speech_bubble_options_func"] = function(arg1)
+										return {
+											["always_on_top"] = true,
+											["skippable_time"] = arg1,
+											["TextColor3"] = Color3.fromRGB(59, 0, 255)
+										}
+									end
+								}
+							})
+						end
+					end
+				elseif #v_u_statemanagerclient.get_chars_connected_to_me(v_u_clientdata.get("state_manager")) == 0 then
+					arg1:play_speech({
+						["dialog"] = {
+							{
+								["text"] = "I\'ll train even the most stubborn pets to do incredible tricks!",
+								["length"] = 3.5
+							},
+							{
+								["text"] = "So bring your pets next time!",
+								["length"] = 2.5
+							}
+						}
+					}):expect()
+				else
+					arg1:play_speech({
+						["dialog"] = {
+							{
+								["text"] = "G\'day mate, want me to train your creature...",
+								["length"] = 3.5
+							},
+							{
+								["text"] = "Oh wait that\'s a child. Nevermind, comeback when you have a pet with ya.",
+								["length"] = 4.5
+							}
+						}
+					}):expect()
+				end
+			end)
+		end
+	end
+	return v_npc
+end
+function v_u4.PET_PATH_ANIM(arg1)
+	-- upvalues: (copy) v_u_load, (copy) v_u_equippedpets, (copy) v_u_new
+	return {
+		["use_text"] = arg1,
+		["render"] = function(_, arg2, _)
+			-- upvalues: (ref) v_u_load
+			local v_collisionsclient = v_u_load("CollisionsClient")
+			for _, v1 in ipairs({ "Path", "SuccessPath", "FailPath" }) do
+				local v2 = arg2:FindFirstChild(v1)
+				if v2 then
+					for _, v3 in ipairs(v2:GetChildren()) do
+						if v3:IsA("BasePart") then
+							v3.Transparency = 1
+							v3.CanCollide = false
+						end
+					end
+				end
+			end
+			local v_collideswithdefaultgrouponly = arg2:FindFirstChild("CollidesWithDefaultGroupOnly")
+			if v_collideswithdefaultgrouponly then
+				v_collisionsclient.set_model_collision_group(v_collideswithdefaultgrouponly, "noncollide")
+			end
+		end,
+		["client_use"] = function(arg1, _, arg3)
+			-- upvalues: (ref) v_u_load, (ref) v_u_equippedpets, (ref) v_u_new
+			if arg1.in_use then
+				return
+			else
+				local v_u1 = v_u_load("package:Promise")
+				local v_u_petentitymanager = v_u_load("PetEntityManager")
+				local v_u_petentityhelper = v_u_load("PetEntityHelper")
+				local v_uimanager = v_u_load("UIManager")
+				local v_u_collisionsclient = v_u_load("CollisionsClient")
+				local v_u_routerclient = v_u_load("RouterClient")
+				local v_u_petperformancename = v_u_load("PetPerformanceName")
+				local v_petreactionname = v_u_load("PetReactionName")
+				local v_u_choose_wrapper = v_u_equippedpets.choose_wrapper()
+				local v_u2
+				if v_u_choose_wrapper then
+					v_u2 = v_u_choose_wrapper.char
+				else
+					v_u2 = v_u_choose_wrapper
+				end
+				if v_u2 then
+					if v_u_routerclient.get("PetAPI/StartPathAnim"):InvokeServer(true, v_u_choose_wrapper.pet_unique) then
+						local v3 = arg3:FindFirstChild("SuccessPath") or arg3:FindFirstChild("Path")
+						if v3 then
+							v_u_collisionsclient.set_model_collision_group(v_u2, "noncollide")
+							local v_failpath = arg3:FindFirstChild("FailPath")
+							if v_failpath then
+								if v_u_new:NextNumber() >= 1 / math.clamp(v_u_choose_wrapper.pet_progression.age + 2, 3, 10) then
+									v_failpath = v3
+								end
+							else
+								v_failpath = v3
+							end
+							local v_getchildren = v_failpath:GetChildren()
+							table.sort(v_getchildren, function(arg1, arg2)
+								return (tonumber(arg1.Name) or -1) < (tonumber(arg2.Name) or -1)
+							end)
+							local v4 = {}
+							for v5, v6 in ipairs(v_getchildren) do
+								local v_action = v6:FindFirstChild("Action")
+								local v_wait = v6:FindFirstChild("Wait")
+								local v_jumpheight = v6:FindFirstChild("JumpHeight")
+								local v7 = {
+									["position"] = v6.Position
+								}
+								if v_action then
+									v_action = v_action.Value
+								end
+								v7.action = v_action
+								if v_wait then
+									v_wait = v_wait.Value
+								end
+								v7.wait_time = v_wait
+								if v_jumpheight then
+									v_jumpheight = v_jumpheight.Value
+								end
+								v7.jump_height = v_jumpheight
+								v4[v5] = v7
+							end
+							local v_collisionsdisableonuse = arg3:FindFirstChild("CollisionsDisableOnUse")
+							local v_u8 = v_collisionsdisableonuse and v_collisionsdisableonuse:GetChildren() or {}
+							for _, v9 in ipairs(v_u8) do
+								v9.CanCollide = false
+							end
+							arg1.in_use = true
+							local function v_u10()
+								-- upvalues: (copy) arg1, (copy) v_u8, (copy) v_u_collisionsclient, (copy) v_u2, (copy) v_u_routerclient, (copy) v_u_choose_wrapper
+								if arg1.in_use then
+									arg1.in_use = false
+									for _, v1 in ipairs(v_u8) do
+										v1.CanCollide = true
+									end
+									v_u_collisionsclient.set_model_collision_group(v_u2, "pets")
+									v_u_routerclient.get("PetAPI/FinishPathAnim"):InvokeServer(true, v_u_choose_wrapper.pet_unique)
+								end
+							end
+							local v_get_pet_entity = v_u_petentitymanager.get_pet_entity(v_u2)
+							v_u_petentityhelper.stage_reaction(v_get_pet_entity, {
+								["name"] = v_petreactionname.FollowPresetPathReaction,
+								["options"] = {
+									["path"] = v4,
+									["finish_use_callback"] = v_u10
+								}
+							})
+							coroutine.wrap(function()
+								-- upvalues: (copy) v_u1, (copy) v_u_petentitymanager, (copy) v_u2, (copy) v_u_petentityhelper, (copy) v_u_petperformancename, (copy) v_u10
+								while v_u1.delay(0.1):await() do
+									local v_get_pet_entity = v_u_petentitymanager.get_pet_entity(v_u2)
+									if not (v_get_pet_entity and v_u_petentityhelper.has_performance(v_get_pet_entity, v_u_petperformancename.FollowPresetPath)) then
+										break
+									end
+								end
+								v_u10()
+							end)()
+						else
+							warn("[FurnitureUseDB] [PET_PATH_ANIM] " .. arg1.id .. " is missing a SuccessPath or Path")
+						end
+					else
+						return
+					end
+				else
+					if #v_u_equippedpets.get_my_equipped() == 0 then
+						v_uimanager.apps.HintApp:hint({
+							["overridable"] = true,
+							["text"] = "Equip a pet to use this!",
+							["length"] = 4,
+							["yields"] = false
+						})
+					end
+					return
+				end
+			end
+		end
+	}
+end
+function v_u4.ADD_TOPPING(arg1, arg2)
+	-- upvalues: (copy) v_u2, (copy) v_u_load
+	local v_gsub = arg2:gsub("_", " "):gsub("(%l)(%w*)", function(arg1, arg2)
+		return string.upper(arg1) .. arg2
+	end)
+	local v1 = typeof(arg1) ~= "table" and { arg1 } or arg1
+	local v_u_fromarray = v_u2.Set.fromArray(v1)
+	local v_u2 = v1[1]
+	return {
+		["use_text"] = "Add " .. v_gsub,
+		["use_permissions"] = "EVERYONE",
+		["client_use"] = function()
+			-- upvalues: (ref) v_u_load, (copy) v_u2, (copy) v_u_fromarray, (copy) arg2
+			v_u_load("ToppingsHelper").buy_topping(v_u2, v_u_fromarray, arg2)
+		end
+	}
+end
+function v_u4.BAKE_ITEM(arg1)
+	-- upvalues: (copy) v_u_load, (copy) v_u2
+	local v_inventorydb = v_u_load("InventoryDB")
+	local v1 = typeof(arg1) ~= "table" and { arg1 } or arg1
+	local v_u_fromarray = v_u2.Set.fromArray(v1)
+	local v_u2 = v1[1]
+	return {
+		["use_text"] = "Bake " .. v_inventorydb.food[v_u2].name,
+		["use_permissions"] = "EVERYONE",
+		["client_use"] = function(_, _, arg3)
+			-- upvalues: (ref) v_u_load, (copy) v_u2, (copy) v_u_fromarray
+			v_u_load("ToppingsHelper").bake(v_u2, v_u_fromarray, arg3.UseBlocks.UseBlock)
+		end
+	}
+end
+function v_u4.COLOR_ITEM(arg1, arg2, arg3)
+	if arg1.colorable then
+		local v_colors = arg2.colors
+		if v_colors then
+			v_colors = arg2.colors[1]
+		end
+		if not v_colors then
+			return
+		end
+		arg3.properties.color = { v_colors.R, v_colors.G, v_colors.B }
+	end
+end
+function v_u4.GRAB_TRANSPORT(arg1, arg2)
+	-- upvalues: (copy) v_u_load
+	local v_u1 = v_u_load("InventoryDB").transport[arg1]
+	return {
+		["use_text"] = "Drive " .. v_u1.name,
+		["use_permissions"] = "EVERYONE",
+		["items_to_acquire"] = { arg1 },
+		["server_use"] = function(arg1)
+			-- upvalues: (ref) v_u_load, (copy) v_u1
+			local v_msgbridge = v_u_load("MsgBridge")
+			local v_inventory = v_u_load("DataM").get_store(arg1):get("inventory")
+			v_msgbridge.dialog(arg1, {
+				["text"] = string.format("%s was added to your inventory!", v_u1.name),
+				["button"] = "Okay"
+			})
+			if #v_inventory:get_items_with_id(v_u1.id) <= 0 then
+				v_inventory:add_item(v_u1)
+			end
+		end,
+		["roleplay_role_requirements"] = arg2
+	}
+end
+function v_u4.GRAB_ITEM(arg1, arg2, arg3, arg4, arg5, arg6)
+	-- upvalues: (copy) v_u_load, (copy) v_u4
+	local v_u1 = v_u_load("InventoryDB")[arg1][arg2]
+	assert(v_u1.cost == 0, string.format("GRAB_ITEM item %s has a non-zero cost.", arg2))
+	return {
+		["use_text"] = arg6 or "Grab " .. v_u1.name,
+		["interaction_tag"] = arg1 .. ":" .. arg2,
+		["use_permissions"] = "EVERYONE",
+		["items_to_acquire"] = { arg2 },
+		["server_use"] = function(arg1, arg2, _)
+			-- upvalues: (ref) v_u_load, (ref) v_u4, (copy) v_u1, (copy) arg3, (copy) arg4
+			local v_get_store = v_u_load("DataM").get_store(arg1)
+			local v_inventory = v_get_store:get("inventory")
+			local v_u_equip_manager = v_get_store:get("equip_manager")
+			local v_u1 = v_u_load("package:Promise")
+			local function v2(self)
+				-- upvalues: (copy) v_u_equip_manager, (ref) v_u4, (ref) v_u1, (copy) arg2, (copy) v_u1
+				local v_get_equipped = v_u_equip_manager:get_equipped()
+				local v1
+				if v_get_equipped and v_get_equipped.toys then
+					v_u_equip_manager:unequip(v_get_equipped.toys)
+					v1 = 0.3
+				else
+					v1 = 0
+				end
+				v_u4.COLOR_ITEM(v_u1, arg2, self)
+				v_u1.delay(v1):andThen(function()
+					-- upvalues: (ref) v_u_equip_manager, (copy) self
+					v_u_equip_manager:equip(self)
+				end)
+			end
+			local v_get_items_with_id = v_inventory:get_items_with_id(v_u1.id)
+			if arg3 and arg3 <= #v_get_items_with_id then
+				v2(v_get_items_with_id[1])
+			else
+				local v3
+				if typeof(arg4) == "function" then
+					v3 = arg4(arg1)
+				else
+					v3 = arg4
+				end
+				v2((v_inventory:add_item(v_u1, v3)))
+			end
+		end,
+		["roleplay_role_requirements"] = arg5 or v_u4.CHECK_FURNITURE_STATE_FOR_ROLEPLAY_REQUIREMENTS
+	}
+end
+v_u4.CASH_REGISTER = {
+	["use_text"] = "Pay Owner",
+	["use_permissions"] = "EVERYONE",
+	["client_get_data_for_server_use"] = function(_, _, _, arg4)
+		-- upvalues: (copy) v_u_load
+		local v_clientdata = v_u_load("ClientData")
+		local v_uimanager = v_u_load("UIManager")
+		if not v_clientdata.get("showed_cash_register_warning") then
+			v_clientdata.update("showed_cash_register_warning", true)
+			v_uimanager.apps.DialogApp:dialog({
+				["text"] = "Don\'t use Cash Registers to pay Bucks for Pets / items or you may get scammed. Stay safe!",
+				["button"] = "Okay"
+			})
+		end
+		local v_free_response_dialog, v1 = v_uimanager.apps.DialogApp:free_response_dialog({
+			["text"] = "Enter amount to pay " .. arg4.Name .. " (limit is $50):",
+			["left"] = "Cancel",
+			["right"] = "Pay",
+			["placeholder_text"] = "Insert Amount Here"
+		})
+		if v_free_response_dialog == "Pay" then
+			return tonumber(v1) or 0
+		end
+	end,
+	["server_use"] = function(arg1, _, _, arg4, arg5)
+		-- upvalues: (copy) v_u_load, (copy) v_u_policyhelper
+		local v1 = v_u_load("PlayerToPlayerTransaction")
+		if typeof(arg4) == "number" then
+			if arg4 == arg4 then
+				if v1.player_can_make_transaction_with_owner(arg1, arg5) then
+					if v_u_policyhelper.is_all_trading_disabled() then
+						local _, v2 = v_u_policyhelper.is_all_trading_disabled()
+						v_u_load("MsgBridge").dialog(arg1, {
+							["text"] = v2,
+							["button"] = "Okay"
+						})
+						return
+					elseif arg4 > 50 then
+						v_u_load("MsgBridge").dialog(arg1, {
+							["text"] = "The maximum you can pay is $50!",
+							["button"] = "Okay"
+						})
+						return
+					else
+						local v_min = math.min(50, arg4)
+						if v_min <= 0 then
+							v_u_load("MsgBridge").dialog(arg1, {
+								["text"] = "Please enter an amount greater than zero!",
+								["button"] = "Okay"
+							})
+						else
+							v1.pay_player(arg1, arg5, v_min, "Donate", "CashRegister")
+						end
+					end
+				else
+					v_u_load("MsgBridge").dialog(arg1, {
+						["text"] = "This register seems overloaded right now! Try again later.",
+						["button"] = "Okay"
+					})
+					return
+				end
+			else
+				return
+			end
+		else
+			return
+		end
+	end
+}
+function v_u4.THREEDTEXT_SIGN(arg1)
+	-- upvalues: (copy) v_u_load, (copy) v_u1
+	local v_u_font_id = arg1.font_id
+	local v_u_scale = arg1.scale
+	local v_u_thickness = arg1.thickness
+	local v_u_max_length = arg1.max_length
+	local v_u_default_text = arg1.default_text
+	local v_u_empty_text = arg1.empty_text
+	local v_u_material = arg1.material
+	local v_u_default_color = arg1.default_color
+	local v_u_emit_light = arg1.emit_light
+	return {
+		["use_text"] = function()
+			return "Change Text"
+		end,
+		["client_get_data_for_server_use"] = function(arg1, _, _)
+			-- upvalues: (ref) v_u_load, (copy) v_u_max_length
+			local v_uimanager = v_u_load("UIManager")
+			local v_paragraph_dialog, v1 = v_uimanager.apps.DialogApp:paragraph_dialog({
+				["left"] = "Cancel",
+				["right"] = "Save",
+				["existing_text"] = arg1.text,
+				["max_length"] = v_u_max_length,
+				["use_utf8_length"] = true
+			})
+			if v_paragraph_dialog == "Save" then
+				return v1
+			end
+		end,
+		["server_use"] = function(arg1, arg2, _, arg4)
+			-- upvalues: (ref) v_u1, (copy) v_u_max_length
+			if typeof(arg4) == "string" then
+				local v_sanitize_and_check_length, v1 = v_u1.sanitize_and_check_length(arg4, {
+					["limit_graphemes"] = v_u_max_length
+				})
+				if v_sanitize_and_check_length then
+					arg2.text = game:GetService("TextService"):FilterStringAsync(v1, arg1.UserId):GetNonChatStringForBroadcastAsync()
+				end
+			else
+				return
+			end
+		end,
+		["render"] = function(arg1, arg2)
+			-- upvalues: (ref) v_u_load, (copy) v_u_default_text, (copy) v_u_default_color, (copy) v_u_thickness, (copy) v_u_scale, (copy) v_u_material, (copy) v_u_font_id, (copy) v_u_empty_text, (copy) v_u_emit_light
+			local v_threedfonts = v_u_load("ThreeDFonts")
+			local v_textorigin = arg2.TextOrigin
+			local v1 = arg1.colors and arg1.colors[1] or v_u_default_color
+			local v_model = Instance.new("Model", arg2)
+			local v2 = {
+				["parent"] = v_model,
+				["thickness"] = v_u_thickness,
+				["scale"] = v_u_scale * (arg1.scale or 1),
+				["anchorX"] = 0.5,
+				["anchorZ"] = 0,
+				["partProperties"] = {
+					["Color"] = v1,
+					["CanCollide"] = false,
+					["Material"] = v_u_material
+				}
+			}
+			local v_render_single_line_text = v_threedfonts.render_single_line_text(v_u_font_id, arg1.text or v_u_default_text, v_textorigin.CFrame, v2)
+			if next(v_render_single_line_text.parts) == nil then
+				v_threedfonts.render_single_line_text(v_u_font_id, v_u_empty_text, v_textorigin.CFrame, v2)
+			end
+			if v_u_emit_light then
+				local v_getboundingbox, v3 = v_model:GetBoundingBox()
+				local v_part = Instance.new("Part")
+				v_part.CFrame = v_getboundingbox
+				v_part.Size = v3
+				v_part.Parent = arg2
+				v_part.Anchored = true
+				v_part.CanCollide = false
+				v_part.Transparency = 1
+				local v_surfacelight = Instance.new("SurfaceLight")
+				v_surfacelight.Angle = 90
+				v_surfacelight.Color = v1
+				v_surfacelight.Face = Enum.NormalId.Front
+				v_surfacelight.Range = 6
+				v_surfacelight.Brightness = 1
+				v_surfacelight.Parent = v_part
+			end
+		end
+	}
+end
+function v_u4.BASIC_FURNITURE(self)
+	-- upvalues: (copy) v_u_load, (copy) v_u3, (copy) v_u_settingshelper, (copy) v_u4
+	self.use_text = self.use_text or "Sit"
+	self.use_permissions = self.use_permissions or "EVERYONE"
+	self.is_basic_use = true
+	if self.caregiver_assist == nil then
+		self.caregiver_assist = true
+	end
+	local v_u_client_use = self.client_use
+	function self.client_use(arg1, arg2, arg3, arg4)
+		-- upvalues: (ref) v_u_load, (copy) v_u_client_use
+		local v_petentitymanager = v_u_load("PetEntityManager")
+		local v_uimanager = v_u_load("UIManager")
+		local v_get_pet_entity = v_petentitymanager.get_pet_entity(arg4)
+		if v_get_pet_entity and v_get_pet_entity.modifier_values_from_performances.dont_allow_sit_states then
+			v_uimanager.apps.HintApp:hint({
+				["text"] = "Your pet can\'t use this right now!",
+				["yields"] = false
+			})
+		end
+		if v_u_client_use then
+			v_u_client_use(arg1, arg2, arg3, arg4)
+		end
+	end
+	self.server_use = self.server_use or function(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8)
+		-- upvalues: (ref) v_u_load, (copy) self, (ref) v_u3, (ref) v_u_settingshelper
+		local v_u1 = v_u_load("new:AilmentsServer")
+		local v_characterwrapper = v_u_load("CharacterWrapper")
+		local v2 = v_u_load("PetEntityManagerServer")
+		local v_u_notificationmanager = v_u_load("NotificationManager")
+		local v3 = v_u_load("new:StreamingHelper")
+		local v_u_errorlog = v_u_load("ErrorLog")
+		local v_u_get = v_characterwrapper.get(arg6)
+		if v_u_get then
+			local v_get_pet_entity = v2.get_pet_entity(arg6)
+			if v_get_pet_entity and v_get_pet_entity.modifiers.dont_allow_sit_states then
+				return
+			elseif arg4 and typeof(arg4.cframe) == "CFrame" then
+				arg2.occupied = arg2.occupied or {}
+				if not arg2.occupied[arg7] then
+					arg2.occupied[arg7] = v3.as_id(v_u_get.char)
+					if self.has_animated_seat then
+						arg2.char_offset = self.char_offset
+						arg2.animated_seats = arg2.animated_seats or {}
+						arg2.animated_seats[arg7] = v3.as_id(v_u_get.char)
+					end
+					arg3()
+					v_u3.try(function()
+						-- upvalues: (ref) self, (copy) v_u_get, (copy) arg1, (copy) arg2, (copy) arg3, (copy) arg4, (copy) arg5, (copy) arg6, (copy) arg7, (copy) v_u1, (copy) v_u_notificationmanager, (copy) arg8, (ref) v_u3, (ref) v_u_settingshelper
+						if self.exit_all_states then
+							v_u_get.state_manager:exit_all_states()
+						end
+						local v1
+						if typeof(self.animation) == "table" then
+							v1 = self.animation[v_u_get:get_team()]
+						else
+							v1 = self.animation
+						end
+						if typeof(v1) == "function" then
+							v1 = v1(arg1, arg2, arg3, arg4, arg5, arg6, arg7)
+						end
+						local v_is_human_standing = self.is_human_standing
+						if typeof(v_is_human_standing) == "function" then
+							v_is_human_standing = v_is_human_standing(arg1, arg2, arg3, arg4, arg5, arg6, arg7)
+						end
+						local v2 = nil
+						if typeof(self.char_offset) == "CFrame" then
+							v2 = self.char_offset
+						elseif typeof(self.char_offset) == "table" then
+							v2 = self.char_offset[v_u_get:get_team()]
+						end
+						local v3 = {
+							["id"] = "UseFurniture",
+							["params"] = {
+								["animation"] = v1,
+								["teleport_character_back"] = self.teleport_character_back,
+								["cframe"] = arg4.cframe * (v2 or CFrame.new()),
+								["furniture_id"] = arg2.id,
+								["furniture_use_id"] = self.use_id,
+								["is_human_standing"] = v_is_human_standing
+							}
+						}
+						local v_u_enter = v_u_get.state_manager:enter(v3)
+						if v_u_enter then
+							local v4
+							if self.ailment_to_boost then
+								v4 = self.ailment_to_boost[1]
+							else
+								v4 = nil
+							end
+							local v5
+							if v_u_get.is_pet then
+								v5 = v_u_get:get_property("pet_unique")
+							else
+								v5 = nil
+							end
+							if v4 then
+								v_u1.add_rate(v_u_get, v4, self.ailment_to_boost[2])
+								if v5 then
+									v_u_notificationmanager.indicate_event({
+										["player"] = arg1,
+										["name"] = "player_interacted_with_pet",
+										["options"] = {
+											["unique_id"] = v5,
+											["furniture_id"] = arg2.id
+										}
+									})
+								end
+							end
+							if self.basic_server_use_core then
+								self.basic_server_use_core(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, v_u_enter)
+							end
+							local v_resolve = v_u3.resolve()
+							if v4 and v_u_get.is_pet then
+								v_resolve = v_u1.ailment_completed_promise(v_u_get, v4):andThen(function()
+									-- upvalues: (ref) v_u_get, (ref) v_u_settingshelper, (copy) v_u_enter
+									local v_get_setting_server, v1 = v_u_settingshelper.get_setting_server({
+										["player"] = v_u_get:get_property("entity_controller") or v_u_get.player,
+										["setting_id"] = "pet_can_auto_exit_furniture"
+									})
+									if v_get_setting_server and v1 then
+										v_u_enter:exit()
+									end
+								end)
+							end
+							v_u_enter:yield_until_exit()
+							v_resolve:cancel()
+							if v4 then
+								v_u1.clear_rate(v_u_get, v4)
+							end
+							if self.basic_server_use_post then
+								self.basic_server_use_post(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8)
+							end
+						end
+					end):catch(function(arg1)
+						-- upvalues: (copy) v_u_errorlog
+						warn(arg1)
+						v_u_errorlog.log({
+							["origin"] = "Furniture error (BASIC_FURNITURE)",
+							["error"] = arg1
+						})
+					end):await()
+					if arg2.animated_seats then
+						arg2.animated_seats[arg7] = nil
+					end
+					arg2.occupied[arg7] = nil
+				end
+			else
+				return
+			end
+		else
+			return
+		end
+	end
+	local v_u_client_get_data_for_server_use = self.client_get_data_for_server_use
+	function self.client_get_data_for_server_use(arg1, arg2, arg3, arg4, arg5, arg6, arg7)
+		-- upvalues: (copy) v_u_client_get_data_for_server_use
+		local v1 = not v_u_client_get_data_for_server_use and {} or v_u_client_get_data_for_server_use(arg1, arg2, arg3, arg4, arg5, arg6, arg7)
+		if v1 then
+			v1.cframe = arg5.CFrame * CFrame.new(0, arg5.Size.Y / 2, 0)
+		end
+		return v1
+	end
+	local v_u_render = self.render
+	function self.render(arg1, arg2)
+		-- upvalues: (ref) v_u_load, (copy) v_u_render, (copy) self
+		local v_effectstogglehelper = v_u_load("EffectsToggleHelper")
+		if v_u_render then
+			v_u_render(arg1, arg2)
+		end
+		if self.enable_effects_when_occupied then
+			local v1
+			if arg1.occupied == nil then
+				v1 = false
+			else
+				v1 = next(arg1.occupied) ~= nil
+			end
+			v_effectstogglehelper.toggle_effects(arg2:GetDescendants(), v1)
+		end
+	end
+	if not self.roleplay_role_requirements then
+		self.roleplay_role_requirements = v_u4.CHECK_FURNITURE_STATE_FOR_ROLEPLAY_REQUIREMENTS
+	end
+	return self
+end
+function v_u4.PROCESSING_STATION(arg1)
+	-- upvalues: (copy) v_u3, (copy) v_u4
+	local v_u_processing_time = arg1.processing_time
+	local v_u_on_started = arg1.on_started
+	local v_u_on_canceled = arg1.on_canceled
+	local v_u_on_finished = arg1.on_finished
+	if typeof(v_u_processing_time) == "function" then
+		v_u_processing_time = v_u_processing_time()
+	end
+	arg1.caregiver_assist = false
+	arg1.team_whitelist = arg1.team_whitelist or { "Parents", "Babies" }
+	function arg1.init(arg1)
+		-- upvalues: (ref) v_u_processing_time
+		arg1.is_processing = false
+		arg1.processing_time = v_u_processing_time
+	end
+	function arg1.basic_server_use_core(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9)
+		-- upvalues: (copy) v_u_on_started, (ref) v_u3, (ref) v_u_processing_time, (copy) v_u_on_finished
+		if v_u_on_started then
+			v_u_on_started(arg1, arg2, arg3, arg4, arg5, arg6, arg7)
+		end
+		local v_u_format = string.format("__processing_station_promise_%s", arg7)
+		arg8[v_u_format] = v_u3.delay(v_u_processing_time):andThen(function()
+			-- upvalues: (copy) arg8, (copy) v_u_format, (copy) arg9, (ref) v_u_on_finished, (copy) arg1, (copy) arg2, (copy) arg3, (copy) arg4, (copy) arg5, (copy) arg6, (copy) arg7
+			arg8[v_u_format] = nil
+			arg9:exit()
+			if v_u_on_finished then
+				v_u_on_finished(arg1, arg2, arg3, arg4, arg5, arg6, arg7)
+			end
+		end)
+		arg2.is_processing = true
+		arg3()
+	end
+	function arg1.basic_server_use_post(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8)
+		-- upvalues: (copy) v_u_on_canceled
+		local v_format = string.format("__processing_station_promise_%s", arg7)
+		local v1 = arg8[v_format]
+		if v1 then
+			arg8[v_format] = nil
+			v1:cancel()
+			if v_u_on_canceled then
+				v_u_on_canceled(arg1, arg2, arg3, arg4, arg5, arg6, arg7)
+			end
+		end
+		arg2.is_processing = false
+		arg3()
+	end
+	return v_u4.BASIC_FURNITURE(arg1)
+end
+function v_u4.TEA_CUP(self)
+	-- upvalues: (copy) v_u_load
+	return {
+		["use_text"] = "Grab Tea Cup",
+		["use_permissions"] = "EVERYONE",
+		["items_to_acquire"] = { self },
+		["server_use"] = function(arg1, _, _)
+			-- upvalues: (ref) v_u_load, (copy) self
+			local v_datam = v_u_load("DataM")
+			local v_inventorydb = v_u_load("InventoryDB")
+			local v_get_store = v_datam.get_store(arg1)
+			local v_inventory = v_get_store:get("inventory")
+			local v_equip_manager = v_get_store:get("equip_manager")
+			local v_get_items_with_id = v_inventory:get_items_with_id(self)
+			if #v_get_items_with_id > 0 then
+				local v_food = v_equip_manager:get_equipped().food
+				if not v_food or v_food.id ~= self then
+					v_food = v_get_items_with_id[1]
+					v_equip_manager:equip(v_food)
+				end
+				v_food.properties.uses_left = 0
+				v_food:mark_updated()
+				v_food:server_render()
+			else
+				v_equip_manager:equip((v_inventory:add_item(v_inventorydb.food[self], {
+					["uses_left"] = 0
+				})))
+			end
+		end
+	}
+end
+local v_u9 = false
+function v_u4.TEA_KETTLE(self)
+	-- upvalues: (copy) v_u_load, (ref) v_u9, (copy) v_u_animationmanager
+	return {
+		["use_text"] = "Fill Tea Cup",
+		["use_permissions"] = "EVERYONE",
+		["server_use"] = function(arg1, arg2, _)
+			-- upvalues: (ref) v_u_load
+			local v_datam = v_u_load("DataM")
+			local v_msgbridge = v_u_load("MsgBridge")
+			local v_food = v_datam.get_store(arg1):get("equip_manager"):get_equipped().food
+			if v_food and v_food.id:match("tea_cup$") then
+				v_food.properties.uses_left = 3
+				v_food.properties.flavor = arg2.id
+				v_food:mark_updated()
+				v_food:server_render()
+			else
+				v_msgbridge.hint(arg1, {
+					["text"] = "You need to hold a tea cup first!",
+					["length"] = 2.5,
+					["overridable"] = true,
+					["yields"] = false
+				})
+			end
+		end,
+		["client_use"] = function(_, _, arg3)
+			-- upvalues: (ref) v_u_load, (ref) v_u9, (ref) v_u_animationmanager, (copy) self
+			local v_u_tween = game:GetService("TweenService")
+			local v_clientdata = v_u_load("ClientData")
+			local v_spring = v_u_load("Spring")
+			if v_u9 then
+				return
+			else
+				local v1 = v_clientdata.get("equip_manager").food[1]
+				if v1 and v1.id:match("tea_cup$") then
+					v_u9 = true
+					local v_u_clone = arg3:Clone()
+					v_u_clone.Parent = workspace
+					for _, v2 in ipairs(v_u_clone:GetDescendants()) do
+						if v2:IsA("BasePart") then
+							v2.CanCollide = false
+						end
+					end
+					local v_u_cframe = v_u_clone.PrimaryPart.CFrame
+					local v_u_attachment0 = v_u_clone.Body.Attachment0
+					local v_u_stream = v_u_attachment0.Stream
+					local v_tool = game.Players.LocalPlayer.Character:FindFirstChildOfClass("Tool")
+					if v_tool then
+						if v_tool.Name == "TeaCupTool" then
+							v_tool = v_tool:FindFirstChild("KettleBeamAttachment", true)
+						else
+							v_tool = false
+						end
+					end
+					if v_tool then
+						v_u_stream.Attachment1 = v_tool
+					end
+					local v_loadanimation = v_u_clone.AnimationController:LoadAnimation(v_u_animationmanager.get_track(self))
+					v_loadanimation:GetMarkerReachedSignal("KettleBeamStart"):Connect(function()
+						-- upvalues: (copy) v_u_stream, (copy) v_u_attachment0, (copy) v_u_tween
+						v_u_stream.Width0 = 0
+						v_u_stream.Width1 = 0
+						v_u_stream.Enabled = true
+						v_u_attachment0.Cloud1.Enabled = true
+						v_u_attachment0.Cloud2.Enabled = true
+						v_u_tween:Create(v_u_stream, TweenInfo.new(0.25), {
+							["Width0"] = 0.1
+						}):Play()
+						delay(0.1, function()
+							-- upvalues: (ref) v_u_tween, (ref) v_u_stream
+							v_u_tween:Create(v_u_stream, TweenInfo.new(0.25), {
+								["Width1"] = 0.3
+							}):Play()
+						end)
+					end)
+					v_loadanimation:GetMarkerReachedSignal("KettleBeamEnd"):Connect(function()
+						-- upvalues: (copy) v_u_attachment0, (copy) v_u_tween, (copy) v_u_stream
+						v_u_attachment0.Cloud1.Enabled = false
+						v_u_attachment0.Cloud2.Enabled = false
+						v_u_tween:Create(v_u_stream, TweenInfo.new(0.15), {
+							["Width1"] = 0
+						}):Play()
+						delay(0.1, function()
+							-- upvalues: (ref) v_u_tween, (ref) v_u_stream
+							local v_create = v_u_tween:Create(v_u_stream, TweenInfo.new(0.15), {
+								["Width0"] = 0
+							})
+							v_create:Play()
+							v_create.Completed:Wait()
+							v_u_stream.Enabled = false
+						end)
+					end)
+					local v_u_rightmount = game.Players.LocalPlayer.Character.RightMount
+					local v_u_new = v_spring.new(0.75, 1.5, v_u_clone.PrimaryPart.Position)
+					local v_u_new = v_spring.new(0.75, 1, v_u_clone.PrimaryPart.CFrame.LookVector)
+					local v_u3 = 0
+					local v_u4 = false
+					local v_u5 = tick()
+					local v_u6 = nil
+					v_u6 = game:GetService("RunService").Heartbeat:Connect(function(arg1)
+						-- upvalues: (ref) v_u4, (copy) v_u_cframe, (copy) v_u_rightmount, (copy) v_u_new, (copy) v_u_new, (ref) v_u3, (copy) v_u_clone, (copy) v_u5, (ref) v_u6, (ref) v_u9
+						local v1
+						if v_u4 then
+							v1 = v_u_cframe
+						else
+							v1 = v_u_rightmount.CFrame * CFrame.Angles(-1.5707963267948966, 3.141592653589793, 0) * CFrame.new(-3, 0.25, 0.5)
+						end
+						v_u_new:set_goal(v1.Position)
+						v_u_new:update(arg1)
+						local v_get_position = v_u_new:get_position()
+						v_u_new:set_goal(v1.LookVector)
+						v_u_new:update(arg1)
+						local v_get_position = v_u_new:get_position()
+						v_u3 = math.clamp(v_u3 + arg1 * 4, 0, 1)
+						if not v_u4 then
+							v_get_position = v_get_position + Vector3.new(0, math.sin(tick() * 3) * 0.5 * v_u3, 0)
+						end
+						v_u_clone:SetPrimaryPartCFrame(CFrame.new(v_get_position, v_get_position + v_get_position))
+						if v_u4 and ((v_u_clone.PrimaryPart.Position - v_u_cframe.Position).Magnitude < 0.2 or tick() - v_u5 > 10) then
+							v_u6:Disconnect()
+							v_u_clone:Destroy()
+							v_u9 = false
+						end
+					end)
+					v_loadanimation:Play()
+					v_loadanimation.Stopped:Wait()
+					v_u4 = true
+				end
+			end
+		end
+	}
+end
+function v_u4.RANDOM_ANIMATION(arg1, arg2)
+	assert(typeof(arg2) == "table", "Incorrect parameter")
+	assert(#arg2 > 0, "No animations specified")
+	assert(arg1 ~= nil, "No entry specified")
+	assert(arg1.animation == nil, "Animation already specified")
+	function arg1.animation()
+		-- upvalues: (copy) arg2
+		return arg2[math.random(1, #arg2)]
+	end
+	return arg1
+end
+v_u4.ROLE_AUTHENTICATED_LOCKED_DOOR_WITH_ONE_WAY_ALWAYS_UNLOCKED_EXIT = v_u4.INTERIOR_DOOR({
+	["seconds_until_automatic_close"] = 5,
+	["roleplay_role_requirements"] = function(arg1, _, arg3)
+		local v_character = game.Players.LocalPlayer.Character
+		if v_character then
+			v_character = v_character:FindFirstChild("HumanoidRootPart")
+		end
+		if v_character then
+			if math.sign(arg3.WorkingParts.Hinge.CFrame:ToObjectSpace(v_character.CFrame).Z) * math.sign(arg3.WorkingParts.Hinge.CFrame:ToObjectSpace(arg3.AnyoneCanOpenFromThisDirection.CFrame).Z) ~= 1 then
+				if (arg1.door_position or "Closed") == "Closed" then
+					return {
+						["building_id"] = arg1.building_id,
+						["role_id"] = arg1.role_id
+					}
+				end
+			end
+		else
+			return
+		end
+	end
+})
+function v_u4.PLAYER_FEATURING_POSTER(arg1)
+	-- upvalues: (copy) v_u_load, (copy) v_u2, (copy) v_u4
+	local v_u1 = arg1 or {}
+	return {
+		["use_text"] = "Change",
+		["server_use"] = function(arg1, arg2)
+			-- upvalues: (ref) v_u_load, (ref) v_u1, (ref) v_u2
+			local v_u_roleplayrolesmanager = v_u_load("RoleplayRolesManager")
+			local v_msgbridge = v_u_load("MsgBridge")
+			local v_u1 = v_u1.target_building_id or arg2.target_building_id
+			local v2 = v_u1.no_qualified_candidates_text or "No qualified candidates."
+			local v_filter = v_u2.List.filter(game.Players:GetPlayers(), function(arg1)
+				-- upvalues: (copy) v_u1, (copy) v_u_roleplayrolesmanager
+				return v_u1 == nil and true or v_u_roleplayrolesmanager.does_player_work_at_building(arg1, v_u1)
+			end)
+			if #v_filter == 0 then
+				v_msgbridge.hint(arg1, {
+					["text"] = v2,
+					["length"] = 4.5,
+					["overridable"] = true,
+					["yields"] = false
+				})
+				return
+			else
+				table.sort(v_filter, function(arg1, arg2)
+					return arg1.UserId < arg2.UserId
+				end)
+				local v3 = nil
+				if arg2.picked_candidate_name then
+					local v4 = game.Players:FindFirstChild(arg2.picked_candidate_name)
+					if v4 then
+						v3 = table.find(v_filter, v4)
+					end
+				end
+				if v3 then
+					local v5 = v3 + 1
+					arg2.picked_candidate_name = v_filter[#v_filter < v5 and 1 or v5].Name
+				else
+					arg2.picked_candidate_name = v_filter[math.random(1, #v_filter)].Name
+				end
+			end
+		end,
+		["post_render"] = function(arg1, arg2, _, _, arg5)
+			if arg1.picked_candidate_name then
+				local v1 = game.Players:FindFirstChild(arg1.picked_candidate_name)
+				if v1 then
+					local v_character = v1.Character
+					if v_character then
+						if v_character:FindFirstChild("HumanoidRootPart") then
+							if v_character:FindFirstChild("Humanoid") then
+								local v_board = arg2.Board
+								local v_u_surfacegui = v_board.SurfaceGui
+								v_u_surfacegui.Name = "FurnitureBoardSurfaceGui"
+								v_u_surfacegui.Adornee = v_board
+								v_u_surfacegui.Parent = game.Players.LocalPlayer.PlayerGui
+								arg5.surface_gui = v_u_surfacegui
+								v_u_surfacegui.PlayerName.Text = arg1.picked_candidate_name
+								v_character.Archivable = true
+								local v_u_clone = v_character:Clone()
+								v_character.Archivable = false
+								v_u_clone.HumanoidRootPart.Anchored = true
+								v_u_clone.Humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+								v_u_clone.Parent = workspace
+								v_u_clone.PrimaryPart = v_u_clone.HumanoidRootPart
+								v_u_clone:SetPrimaryPartCFrame(CFrame.new())
+								local v_camera = Instance.new("Camera")
+								v_camera.CFrame = CFrame.new(Vector3.new(0, 0.5, -6), (Vector3.new()))
+								v_camera.Parent = v_u_surfacegui.ViewportFrame
+								v_u_surfacegui.ViewportFrame.CurrentCamera = v_camera
+								task.spawn(function()
+									-- upvalues: (copy) arg2, (copy) v_u_clone, (copy) v_u_surfacegui
+									task.wait()
+									if arg2.Parent then
+										v_u_clone.Parent = v_u_surfacegui.ViewportFrame
+									else
+										v_u_clone:Destroy()
+									end
+								end)
+							end
+						else
+							return
+						end
+					else
+						return
+					end
+				else
+					return
+				end
+			else
+				return
+			end
+		end,
+		["unrender"] = function(_, _, _, arg4)
+			if arg4.surface_gui then
+				arg4.surface_gui:Destroy()
+			end
+		end,
+		["roleplay_role_requirements"] = v_u4.CHECK_FURNITURE_STATE_FOR_ROLEPLAY_REQUIREMENTS
+	}
+end
+function v_u4.GENERIC_SHOWER(arg1)
+	-- upvalues: (copy) v_u4, (copy) v_u_sharedconstants, (copy) v_u_load, (copy) v_u_run
+	local v1 = arg1 or {}
+	return v_u4.BASIC_FURNITURE({
+		["use_id"] = "generic_shower",
+		["use_text"] = "Take shower",
+		["ailment_to_boost"] = { "dirty", v_u_sharedconstants.full_shower_duration },
+		["teleport_character_back"] = true,
+		["exit_all_states"] = true,
+		["basic_server_use_core"] = function(_, _, _, _, _, arg6, _)
+			-- upvalues: (ref) v_u_load
+			local v_get = v_u_load("CharacterWrapper").get(arg6)
+			if v_get then
+				if v_get:get_team() == "Parents" then
+					v_get.state_manager:lock()
+				end
+			end
+		end,
+		["basic_server_use_post"] = function(_, _, _, _, _, arg6, _)
+			-- upvalues: (ref) v_u_load
+			local v_get = v_u_load("CharacterWrapper").get(arg6)
+			if v_get then
+				v_get.state_manager:unlock()
+			end
+		end,
+		["client_use"] = function(_, _, _, arg4)
+			-- upvalues: (ref) v_u_load, (ref) v_u_run, (ref) v_u_sharedconstants
+			local v_uimanager = v_u_load("UIManager")
+			local v_weatherclient = v_u_load("WeatherClient")
+			local v_camera = v_u_load("Camera")
+			local v_interactionsengine = v_u_load("InteractionsEngine")
+			if arg4 == game.Players.LocalPlayer.Character then
+				local v_humanoid = game.Players.LocalPlayer.Character.Humanoid
+				local v_humanoidrootpart = game.Players.LocalPlayer.Character.HumanoidRootPart
+				local v_generate_handle = v_interactionsengine:generate_handle()
+				v_interactionsengine:disable(v_generate_handle)
+				v_uimanager.apps.TransitionsApp:transition({
+					["length"] = 1,
+					["end_transparency"] = 0
+				})
+				v_uimanager.apps.TransitionsApp:set_blur("Shower", 20, 0)
+				v_weatherclient.add_interior_lighting(5, "SHOWER")
+				local v_connection = v_u_run.Heartbeat:Connect(function()
+					game.Players.LocalPlayer.CameraMode = Enum.CameraMode.LockFirstPerson
+				end)
+				v_uimanager.apps.TransitionsApp:transition({
+					["length"] = 1,
+					["end_transparency"] = 0.9
+				})
+				local v1 = tick()
+				while tick() - v1 < v_u_sharedconstants.full_shower_duration and (v_humanoid.Sit and v_humanoidrootpart.Velocity.Magnitude <= 0.1) do
+					wait(0.1)
+				end
+				local v2 = tick() - v1 >= v_u_sharedconstants.full_shower_duration
+				if v2 then
+					v_uimanager.apps.TransitionsApp:transition({
+						["length"] = 1,
+						["end_transparency"] = 0
+					})
+				end
+				v_connection:Disconnect()
+				game.Players.LocalPlayer.CameraMode = Enum.CameraMode.Classic
+				v_camera.set_zoom_distance(12)
+				v_weatherclient.remove_lighting(5)
+				if v2 then
+					v_humanoid.Jump = true
+				end
+				v_uimanager.apps.TransitionsApp:clear_blur("Shower")
+				if v2 then
+					v_uimanager.apps.TransitionsApp:transition({
+						["length"] = 2,
+						["end_transparency"] = 1
+					})
+				end
+				v_interactionsengine:enable(v_generate_handle)
+			end
+		end,
+		["render"] = function(arg1, arg2)
+			arg2.PrimaryPart = arg2.Center
+			game:GetService("CollectionService"):AddTag(arg2, "ShowerFurniture")
+			arg2.Center.Smoke.Enabled = (arg1.occupied or {}).UseBlock or false
+		end,
+		["post_render"] = v1.post_render,
+		["unrender"] = v1.unrender
+	})
+end
+function v_u4.SHOWER_WITH_FADING_DOOR()
+	-- upvalues: (copy) v_u4, (copy) v_u3, (copy) v_u2, (copy) v_u_tweenpromise
+	local v_generic_shower = v_u4.GENERIC_SHOWER()
+	local v_u_render = v_generic_shower.render
+	local v_u_resolve = v_u3.resolve()
+	function v_generic_shower.render(arg1, arg2)
+		-- upvalues: (copy) v_u_render, (ref) v_u2, (ref) v_u_resolve, (ref) v_u_tweenpromise
+		v_u_render(arg1, arg2)
+		local v1 = (arg1.occupied or {}).UseBlock and true or false
+		local v_u_filter = v_u2.List.filter(arg2:GetDescendants(), function(arg1)
+			local v_basepart = arg1:IsA("BasePart")
+			if v_basepart then
+				v_basepart = arg1:GetAttribute("ShouldFade")
+			end
+			return v_basepart
+		end)
+		local v_u2 = {}
+		for v3, v4 in ipairs(v_u_filter) do
+			v_u2[v3] = { v1 and (v4.Transparency or 0) or 0, v1 and 0 or v4.Transparency }
+		end
+		v_u_resolve:cancel()
+		v_u_resolve = v_u_tweenpromise.callback(0, 1, TweenInfo.new(0.2), function(arg1)
+			-- upvalues: (copy) v_u_filter, (copy) v_u2
+			for v1, v2 in ipairs(v_u_filter) do
+				local v3, v4 = unpack(v_u2[v1])
+				v2.Transparency = (1 - arg1) * v3 + arg1 * v4
+			end
+		end)
+	end
+	return v_generic_shower
+end
+v_u4.CAMERA_PEEK = {
+	["post_render"] = function(arg1, arg2, _, _, _)
+		-- upvalues: (copy) v_u_load, (copy) v_u_utilities, (copy) v_u_tween
+		local v_u_clientdata = v_u_load("ClientData")
+		local v_u_uimanager = v_u_load("UIManager")
+		local v_u_platformm = v_u_load("PlatformM")
+		local v_u1 = {}
+		for _, v2 in arg2:GetChildren() do
+			if v2.Name == "CameraPart" then
+				table.insert(v_u1, v2)
+				v2.Transparency = 1
+				v2.CanCollide = false
+			end
+		end
+		if #v_u1 == 0 then
+			error("Missing CameraPart(s).")
+		end
+		arg2.ActiveRegion.Transparency = 1
+		arg2.ActiveRegion.CanCollide = false
+		local function v_u3()
+			-- upvalues: (copy) v_u1
+			local v1 = (1 / 0)
+			local v2 = nil
+			for _, v3 in v_u1 do
+				local v_magnitude = (workspace.Camera.CFrame.Position - v3.Position).Magnitude
+				if v_magnitude < v1 then
+					v2 = v3
+					v1 = v_magnitude
+				end
+			end
+			local v_cframe = v2.CFrame
+			if v2:FindFirstChild("field_of_view") then
+				return v_cframe, v2.field_of_view.Value
+			else
+				return v_cframe, 70
+			end
+		end
+		local function v_u4()
+			-- upvalues: (ref) v_u_utilities, (copy) arg2
+			local v_character = game.Players.LocalPlayer.Character
+			if v_character then
+				v_character = game.Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+			end
+			if v_character then
+				return v_u_utilities.point_in_points(v_character.Position, { v_u_utilities.get_corners(arg2.ActiveRegion, true) }, nil, true)
+			else
+				return false
+			end
+		end
+		local function v5()
+			-- upvalues: (copy) arg1, (copy) v_u_clientdata, (copy) v_u_platformm, (copy) v_u4, (copy) v_u3, (ref) v_u_tween, (copy) v_u_uimanager
+			local v_character = game.Players.LocalPlayer.Character
+			if v_character then
+				v_character = game.Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+			end
+			local v_character = game.Players.LocalPlayer.Character
+			if v_character then
+				v_character = game.Players.LocalPlayer.Character:FindFirstChild("Humanoid")
+			end
+			if v_character and v_character then
+				if arg1.building_id or arg1.role_id then
+					local v1 = v_u_clientdata.get("roleplay_role") or {}
+					if arg1.building_id and v1.building_id ~= arg1.building_id then
+						return
+					end
+					if arg1.role_id and v1.role_id ~= arg1.role_id then
+						return
+					end
+				end
+				if arg1.disable_console and v_u_platformm.is_using_gamepad() then
+					return
+				elseif v_u4() and v_character.AssemblyLinearVelocity.Magnitude <= 1.5 then
+					workspace.Camera.CameraType = Enum.CameraType.Scriptable
+					local v2, v3 = v_u3()
+					local v_create = v_u_tween:Create(workspace.Camera, TweenInfo.new(1, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), {
+						["CFrame"] = v2,
+						["FieldOfView"] = v3
+					})
+					v_create:Play()
+					v_u_uimanager.apps.HideGuiApp:hide_all("camera_peek", { "InteractionsApp" })
+					v_u_uimanager.apps.CoreGuiApp:set_coregui_disabled("camera_peek", Enum.CoreGuiType.Chat)
+					task.wait(0.25)
+					while v_character.Parent and v_character.AssemblyLinearVelocity.Magnitude <= 3 do
+						task.wait()
+					end
+					v_create:Cancel()
+					workspace.Camera.CameraType = Enum.CameraType.Custom
+					workspace.Camera.FieldOfView = 70
+					v_u_uimanager.apps.HideGuiApp:unhide_all("camera_peek")
+					v_u_uimanager.apps.CoreGuiApp:reenable_coregui("camera_peek", Enum.CoreGuiType.Chat)
+					task.wait(0.5)
+				end
+			else
+				return
+			end
+		end
+		while arg2.Parent do
+			v5()
+			task.wait(0.1)
+		end
+	end
+}
+function v_u4.BLINDS(arg1)
+	-- upvalues: (copy) v_u4, (copy) v_u_tween
+	local v_toggleable = v_u4.TOGGLEABLE(arg1)
+	function v_toggleable.post_render(arg1, arg2, _, arg4, _)
+		-- upvalues: (ref) v_u_tween
+		local v_on = arg1.on
+		local v_getchildren = arg2.Blinds:GetChildren()
+		local v1 = -0.7853981633974483
+		if arg4 == nil and true or arg4.on ~= v_on then
+			if not v_on then
+				for _, v2 in v_getchildren do
+					v2.CFrame = v2.CFrame * CFrame.Angles(v1, 0, 0)
+				end
+				v1 = v1 * -1
+			end
+			for _, v3 in v_getchildren do
+				v_u_tween:Create(v3, TweenInfo.new(0.8), {
+					["CFrame"] = v3.CFrame * CFrame.Angles(v1, 0, 0)
+				}):Play()
+			end
+		elseif v_on then
+			for _, v4 in v_getchildren do
+				v4.CFrame = v4.CFrame * CFrame.Angles(v1, 0, 0)
+			end
+		end
+	end
+	function v_toggleable.use_text(arg1)
+		return arg1.on and "Close" or "Open"
+	end
+	return v_toggleable
+end
+function v_u4.PAINT_SEALER(arg1, arg2)
+	-- upvalues: (copy) v_u_npcdb, (copy) v_u_npchelper, (copy) v_u_load, (copy) v_u_equippedpets
+	local v_npc, v_u1 = v_u_npchelper.NPC(v_u_npcdb[arg1], arg2)
+	function v_npc.client_use(_, _, _)
+		-- upvalues: (ref) v_u_load, (copy) v_u1, (ref) v_u_equippedpets
+		local v_u_uimanager = v_u_load("UIManager")
+		local v_u_routerclient = v_u_load("RouterClient")
+		local v_u_petcolorhelper = v_u_load("PetColorHelper")
+		v_u1.take_focus({
+			["hide_other_characters"] = true,
+			["hide_other_pets"] = true
+		}, function(arg1)
+			-- upvalues: (ref) v_u_equippedpets, (copy) v_u_petcolorhelper, (copy) v_u_uimanager, (copy) v_u_routerclient
+			local v1 = false
+			local v2 = false
+			for _, v3 in v_u_equippedpets.get_my_equipped() do
+				local v_get_wrapper_from_item = v_u_equippedpets.get_wrapper_from_item(v3)
+				v1 = not v1 and v_u_petcolorhelper.has_salon_colors_applied(v_get_wrapper_from_item) and true or v1
+				v2 = not v2 and v_u_petcolorhelper.color_is_sealed(v_get_wrapper_from_item) and true or v2
+				if v2 and v1 then
+					break
+				end
+			end
+			if v2 then
+				arg1:play_speech({
+					["dialog"] = {
+						{
+							["text"] = ("Welcome back, %s!"):format(game.Players.LocalPlayer.Name),
+							["length"] = 1.5
+						},
+						{
+							["text"] = "Your pet\'s fur was sealed with the Paint Sealer, do I see that right?",
+							["length"] = 2
+						},
+						{
+							["text"] = "Love the color combination!",
+							["length"] = 1.5
+						},
+						{
+							["text"] = "Are you bored of this look? We can wipe it right off!",
+							["length"] = 2
+						}
+					}
+				}):expect()
+				if v_u_uimanager.apps.DialogApp:dialog({
+					["text"] = "Want to remove the Sealed Fur Paint?",
+					["left"] = "No",
+					["right"] = "Yes",
+					["accept_delay"] = 3
+				}) == "Yes" then
+					local v_choose_equipped = v_u_equippedpets.choose_equipped(function(arg1)
+						-- upvalues: (ref) v_u_equippedpets, (ref) v_u_petcolorhelper
+						local v_get_wrapper_from_item = v_u_equippedpets.get_wrapper_from_item(arg1)
+						return v_u_petcolorhelper.color_is_sealed(v_get_wrapper_from_item)
+					end)
+					local v_get_wrapper_from_item = v_u_equippedpets.get_wrapper_from_item(v_choose_equipped)
+					if v_get_wrapper_from_item == nil then
+						return
+					end
+					if v_u_uimanager.apps.DialogApp:dialog({
+						["text"] = "Are you sure you want to wipe it off? This action is permanent.",
+						["left"] = "No",
+						["right"] = "Yes",
+						["accept_delay"] = 3
+					}) == "Yes" then
+						arg1:play_speech({
+							["dialog"] = {
+								{
+									["text"] = "Blank slate coming in 1... 2... 3!",
+									["length"] = 1.5
+								}
+							}
+						}):expect()
+						v_u_routerclient.get("PetPaintAPI/WipeColoredHairSpray"):FireServer(v_get_wrapper_from_item.char)
+						return
+					end
+				end
+			else
+				if v1 then
+					arg1:play_speech({
+						["dialog"] = {
+							{
+								["text"] = "Look at you! And your pet!",
+								["length"] = 2
+							},
+							{
+								["text"] = "Obsessed with the color combination.",
+								["length"] = 2
+							},
+							{
+								["text"] = "Want your pet to stay this way? The sky\'s the limit!",
+								["length"] = 3
+							}
+						}
+					}):expect()
+				end
+				arg1:play_speech({
+					["dialog"] = {
+						{
+							["text"] = "Grab a Paint Sealer and let it work its magic to lock in the look!",
+							["length"] = 3
+						},
+						{
+							["text"] = "The Sealer wears off after trading, so no tricky business...",
+							["length"] = 2
+						},
+						{
+							["text"] = "If you change your mind after using the Paint Sealer,",
+							["length"] = 2
+						},
+						{
+							["text"] = "come back with your colorful pet equipped, and we\'ll get the color right off.",
+							["length"] = 3
+						},
+						{
+							["text"] = "Sometimes you just need a blank slate!",
+							["length"] = 2
+						}
+					}
+				}):expect()
+			end
+		end)
+	end
+	return v_npc
+end
+return v_u4

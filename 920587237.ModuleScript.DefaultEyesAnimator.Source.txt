@@ -1,0 +1,275 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u_characterscale = v_load("CharacterScale")
+local v_u1 = v_load("new:PetRigs")
+local v_u_tween = game:GetService("TweenService")
+local v_u_new = Random.new()
+local v2 = {}
+local function v_u3(arg1, ...)
+	local v1 = false
+	for v2 = 1, select("#", ...) do
+		local v3 = select(v2, ...)
+		if arg1[v2] ~= v3 then
+			arg1[v2] = v3
+			v1 = true
+		end
+	end
+	return v1
+end
+local function v_u4(arg1)
+	-- upvalues: (copy) v_u_tween
+	local v_rig_part = arg1.rig_part
+	local v_display_part = arg1.display_part
+	arg1.rig_part_cached_size = v_rig_part.size
+	v_display_part.Size = v_rig_part.Size
+	arg1.blink_tween = v_u_tween:Create(v_display_part, TweenInfo.new(0.12, Enum.EasingStyle.Linear, Enum.EasingDirection.In, 0, true), {
+		["Size"] = v_rig_part.Size * Vector3.new(1, 0, 1)
+	})
+	arg1.close_tween = v_u_tween:Create(v_display_part, TweenInfo.new(0.12, Enum.EasingStyle.Linear), {
+		["Size"] = v_rig_part.Size * Vector3.new(1, 0, 1)
+	})
+	arg1.open_tween = v_u_tween:Create(v_display_part, TweenInfo.new(0.12, Enum.EasingStyle.Linear), {
+		["Size"] = v_rig_part.Size
+	})
+end
+local function v_u5(arg1)
+	for _, v1 in arg1:GetChildren() do
+		if not v1:IsA("SurfaceAppearance") then
+			v1:Destroy()
+		end
+	end
+end
+local function v_u6(arg1, arg2)
+	for _, v1 in arg1:GetDescendants() do
+		if v1:IsA("Motor6D") and v1.Part1 == arg2 then
+			return v1
+		end
+	end
+	return nil
+end
+function v2.setup(self)
+	-- upvalues: (copy) v_u1, (copy) v_u6, (copy) v_u5, (copy) v_u4, (copy) v_u3, (copy) v_u_characterscale
+	if self.base.entry.is_egg then
+		return
+	end
+	local v_u_default_eyes = self.default_eyes
+	v_u_default_eyes.next_blink_time = os.clock() + 5
+	local v_pet_model = self.base.pet_model
+	local v_eye_transparency = self.base.entry.eye_transparency
+	local v1 = {}
+	for _, v2 in ipairs(self.base.entry.eyes or { "Eyes" }) do
+		local v_get_geo_part = v_u1.get(v_pet_model).get_geo_part(v_pet_model, v2)
+		if v_get_geo_part then
+			local v_get_part = v_u1.get(v_pet_model).get_part(v_pet_model, v2)
+			local v3
+			if v_get_part then
+				v3 = nil
+				::l9::
+				local v4 = {
+					["rig_part"] = v_get_geo_part,
+					["default_eye_transparency"] = v_eye_transparency,
+					["enabled"] = true
+				}
+				local v_displaypart = v_get_geo_part:FindFirstChild("DisplayPart")
+				if v_displaypart then
+					v_displaypart:Destroy()
+				end
+				local v_clone = v_get_geo_part:Clone()
+				v_u5(v_clone)
+				v_clone:SetAttribute("IsUnpaintable", true)
+				v_clone.Name = "DisplayPart"
+				v_clone.Parent = v_get_part
+				local v_attachment = Instance.new("Attachment")
+				v_attachment.Name = "EyesAttachment"
+				local v5
+				if v3 then
+					v5 = v3.C0
+				else
+					v5 = CFrame.identity
+				end
+				v_attachment.CFrame = v5
+				v_attachment.Parent = v_get_part
+				local v_attachment = Instance.new("Attachment")
+				v_attachment.Name = "EyesAttachment"
+				local v6
+				if v3 then
+					v6 = v3.C1
+				else
+					v6 = CFrame.identity
+				end
+				v_attachment.CFrame = v6
+				v_attachment.Parent = v_clone
+				local v_rigidconstraint = Instance.new("RigidConstraint")
+				v_rigidconstraint.Name = "DisplayPartWeld"
+				v_rigidconstraint.Attachment0 = v_attachment
+				v_rigidconstraint.Attachment1 = v_attachment
+				v_rigidconstraint.Parent = v_clone
+				v4.display_part = v_clone
+				v_u_default_eyes.rig_appearance = v_u_default_eyes.rig_appearance or {
+					["color"] = v_get_geo_part.Color,
+					["material"] = v_get_geo_part.Material,
+					["transparency"] = v_eye_transparency
+				}
+				v_get_geo_part.Transparency = 1
+				v_u4(v4)
+				v1[v2] = v4
+			else
+				v3 = v_u6(v_pet_model, v_get_geo_part)
+				if v3 then
+					local v__geo = v3.Part0.Name:gsub("_Geo", "")
+					v_get_part = v_u1.get(v_pet_model).get_part(v_pet_model, v__geo)
+					goto l9
+				end
+			end
+		end
+	end
+	v_u_default_eyes.eye_states = v1
+	v_u_default_eyes.char_transparency = self.base.char:GetAttribute("Transparency")
+	self.base.char:GetAttributeChangedSignal("Transparency"):Connect(function()
+		-- upvalues: (copy) v_u_default_eyes, (copy) self
+		v_u_default_eyes.char_transparency = self.base.char:GetAttribute("Transparency")
+	end)
+	local v_create = table.create(5)
+	local v7 = v_u3
+	local v_char_transparency = v_u_default_eyes.char_transparency
+	local v_visible = v_u_default_eyes.visible
+	local v_eyes_closed = v_u_default_eyes.eyes_closed
+	local v8
+	if self.custom_eyes.supports_custom_eyes then
+		v8 = self.custom_eyes.eyes_id or nil
+	else
+		v8 = nil
+	end
+	v7(v_create, v_char_transparency, v_visible, v_eyes_closed, v8, v_u_characterscale.get_scale_param(self.base.char, "scale") or 1)
+	v_u_default_eyes.memo_deps = v_create
+end
+local function v_u7(arg1, arg2)
+	local v_default_eyes = arg1.default_eyes
+	local v_char_transparency = v_default_eyes.char_transparency
+	local v_transparency = v_default_eyes.rig_appearance.transparency
+	local v1 = 0
+	local v2
+	if v_char_transparency and v_transparency then
+		v2 = math.max(v_char_transparency, v_transparency)
+	else
+		v2 = v_char_transparency or (v_transparency or v1)
+	end
+	arg2.display_part.Transparency = not arg2.enabled and 1 or (not v_default_eyes.visible and 1 or (arg1.custom_eyes.supports_custom_eyes and arg1.custom_eyes.eyes_id ~= "default" and 1 or v2))
+	arg2.rig_part.Transparency = 1
+end
+function v2.set_eye_enabled(arg1, arg2, arg3)
+	-- upvalues: (copy) v_u7
+	local v1 = arg1.default_eyes.eye_states[arg2]
+	if v1 then
+		v1.enabled = arg3
+		v_u7(arg1, v1)
+	end
+end
+local function v_u8(arg1, arg2, arg3)
+	-- upvalues: (copy) v_u7, (copy) v_u4
+	local v_default_eyes = arg1.default_eyes
+	v_u7(arg1, arg2)
+	if arg2.rig_part.Size ~= arg2.rig_part_cached_size then
+		v_u4(arg2)
+		local v_active_tween = arg2.active_tween
+		if v_active_tween ~= nil then
+			if v_active_tween then
+				v_active_tween:Cancel()
+			end
+			arg2.active_tween = nil
+		end
+	end
+	if v_default_eyes.eyes_closed then
+		local v_active_tween = arg2.active_tween
+		local v_close_tween = arg2.close_tween
+		if v_active_tween ~= v_close_tween then
+			if v_active_tween then
+				v_active_tween:Cancel()
+			end
+			arg2.active_tween = v_close_tween
+			if v_close_tween then
+				v_close_tween:Play()
+			end
+		end
+	elseif arg2.active_tween == arg2.close_tween then
+		local v_active_tween = arg2.active_tween
+		local v_open_tween = arg2.open_tween
+		if v_active_tween ~= v_open_tween then
+			if v_active_tween then
+				v_active_tween:Cancel()
+			end
+			arg2.active_tween = v_open_tween
+			if v_open_tween then
+				v_open_tween:Play()
+			end
+		end
+	else
+		if arg3 then
+			arg2.display_part.Size = arg2.rig_part_cached_size
+			local v_active_tween = arg2.active_tween
+			local v_blink_tween = arg2.blink_tween
+			local _ = v_active_tween == v_blink_tween
+			if v_active_tween then
+				v_active_tween:Cancel()
+			end
+			arg2.active_tween = v_blink_tween
+			if v_blink_tween then
+				v_blink_tween:Play()
+			end
+		end
+		return
+	end
+end
+local function v_u9(arg1)
+	-- upvalues: (copy) v_u_new, (copy) v_u3, (copy) v_u_characterscale, (copy) v_u8
+	local v_default_eyes = arg1.default_eyes
+	local v_memo_deps = v_default_eyes.memo_deps
+	local v1 = false
+	if v_default_eyes._was_closed ~= v_default_eyes.eyes_closed then
+		if v_default_eyes._was_closed then
+			v_default_eyes.next_blink_time = os.clock() + v_u_new:NextNumber(1, 6)
+		end
+		v_default_eyes._was_closed = v_default_eyes.eyes_closed
+	end
+	if os.clock() > v_default_eyes.next_blink_time then
+		v_default_eyes.next_blink_time = os.clock() + v_u_new:NextNumber(1, 6)
+		v1 = true
+	end
+	if not v1 then
+		local v2 = v_u3
+		local v_char_transparency = v_default_eyes.char_transparency
+		local v_visible = v_default_eyes.visible
+		local v_eyes_closed = v_default_eyes.eyes_closed
+		local v3
+		if arg1.custom_eyes.supports_custom_eyes then
+			v3 = arg1.custom_eyes.eyes_id or nil
+		else
+			v3 = nil
+		end
+		if not v2(v_memo_deps, v_char_transparency, v_visible, v_eyes_closed, v3, v_u_characterscale.get_scale_param(arg1.base.char, "scale") or 1) then
+			return
+		end
+	end
+	for _, v4 in v_default_eyes.eye_states do
+		if v4.enabled then
+			v_u8(arg1, v4, v1)
+		end
+	end
+end
+v2.optimization_run_only_for = "near"
+function v2.step(arg1)
+	-- upvalues: (copy) v_u9
+	if arg1.visible then
+		if arg1.base.entry.is_egg then
+			return
+		elseif arg1.base.entry.has_non_standard_eyes then
+			return
+		elseif not arg1.base.entry.no_eyes then
+			v_u9(arg1)
+		end
+	else
+		return
+	end
+end
+return v2

@@ -1,0 +1,19 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_u1 = {}
+local v_u2 = {}
+require(game.ReplicatedStorage.Fsys).load("ContentPackHelper").foreach("Furniture", function(arg1)
+	-- upvalues: (copy) v_u2, (copy) v_u1
+	for _, v1 in arg1 do
+		if v_u2[v1.kind] then
+			error((("Two entries have the same kind: %*"):format(v1.kind)))
+		else
+			v_u2[v1.kind] = true
+		end
+		if not v1.typechecked then
+			error((("%* was not properly typechecked. Make sure you\'re using EntryHelper.lua"):format(v1.kind)))
+		end
+		v_u1[v1.kind] = v1
+	end
+end)
+return v_u1

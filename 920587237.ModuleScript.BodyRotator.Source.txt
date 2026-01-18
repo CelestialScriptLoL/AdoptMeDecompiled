@@ -1,0 +1,62 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v1 = v_load("AdoptMeEnums/PetEntities/ExclusiveStateType")
+local v_u_petentityhelper = v_load("PetEntityHelper")
+local v2 = {}
+local v_u3 = {
+	[v1.Swimming] = true,
+	[v1.Carried] = true,
+	[v1.Sitting] = true,
+	[v1.Mounted] = true
+}
+function v2.setup(arg1)
+	local v_bodygyro = Instance.new("BodyGyro")
+	v_bodygyro.Name = "BodyRotator"
+	v_bodygyro.MaxTorque = Vector3.new()
+	v_bodygyro.D = 200
+	v_bodygyro.P = 3000
+	arg1.rotation.rotation_bodygyro = v_bodygyro
+end
+function v2.cleanup(arg1)
+	if arg1.rotation.rotation_bodygyro then
+		arg1.rotation.rotation_bodygyro:Destroy()
+	end
+end
+function v2.step(arg1, _)
+	-- upvalues: (copy) v_u3, (copy) v_u_petentityhelper
+	if arg1.client_has_control and not (arg1.exclusive_state and v_u3[arg1.exclusive_state]) and not (v_u_petentityhelper.is_pet_mounted(arg1.base.char) or arg1.is_changing_interiors) then
+		local v_rotation_target = arg1.modifier_values_from_performances.rotation_target
+		if v_rotation_target then
+			v_rotation_target = v_rotation_target:get_position(arg1)
+		end
+		local v_rotation_power = arg1.modifier_values_from_performances.rotation_power
+		if not v_rotation_target and (arg1.base.entry.is_egg and arg1.move_state.is_moving) then
+			v_rotation_target = arg1.base.root.Position + arg1.move_state.final_move_vector
+			v_rotation_power = 3000
+		end
+		if v_rotation_target then
+			arg1.rotation.rotation_bodygyro.Parent = arg1.base.root
+			arg1.rotation.rotation_bodygyro.CFrame = CFrame.new(UNNAMED_1612054954696.Position * Vector3.new(1, 0, 1), v_rotation_target * Vector3.new(1, 0, 1))
+			arg1.rotation.rotation_bodygyro.P = v_rotation_power or 3000
+			arg1.rotation.rotation_bodygyro.MaxTorque = Vector3.new(0, 80000, 0)
+			arg1.body_rotator_active = true
+			return
+		elseif arg1.body_rotator_active then
+			local v_rotation = arg1.rotation
+			if v_rotation.rotation_bodygyro and v_rotation.rotation_bodygyro.Parent ~= nil then
+				arg1.rotation.rotation_bodygyro.Parent = nil
+				arg1.rotation.rotation_bodygyro.MaxTorque = Vector3.new()
+				arg1.body_rotator_active = false
+			end
+		end
+	elseif arg1.body_rotator_active then
+		local v_rotation = arg1.rotation
+		if v_rotation.rotation_bodygyro and v_rotation.rotation_bodygyro.Parent ~= nil then
+			arg1.rotation.rotation_bodygyro.Parent = nil
+			arg1.rotation.rotation_bodygyro.MaxTorque = Vector3.new()
+			arg1.body_rotator_active = false
+		end
+	end
+end
+return v2

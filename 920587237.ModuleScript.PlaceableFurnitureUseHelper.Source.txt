@@ -1,0 +1,61 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_u_load = require(game.ReplicatedStorage.Fsys).load
+local v1 = v_u_load("package:t")
+local v_u_strictinterface = v1.strictInterface({
+	["persisted_keys"] = v1.optional(v1.map(v1.string, v1.literal(true)))
+})
+return {
+	["PLACEABLE_FURNITURE"] = function(arg1, arg2)
+		-- upvalues: (copy) v_u_strictinterface, (copy) v_u_load
+		local v1 = arg2 or {}
+		assert(v_u_strictinterface(v1))
+		local v_u_get_override_choices = arg1.get_override_choices
+		local v_u_client_get_data_for_server_use = arg1.client_get_data_for_server_use
+		local v_u_render = arg1.render
+		arg1.placeable = true
+		arg1.protect_interaction = true
+		arg1.persisted_keys = v1.persisted_keys
+		function arg1.get_override_choices(arg1, arg2, arg3)
+			-- upvalues: (ref) v_u_load, (copy) v_u_get_override_choices
+			local v_placeabletoolhelper = v_u_load("PlaceableToolHelper")
+			local v1 = not v_u_get_override_choices and {} or v_u_get_override_choices(arg1, arg2, arg3)
+			if game.Players.LocalPlayer == arg2 or v_placeabletoolhelper.is_house_owner() then
+				table.insert(v1, {
+					["text"] = "Take Down",
+					["on_selected"] = function()
+						-- upvalues: (copy) arg1
+						return arg1("take_down")
+					end
+				})
+			end
+			return v1
+		end
+		function arg1.client_get_data_for_server_use(arg1, arg2, arg3, arg4, arg5, arg6, arg7)
+			-- upvalues: (ref) v_u_load, (copy) v_u_client_get_data_for_server_use
+			local v_placeabletoolhelper = v_u_load("PlaceableToolHelper")
+			local v_routerclient = v_u_load("RouterClient")
+			if (game.Players.LocalPlayer == arg4 or v_placeabletoolhelper.is_house_owner()) and arg7 == "take_down" then
+				local v_id = arg1.id
+				if v_placeabletoolhelper.is_house_owner() then
+					v_routerclient.get("PlaceableToolAPI/HouseOwnerDestroyPlaceable"):InvokeServer(arg4, "placeable_furniture", v_id)
+				else
+					v_routerclient.get("PlaceableToolAPI/DestroyPlaceable"):InvokeServer("placeable_furniture", v_id)
+				end
+				return nil
+			elseif v_u_client_get_data_for_server_use then
+				return v_u_client_get_data_for_server_use(arg1, arg2, arg3, arg4, arg5, arg6, arg7)
+			else
+				return nil
+			end
+		end
+		function arg1.render(arg1, arg2, arg3, arg4, arg5)
+			-- upvalues: (copy) v_u_render
+			arg2:AddTag(arg1.id)
+			if v_u_render then
+				v_u_render(arg1, arg2, arg3, arg4, arg5)
+			end
+		end
+		return arg1
+	end
+}

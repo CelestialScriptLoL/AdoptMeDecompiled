@@ -1,0 +1,77 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u_petentityhelper = v_load("PetEntityHelper")
+local v_petperformancename = v_load("PetPerformanceName")
+local v_u_petreactions = v_load("PetReactions")
+local v1 = {
+	["generic_water_bowl"] = true,
+	["generic_food_bowl"] = true,
+	["generic_shower"] = true,
+	["generic_toilet"] = true
+}
+local v_u2 = {
+	["sleepy"] = v_u_petreactions.reactions.SleepyAilmentReaction,
+	["dirty"] = v_u_petreactions.reactions.DirtyAilmentReaction,
+	["bored"] = v_u_petreactions.reactions.BoredAilmentReaction,
+	["sick"] = v_u_petreactions.reactions.SickAilmentReaction,
+	["toilet"] = v_u_petreactions.reactions.FireHydrantReaction
+}
+local v_u3 = {
+	["sleepy"] = v1,
+	["dirty"] = nil,
+	["bored"] = v1,
+	["sick"] = nil,
+	["toilet"] = v1
+}
+local v_u4 = {
+	["sleepy"] = nil,
+	["dirty"] = 6.5,
+	["bored"] = nil,
+	["sick"] = 6.5,
+	["toilet"] = nil
+}
+local v_u5 = {
+	["sleepy"] = v_petperformancename.FallAsleep,
+	["dirty"] = v_petperformancename.Dirty,
+	["bored"] = v_petperformancename.Bored,
+	["sick"] = v_petperformancename.Sick,
+	["toilet"] = v_petperformancename.FireHydrant
+}
+return {
+	["optimization_run_only_for"] = "owned",
+	["step"] = function(arg1)
+		-- upvalues: (copy) v_u2, (copy) v_u5, (copy) v_u_petentityhelper, (copy) v_u4, (copy) v_u3, (copy) v_u_petreactions
+		if arg1.client_has_control then
+			local v_world_state_reactor = arg1.world_state_reactor
+			local v1 = {}
+			for v2, v3 in pairs(arg1.ailments) do
+				local v4 = v_u2[v2]
+				if v4 then
+					local v5 = v_u5[v2]
+					if not (v_u_petentityhelper.has_performance(arg1, v5) or v_u_petentityhelper.has_reaction(arg1, v4.name)) then
+						local _, v6 = v_u_petentityhelper.was_reaction_ended(arg1, v4.name)
+						local v7 = v_u4[v2]
+						local v8 = not v7
+						if v7 then
+							v7 = os.clock() - v3 < v7
+						end
+						if v8 or v7 and not v6 then
+							if not (v_u3[v2] and v_u3[v2][arg1.current_furniture_use_id]) then
+								table.insert(v1, v4)
+							end
+						else
+							v_u_petentityhelper.stage_performance(arg1, {
+								["name"] = v5
+							})
+						end
+					end
+				end
+			end
+			if v_u_petentityhelper.has_performance(arg1, v_u5.dirty) then
+				table.insert(v1, v_u_petreactions.reactions.ExcitedToShowerReaction)
+			end
+			v_world_state_reactor.pending_ailment_reactions = v1
+		end
+	end
+}

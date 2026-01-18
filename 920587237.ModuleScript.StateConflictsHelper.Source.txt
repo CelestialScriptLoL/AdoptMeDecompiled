@@ -1,0 +1,20 @@
+-- Decompiled with Bunni.lol Decompiler
+
+return {
+	["can_reaction_coexist_with_state"] = function(arg1, arg2)
+		if not arg2 then
+			return true
+		end
+		if arg1.exclusive_state == arg2 then
+			return true
+		end
+		if arg1.allowed_exclusive_states then
+			for _, v1 in ipairs(arg1.allowed_exclusive_states) do
+				if v1 == arg2 then
+					return true
+				end
+			end
+		end
+		return false
+	end
+}

@@ -1,0 +1,227 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_load = require(game.ReplicatedStorage.Fsys).load
+local v_u_interactionsengine = v_load("InteractionsEngine")
+local v_u_routerclient = v_load("RouterClient")
+local v_u_uimanager = v_load("UIManager")
+local v_u_placeabletoolhelper = v_load("PlaceableToolHelper")
+local v_u1 = v_load("FurnitureBlockerHelper")
+local v_u_inventorydb = v_load("InventoryDB")
+local v_u_grammarutil = v_load("GrammarUtil")
+local v_u2 = v_load("package:Sift")
+local v_u_http = game:GetService("HttpService")
+local v3 = {}
+local function v_u4(arg1, arg2, arg3)
+	-- upvalues: (copy) v_u_uimanager
+	arg1:ClearAllChildren()
+	if arg2 then
+		local v_frame = Instance.new("Frame")
+		v_frame.Size = UDim2.fromScale(1, 1)
+		v_frame.BackgroundColor3 = Color3.new(1, 1, 1)
+		v_frame.ZIndex = -1
+		v_frame.Parent = arg1
+		local v_frame = Instance.new("Frame")
+		v_frame.Transparency = 1
+		v_frame.Size = UDim2.fromScale(1, 1)
+		v_frame.Parent = arg1
+		local v_wrap = v_u_uimanager.wrap(v_frame, "ItemDataImage")
+		local v1 = {
+			["item_data"] = {
+				["kind"] = arg2.kind,
+				["category"] = arg2.category,
+				["properties"] = arg3
+			}
+		}
+		v_wrap:start(v1)
+		if arg3 and arg2.category == "pets" then
+			v_u_uimanager.wrap(v_frame, "TagDisplay"):start({
+				["properties"] = arg3
+			})
+		end
+	end
+end
+local function v_u5(arg1, arg2, arg3)
+	-- upvalues: (copy) v_u_grammarutil, (copy) v_u4
+	local v_itemname = arg1.WorkingParts:FindFirstChild("ItemName", true)
+	local v1
+	if arg3 then
+		v1 = arg3.custom_name
+	else
+		v1 = arg3
+	end
+	v_itemname.AutoLocalize = false
+	v_itemname.Text = not arg2 and "" or v_u_grammarutil.append_properties(v1 or arg2.name, arg3)
+	for _, v2 in arg1.WorkingParts:GetChildren() do
+		if v2.Name == "ItemScreen" then
+			v_u4(v2.Item, arg2, arg3)
+		end
+	end
+end
+local function v_u6(arg1)
+	-- upvalues: (copy) v_u_placeabletoolhelper, (copy) v_u5, (copy) v_u_http, (copy) v_u_inventorydb
+	local v_get_value = v_u_placeabletoolhelper.get_value(arg1, "Item")
+	if v_get_value then
+		local v_jsondecode = v_u_http:JSONDecode(v_get_value)
+		v_u5(arg1, v_u_inventorydb[v_jsondecode.category][v_jsondecode.kind], v_jsondecode.properties)
+	else
+		v_u5(arg1, nil, nil)
+	end
+end
+local function v_u7(arg1, arg2)
+	-- upvalues: (copy) v_u_placeabletoolhelper, (copy) v_u_http, (copy) v_u_inventorydb, (copy) v_u_uimanager, (copy) v_u2, (copy) v_u_routerclient
+	local v_get_value = v_u_placeabletoolhelper.get_value(arg2, "Item")
+	if v_get_value then
+		local v_jsondecode = v_u_http:JSONDecode(v_get_value)
+		local v1 = v_u_inventorydb[v_jsondecode.category][v_jsondecode.kind]
+		local v_properties = v_jsondecode.properties
+		if v_properties then
+			v_properties = v_jsondecode.properties.custom_name
+		end
+		if v_u_uimanager.apps.DialogApp:dialog({
+			["dialog_type"] = "ItemPreviewDialog",
+			["item"] = v_jsondecode,
+			["text"] = ("Send a trade request for %s\'s %s?"):format(arg1.Name, v_properties or v1.name),
+			["right"] = "Trade",
+			["left"] = "Cancel"
+		}) == "Trade" then
+			local v_get_value = v_u_placeabletoolhelper.get_value(arg2, "Item")
+			if v_get_value then
+				v_get_value = v_u_http:JSONDecode(v_get_value)
+			end
+			if v_get_value and v_u2.Dictionary.equalsDeep(v_jsondecode, v_get_value) then
+				v_u_routerclient.get("TradeAPI/SendTradeRequest"):FireServer(arg1, "trade_stand")
+			else
+				v_u_uimanager.apps.DialogApp:dialog({
+					["text"] = "The item at the stand has changed!",
+					["button"] = "Okay"
+				})
+			end
+		else
+			return
+		end
+	else
+		return
+	end
+end
+local function v_u8(arg1, arg2)
+	-- upvalues: (copy) v_u_placeabletoolhelper, (copy) v_u_interactionsengine, (copy) v_u_uimanager, (copy) v_u_routerclient, (copy) v_u_inventorydb, (copy) v_u7, (copy) v_u1, (copy) v_u6
+	local v_useblock = arg1:WaitForChild("UseBlock")
+	local v_u_get_value = v_u_placeabletoolhelper.get_value(arg1, "StandType")
+	local v_workingparts = arg1:WaitForChild("WorkingParts")
+	local v_u_get_owner = v_u_placeabletoolhelper.get_owner(arg1)
+	v_workingparts:FindFirstChild("PlayerName", true).Text = ("%s\'s Classic Trade Stand"):format(v_u_get_owner.Name)
+	local v_u1 = v_u_get_owner == game.Players.LocalPlayer
+	arg2.interaction = v_u_interactionsengine:register({
+		["text"] = (v_u1 or v_u_placeabletoolhelper.get_value(arg1, "Item") == nil) and "Configure" or "Trade",
+		["part"] = v_useblock,
+		["is_visible"] = function()
+			-- upvalues: (copy) v_u1, (ref) v_u_placeabletoolhelper, (copy) arg1
+			return v_u1 or (v_u_placeabletoolhelper.get_value(arg1, "Item") ~= nil and true or v_u_placeabletoolhelper.is_house_owner())
+		end,
+		["on_selected"] = function()
+			-- upvalues: (copy) v_u1, (ref) v_u_uimanager, (ref) v_u_routerclient, (copy) v_u_get_value, (ref) v_u_inventorydb, (ref) v_u_placeabletoolhelper, (copy) arg1, (ref) v_u7, (copy) v_u_get_owner
+			if v_u1 then
+				local v1 = {}
+				table.insert(v1, {
+					["text"] = "Select Item",
+					["on_selected"] = function()
+						-- upvalues: (ref) v_u_uimanager, (ref) v_u_routerclient, (ref) v_u_get_value, (ref) v_u_inventorydb
+						local v_pick_item = v_u_uimanager.apps.BackpackApp:pick_item({
+							["keep_cached_scroll_positions_on_open"] = true
+						})
+						local v1
+						if v_pick_item then
+							v1 = v_pick_item.unique
+						else
+							v1 = nil
+						end
+						if v1 then
+							local v_invokeserver, v2 = v_u_routerclient.get("PlaceableToolAPI/SetItemForTrade"):InvokeServer(v_u_get_value, v1)
+							if v_invokeserver then
+								local v3 = v_u_inventorydb[v_pick_item.category][v_pick_item.kind]
+								local v_properties = v_pick_item.properties
+								if v_properties then
+									v_properties = v_pick_item.properties.custom_name
+								end
+								v_u_uimanager.apps.HintApp:hint({
+									["text"] = ("Your %s is now on display!"):format(v_properties or v3.name),
+									["overridable"] = true,
+									["yields"] = false
+								})
+							else
+								v_u_uimanager.apps.DialogApp:dialog({
+									["text"] = v2 or "You can\'t display that item.",
+									["button"] = "Okay"
+								})
+							end
+						else
+							return
+						end
+					end
+				})
+				if v_u_placeabletoolhelper.get_value(arg1, "Item") then
+					table.insert(v1, {
+						["text"] = "Remove Item",
+						["on_selected"] = function()
+							-- upvalues: (ref) v_u_routerclient, (ref) v_u_get_value, (ref) v_u_uimanager
+							local v_invokeserver, v1 = v_u_routerclient.get("PlaceableToolAPI/SetItemForTrade"):InvokeServer(v_u_get_value, nil)
+							if v_invokeserver then
+								v_u_uimanager.apps.HintApp:hint({
+									["text"] = "The display was cleared.",
+									["overridable"] = true,
+									["yields"] = false
+								})
+							else
+								v_u_uimanager.apps.DialogApp:dialog({
+									["text"] = v1,
+									["button"] = "Okay"
+								})
+							end
+						end
+					})
+				end
+				table.insert(v1, {
+					["text"] = "Take Down",
+					["on_selected"] = function()
+						-- upvalues: (ref) v_u_routerclient, (ref) v_u_get_value
+						v_u_routerclient.get("PlaceableToolAPI/DestroyPlaceable"):InvokeServer("trade_stand", v_u_get_value)
+					end
+				})
+				return v1
+			end
+			if v_u_placeabletoolhelper.is_house_owner() then
+				local v2 = {}
+				if v_u_placeabletoolhelper.get_value(arg1, "Item") ~= nil then
+					table.insert(v2, {
+						["text"] = "Trade",
+						["on_selected"] = function()
+							-- upvalues: (ref) v_u7, (ref) v_u_get_owner, (ref) arg1
+							v_u7(v_u_get_owner, arg1)
+						end
+					})
+				end
+				table.insert(v2, {
+					["text"] = "Take Down",
+					["on_selected"] = function()
+						-- upvalues: (ref) v_u_routerclient, (ref) v_u_get_owner, (ref) v_u_get_value
+						v_u_routerclient.get("PlaceableToolAPI/HouseOwnerDestroyPlaceable"):InvokeServer(v_u_get_owner, "trade_stand", v_u_get_value)
+					end
+				})
+				return v2
+			end
+			v_u7(v_u_get_owner, arg1)
+		end
+	})
+	v_u1.protect_interaction(arg2.interaction)
+	v_u6(arg1)
+	arg2.item_changed = v_u_placeabletoolhelper.get_value_changed_signal(arg1, "Item"):Connect(function()
+		-- upvalues: (ref) v_u6, (copy) arg1
+		v_u6(arg1)
+	end)
+end
+function v3.init()
+	-- upvalues: (copy) v_u_placeabletoolhelper, (copy) v_u8
+	v_u_placeabletoolhelper.listen_for_placeables("TradeStand", v_u8)
+end
+v3.init()
+return v3

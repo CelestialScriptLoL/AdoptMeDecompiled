@@ -1,0 +1,39 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_u_load = require(game.ReplicatedStorage.Fsys).load
+local v_u_inventorydb = v_u_load("InventoryDB")
+local v_u1 = v_u_load("package:Sift")
+local v_u_run = game:GetService("RunService")
+local v_u2 = {
+	["FAILURE_MESSAGE"] = "You need a Trading License to trade Ultra-Rare or Legendary items!",
+	["HOUSE_FAILURE_MESSAGE"] = "You need a Trading License to trade houses!",
+	["inventory_has_trade_license"] = function(arg1)
+		-- upvalues: (copy) v_u_run, (copy) v_u1
+		if v_u_run:IsServer() then
+			return #arg1:get_items_with_id("trade_license") > 0
+		else
+			return v_u1.Dictionary.some(arg1.toys, function(arg1)
+				return arg1.kind == "trade_license"
+			end)
+		end
+	end,
+	["player_has_trade_license"] = function(arg1)
+		-- upvalues: (copy) v_u_run, (copy) v_u_load, (copy) v_u2
+		local v1
+		if v_u_run:IsServer() then
+			v1 = v_u_load("DataM").get_store(arg1):get("inventory")
+		else
+			local _ = arg1 or game.Players.LocalPlayer
+			v1 = v_u_load("ClientData").get("inventory")
+		end
+		return v_u2.inventory_has_trade_license(v1)
+	end,
+	["entry_requires_trade_license"] = function(arg1)
+		return arg1.rarity == "ultra_rare" and true or arg1.rarity == "legendary"
+	end,
+	["item_requires_trade_license"] = function(arg1)
+		-- upvalues: (copy) v_u_inventorydb, (copy) v_u2
+		return v_u2.entry_requires_trade_license(v_u_inventorydb[arg1.category][arg1.kind])
+	end
+}
+return v_u2

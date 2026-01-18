@@ -1,0 +1,84 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_class = require(game.ReplicatedStorage:WaitForChild("Fsys")).load("Class")
+local v_u_players = game:GetService("Players")
+local v_u1 = {}
+local v_u_petentitymemorybank = v_class("PetEntityMemoryBank")
+function v_u_petentitymemorybank.get_or_default(arg1, arg2, arg3)
+	if arg1[arg2] == nil then
+		arg1[arg2] = arg3
+	end
+	return arg1[arg2]
+end
+local v_u2 = {
+	["get_memory_bank_id"] = function(arg1)
+		return arg1.unique_id
+	end,
+	["make_memory_bank"] = function(arg1)
+		-- upvalues: (copy) v_u2, (copy) v_u_petentitymemorybank, (copy) v_u_players, (copy) v_u1
+		local v_get_memory_bank_id = v_u2.get_memory_bank_id(arg1)
+		local v_new = v_u_petentitymemorybank.new()
+		local v1 = {
+			["memory_bank_id"] = v_get_memory_bank_id,
+			["pet_char"] = arg1.base.char
+		}
+		local v_char_wrapper = arg1.base.char_wrapper
+		if v_char_wrapper then
+			v_char_wrapper = arg1.base.char_wrapper.player
+		end
+		v1.owned_by_local_player = v_char_wrapper == v_u_players.LocalPlayer
+		v1.created_at = os.clock()
+		v_new.meta = v1
+		v_u1[v_get_memory_bank_id] = v_new
+		v_u2.clear_old_session_memory()
+		return v_new
+	end,
+	["get_memory_bank"] = function(arg1)
+		-- upvalues: (copy) v_u2, (copy) v_u1
+		return v_u1[v_u2.get_memory_bank_id(arg1)]
+	end,
+	["get_or_make_memory_bank"] = function(arg1)
+		-- upvalues: (copy) v_u2
+		return v_u2.get_memory_bank(arg1) or v_u2.make_memory_bank(arg1)
+	end,
+	["clear_old_session_memory"] = function()
+		-- upvalues: (copy) v_u1
+		local v1 = {}
+		local v2 = {}
+		for _, v3 in pairs(v_u1) do
+			if not v3.meta.pet_char:IsDescendantOf(game) then
+				table.insert(v1, v3)
+				if v3.meta.owned_by_local_player then
+					table.insert(v2, v3)
+				end
+			end
+		end
+		if #v1 > 20 then
+			table.sort(v2, function(arg1, arg2)
+				return arg1.meta.created_at < arg2.meta.created_at
+			end)
+			local v4 = v2[math.min(#v2, 10)]
+			local v_u5 = v4 and v4.meta.created_at or (-1 / 0)
+			table.sort(v1, function(arg1, arg2)
+				-- upvalues: (copy) v_u5
+				local v_owned_by_local_player = arg1.meta.owned_by_local_player
+				if v_owned_by_local_player then
+					v_owned_by_local_player = arg1.meta.created_at <= v_u5
+				end
+				local v_owned_by_local_player = arg2.meta.owned_by_local_player
+				if v_owned_by_local_player then
+					v_owned_by_local_player = arg2.meta.created_at <= v_u5
+				end
+				if v_owned_by_local_player == v_owned_by_local_player then
+					return arg1.meta.created_at > arg2.meta.created_at
+				else
+					return v_owned_by_local_player
+				end
+			end)
+			for v6 = 1, #v1 - 20 do
+				v_u1[v1[v6].meta.memory_bank_id] = nil
+			end
+		end
+	end
+}
+return v_u2

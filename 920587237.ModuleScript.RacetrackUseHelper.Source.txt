@@ -1,0 +1,323 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_u_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u_tweenpromise = v_u_load("TweenPromise")
+local v_u1 = v_u_load("package:Sift")
+local v_u2 = v_u_load("package:Promise")
+return {
+	["RACETRACK_STARTING_LINE"] = function()
+		-- upvalues: (copy) v_u_load, (copy) v_u1, (copy) v_u2, (copy) v_u_tweenpromise
+		local v_u1 = {
+			Color3.fromRGB(165, 0, 30),
+			Color3.fromRGB(165, 91, 0),
+			Color3.fromRGB(218, 205, 22),
+			Color3.fromRGB(0, 165, 41),
+			Color3.fromRGB(0, 148, 165),
+			Color3.fromRGB(91, 0, 165),
+			Color3.fromRGB(150, 150, 150),
+			Color3.fromRGB(0, 0, 0)
+		}
+		return {
+			["use_permissions"] = "EVERYONE",
+			["dont_automatically_mark_furniture_change_after_use"] = true,
+			["init"] = function(arg1)
+				arg1.state = {
+					["race_is_counting_down"] = false,
+					["can_remove_vehicles"] = true,
+					["COUNTDOWN_LENGTH"] = 10
+				}
+			end,
+			["use_text"] = function(_, _, arg3)
+				return arg3.Name == "RemoveVehicles" and "Return Vehicles" or (arg3.Name == "StartRace" and "Start Race" or "Get Go-Kart")
+			end,
+			["client_get_data_for_server_use"] = function(arg1, _, _, _, arg5, arg6)
+				-- upvalues: (ref) v_u_load, (copy) v_u1, (ref) v_u1
+				local v_uimanager = v_u_load("UIManager")
+				local v_clientdata = v_u_load("ClientData")
+				local v_state = arg1.state
+				if arg5.Name:match("GetVehicle") then
+					local v1 = v_u1[Random.new():NextInteger(1, #v_u1)]
+					local v2 = arg5.CFrame * CFrame.Angles(0, 3.141592653589793, 0) * CFrame.new(0, 0, 6)
+					if v_state.race_is_counting_down then
+						return {
+							["color"] = v1,
+							["spawn_cframe"] = v2
+						}
+					end
+					local v_choose_color, v3 = v_uimanager.apps.DialogApp:choose_color({
+						["starter_color"] = v1,
+						["available_colors"] = v_u1
+					})
+					if v_choose_color ~= "Cancel" then
+						return {
+							["color"] = v3,
+							["spawn_cframe"] = v2
+						}
+					end
+				else
+					if v_state.race_is_counting_down then
+						return false
+					end
+					local v_get_house_owner = arg6:get_house_owner()
+					local v_localplayer = game.Players.LocalPlayer
+					if v_localplayer == v_get_house_owner or v_u1.Dictionary.includes(v_clientdata.get_server(v_get_house_owner, "family_list") or {}, v_localplayer) then
+						if arg5.name:match("RemoveVehicles") then
+							if not v_state.can_remove_vehicles then
+								v_uimanager.apps.DialogApp:dialog({
+									["text"] = "You need to wait before you can use this again.",
+									["button"] = "Okay"
+								})
+								return
+							end
+							if v_uimanager.apps.DialogApp:dialog({
+								["text"] = "Do you want to return all vehicles?",
+								["left"] = "No",
+								["right"] = "Yes",
+								["accept_delay"] = 3
+							}) == "Yes" then
+								return {
+									["remove_vehicles"] = true
+								}
+							end
+						end
+						return {
+							["furniture_folder_name"] = arg6.folder.Name
+						}
+					end
+					v_uimanager.apps.DialogApp:dialog({
+						["text"] = "You need to be in this player\'s family to use this button.",
+						["button"] = "Okay"
+					})
+				end
+			end,
+			["server_use"] = function(arg1, arg2, arg3, arg4, arg5, _, arg7)
+				-- upvalues: (ref) v_u_load, (copy) v_u1, (ref) v_u2, (ref) v_u1
+				local v_datam = v_u_load("DataM")
+				local v_inventorydb = v_u_load("InventoryDB")
+				local v_msgbridge = v_u_load("MsgBridge")
+				local v_serverrouter = v_u_load("ServerRouter")
+				if arg7:match("GetVehicle") then
+					local v_get_store = v_datam.get_store(arg1)
+					local v_inventory = v_get_store:get("inventory")
+					local v_u_equip_manager = v_get_store:get("equip_manager")
+					local v_racehouse_2023_gokart = v_inventorydb.transport.racehouse_2023_gokart
+					local v1 = v_inventory:get_items_with_id(v_racehouse_2023_gokart.id) or {}
+					local v_u2 = #v1 > 0 and v1[1] or v_inventory:add_item(v_racehouse_2023_gokart)
+					if #v1 == 0 then
+						local v3 = v_get_store:get("uniques_to_remove_on_location_change") or {}
+						table.insert(v3, v_u2.unique)
+						v_get_store:set("uniques_to_remove_on_location_change", v3)
+					end
+					local v_get_equipped = v_u_equip_manager:get_equipped()
+					local v4
+					if v_get_equipped and v_get_equipped.transport then
+						v_u_equip_manager:unequip(v_get_equipped.transport)
+						v4 = 0.3
+					else
+						v4 = 0
+					end
+					local v5 = arg4 and arg4.color or v_u1[1]
+					v_u2.properties.color = { v5.R, v5.G, v5.B }
+					v_u2.delay(v4):andThen(function()
+						-- upvalues: (copy) v_u_equip_manager, (copy) v_u2, (copy) arg4
+						local v1 = v_u_equip_manager
+						local v2 = v_u2
+						local v3 = {}
+						local v4 = arg4
+						if v4 then
+							v4 = arg4.spawn_cframe
+						end
+						v3.spawn_cframe = v4
+						v1:equip(v2, v3)
+					end)
+					return
+				else
+					local v_u_state = arg2.state
+					if v_u_state.race_is_counting_down then
+						v_msgbridge.hint(arg1, {
+							["text"] = "You can\'t use this button right now.",
+							["length"] = 4
+						})
+						return
+					elseif arg1 == arg5 or v_u1.Dictionary.includes(v_datam.get(arg5, "family_list") or {}, arg1) then
+						local v_house_manager = v_datam.get_store(arg5):get("house_manager")
+						local v6 = v_house_manager and v_house_manager:get_all_subscribers() or {}
+						if arg7 == "StartRace" then
+							v_u_state.race_is_counting_down = true
+							v_u2.delay(v_u_state.COUNTDOWN_LENGTH + 3):finally(function()
+								-- upvalues: (copy) v_u_state, (copy) arg3
+								v_u_state.race_is_counting_down = false
+								arg3()
+							end)
+							if arg4 and arg4.furniture_folder_name then
+								for v7, _ in v6 do
+									if v7 ~= arg1 then
+										v_serverrouter.get("HousingAPI/PromptRaceStartTeleport"):FireClient(v7, arg4.furniture_folder_name)
+									end
+								end
+							end
+							arg3()
+						elseif arg7 == "RemoveVehicles" and (arg4 and arg4.remove_vehicles) then
+							if not v_u_state.can_remove_vehicles then
+								return
+							end
+							v_u_state.can_remove_vehicles = false
+							v_u2.delay(25):finally(function()
+								-- upvalues: (copy) v_u_state, (copy) arg3
+								v_u_state.can_remove_vehicles = true
+								if not v_u_state.race_is_counting_down then
+									arg3()
+								end
+							end)
+							for v8, _ in v6 do
+								local v_get_store = v_datam.get_store(v8)
+								if v_get_store then
+									local v_equip_manager = v_get_store:get("equip_manager")
+									if v_equip_manager then
+										local v_get_equipped = v_equip_manager:get_equipped()
+										if v_get_equipped and v_get_equipped.transport then
+											v_equip_manager:unequip(v_get_equipped.transport)
+											v_msgbridge.hint(v8, {
+												["text"] = "Your vehicle was returned to your backpack.",
+												["length"] = 5
+											})
+										end
+									end
+								end
+							end
+							arg3()
+						end
+					else
+						return
+					end
+				end
+			end,
+			["render"] = function(arg1, arg2)
+				-- upvalues: (ref) v_u_load, (ref) v_u_tweenpromise
+				local v_u_soundplayer = v_u_load("SoundPlayer")
+				local v_u1 = v_u_load("package:Promise")
+				local v_u_state = arg1.state
+				if v_u_state.race_is_counting_down then
+					local v_u_clone = arg2.InvisibleWallPosition:Clone()
+					v_u_clone.Name = "InvisibleWall"
+					v_u_clone.CFrame = v_u_clone.CFrame + Vector3.new(0, (UNNAMED_1612046141512.Size.Y + 30) / 2, 0)
+					v_u_clone.Size = Vector3.new(v_u_clone.Size.X, 30, v_u_clone.Size.Z)
+					v_u_clone.Parent = arg2
+					local v_billboardgui = Instance.new("BillboardGui")
+					v_billboardgui.Size = UDim2.new(0, 450, 0, 450)
+					v_billboardgui.AlwaysOnTop = true
+					v_billboardgui.Parent = v_u_clone
+					local v_u_textlabel = Instance.new("TextLabel")
+					v_u_textlabel.Size = UDim2.new(0.5, 0, 0.5, 0)
+					v_u_textlabel.AnchorPoint = Vector2.new(0.5, 0.5)
+					v_u_textlabel.BackgroundTransparency = 1
+					v_u_textlabel.FontFace = Font.fromEnum(Enum.Font.LuckiestGuy)
+					v_u_textlabel.TextScaled = true
+					v_u_textlabel.RichText = true
+					v_u_textlabel.Parent = v_billboardgui
+					local v_u_clone = v_u_textlabel:Clone()
+					v_u_clone.AnchorPoint = Vector2.new(0, 0)
+					v_u_clone.Size = UDim2.new(1, 0, 1, 0)
+					v_u_clone.Position = UDim2.new(0, 10, 0, -10)
+					v_u_clone.TextColor3 = Color3.new(1, 1, 1)
+					v_u_clone.Parent = v_u_textlabel
+					v_u_textlabel.Changed:Connect(function(arg1)
+						-- upvalues: (copy) v_u_clone, (copy) v_u_textlabel
+						if arg1 == "Text" then
+							v_u_clone.Text = v_u_textlabel.Text
+						elseif arg1 == "TextTransparency" then
+							v_u_clone.TextTransparency = v_u_textlabel.TextTransparency
+						end
+					end)
+					Instance.new("UIAspectRatioConstraint").Parent = v_u_textlabel
+					local v_uipadding = Instance.new("UIPadding")
+					v_uipadding.PaddingBottom = UDim.new(0.2, 0)
+					v_uipadding.PaddingLeft = UDim.new(0.2, 0)
+					v_uipadding.PaddingRight = UDim.new(0.2, 0)
+					v_uipadding.PaddingTop = UDim.new(0.2, 0)
+					v_uipadding.Parent = v_u_textlabel
+					v_u1.new(function(arg1)
+						-- upvalues: (copy) v_u_state, (copy) v_u_textlabel, (ref) v_u_tweenpromise, (copy) v_u_soundplayer, (copy) v_u_clone, (copy) v_u1
+						local v_u_countdown_length = v_u_state.COUNTDOWN_LENGTH
+						local v_new = TweenInfo.new(0.65, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+						while v_u_countdown_length > 0 do
+							v_u_textlabel.Text = v_u_countdown_length
+							v_u_textlabel.Position = UDim2.new(0.5, 0, 0, 0)
+							v_u_textlabel.TextTransparency = 1
+							v_u_tweenpromise.new(v_u_textlabel, v_new, {
+								["TextTransparency"] = 0,
+								["Position"] = UDim2.new(0.5, 0, 0.65, 0)
+							}):andThen(function()
+								-- upvalues: (ref) v_u_countdown_length, (ref) v_u_soundplayer, (ref) v_u_clone, (ref) v_u1
+								if v_u_countdown_length <= 3 then
+									v_u_soundplayer.FX:play("SfxRaceCountdown321Mono", v_u_clone)
+								end
+								return v_u1.delay(0.35)
+							end):await()
+							local v1 = v_u_countdown_length - 1
+							v_u_countdown_length = v1
+						end
+						v_u_textlabel.Size = UDim2.new(0, 0, 0, 0)
+						v_u1.delay(0.35):await()
+						arg1()
+					end):andThen(function()
+						-- upvalues: (copy) v_u_textlabel, (copy) v_u_soundplayer, (copy) v_u_clone, (ref) v_u_tweenpromise
+						local v_new = TweenInfo.new(0.65, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+						v_u_textlabel.Text = "GO!"
+						v_u_soundplayer.FX:play("SfxRaceCountdownGOMono", v_u_clone)
+						return v_u_tweenpromise.new(v_u_textlabel, v_new, {
+							["Size"] = UDim2.new(1, 0, 1, 0)
+						})
+					end):andThen(function()
+						-- upvalues: (ref) v_u_tweenpromise, (copy) v_u_textlabel
+						local v_new = TweenInfo.new(0.65, Enum.EasingStyle.Back, Enum.EasingDirection.In, 0, false, 0.35)
+						return v_u_tweenpromise.new(v_u_textlabel, v_new, {
+							["Size"] = UDim2.new(0, 0, 0, 0)
+						})
+					end):finally(function()
+						-- upvalues: (copy) v_u_clone
+						v_u_clone:Destroy()
+					end)
+				end
+			end
+		}
+	end,
+	["RACETRACK_BOOSTER_PAD"] = function(arg1, arg2, arg3, arg4)
+		-- upvalues: (copy) v_u_load
+		return {
+			["render"] = function(_, arg2)
+				-- upvalues: (ref) v_u_load, (copy) arg1, (copy) arg2, (copy) arg3, (copy) arg4
+				local v_u_vehicleclient = v_u_load("VehicleClient")
+				arg2.Collider.Touched:Connect(function(arg1)
+					-- upvalues: (copy) v_u_vehicleclient, (ref) v_u_load, (ref) arg1, (ref) arg2, (ref) arg3, (ref) arg4
+					local v_get_current_vehicle_wrapper = v_u_vehicleclient.get_current_vehicle_wrapper()
+					if not v_get_current_vehicle_wrapper then
+						return
+					end
+					if not (v_get_current_vehicle_wrapper.is_boosting and v_get_current_vehicle_wrapper.boost_percentage_max_speed) then
+						return
+					end
+					if v_get_current_vehicle_wrapper:is_boosting() then
+						return
+					end
+					local v_vehicle_model = v_get_current_vehicle_wrapper.vehicle_model
+					if not v_vehicle_model then
+						return
+					end
+					local v_assemblies = v_vehicle_model:FindFirstChild("Assemblies")
+					local v1 = false
+					for _, v2 in v_vehicle_model:GetDescendants() do
+						if v2.Name == "Wheel" and (v2:IsA("BasePart") and not (v_assemblies and v2:IsDescendantOf(v_assemblies))) and v2 == arg1 then
+							v1 = true
+							break
+						end
+					end
+					if v1 then
+						v_u_load("SoundPlayer").FX:play("SfxRaceLaunch")
+						v_get_current_vehicle_wrapper:boost_percentage_max_speed(arg1, arg2, arg3, arg4)
+					end
+				end)
+			end
+		}
+	end
+}

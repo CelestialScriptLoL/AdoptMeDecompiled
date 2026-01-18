@@ -1,0 +1,39 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_u_load = require(game.ReplicatedStorage.Fsys).load
+local v1 = {
+	["item_frame"] = {
+		["use_permissions"] = "HOUSE_OWNER",
+		["dont_automatically_mark_furniture_change_after_use"] = true,
+		["hide_interaction_when_listed_for_trade"] = true,
+		["caregiver_assist"] = false,
+		["team_whitelist"] = { "Parents", "Babies" },
+		["use_text"] = "Change Sign",
+		["client_get_data_for_server_use"] = function(_, _, _, arg4, _)
+			-- upvalues: (copy) v_u_load
+			assert(game.Players.LocalPlayer == arg4, "Use permissions aren\'t working properly.")
+			local v_pick_item = v_u_load("UIManager").apps.BackpackApp:pick_item()
+			return v_pick_item and {
+				["category"] = v_pick_item.category,
+				["kind"] = v_pick_item.kind
+			} or nil
+		end,
+		["server_use"] = function(arg1, arg2, arg3, arg4, arg5)
+			-- upvalues: (copy) v_u_load
+			assert(arg1 == arg5, "Only the house owner should reach an Item Frame\'s server_use function.")
+			assert((v_u_load("InventoryDB")[arg4.category] or {})[arg4.kind], "Invalid item passed.")
+			arg2.item_category = arg4.category
+			arg2.item_kind = arg4.kind
+			arg3()
+		end,
+		["post_render"] = function(arg1, arg2, _, _, _)
+			-- upvalues: (copy) v_u_load
+			local v_imagelabel = arg2.Display:FindFirstChildWhichIsA("ImageLabel", true)
+			if v_imagelabel then
+				local v1 = (v_u_load("InventoryDB")[arg1.item_category] or {})[arg1.item_kind]
+				v_imagelabel.Image = v1 and v1.image or ""
+			end
+		end
+	}
+}
+return v1

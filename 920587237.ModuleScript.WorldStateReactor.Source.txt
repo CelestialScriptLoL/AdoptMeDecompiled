@@ -1,0 +1,127 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u_petworldstate = v_load("PetWorldState")
+local v_u_interestscore = v_load("InterestScore")
+local v_u_petentityhelper = v_load("PetEntityHelper")
+local v_u_petreactions = v_load("PetReactions")
+local v_u_stateconflictshelper = v_load("StateConflictsHelper")
+local v_u_topscorefinder = v_load("TopScoreFinder")
+local v1 = {}
+local v_u2 = v_u_interestscore.Effect - 1
+local function v_u3(arg1)
+	-- upvalues: (copy) v_u_interestscore, (copy) v_u2
+	local v_active_reaction = arg1.world_state_reactor.active_reaction
+	if not v_active_reaction then
+		return v_u2
+	end
+	local v1 = arg1.active_reactions[v_active_reaction.name]
+	if v1 then
+		local v_calculate_threshold = v_active_reaction.calculate_threshold(arg1, v1)
+		if v_calculate_threshold ~= v_u_interestscore.NeverInterested then
+			return v_calculate_threshold
+		end
+		warn(string.format("Reaction %s returned NeverInterested for calculate_threshold. Using BASE_THRESHOLD instead. This should never happen. This is not the correct way to end a reaction. To end a reaction, return ReactionExitType.Cancel from step_reaction.", v_active_reaction.name))
+		return v_u2
+	end
+end
+v1.optimization_run_only_for = "owned"
+function v1.step(self)
+	-- upvalues: (copy) v_u_petworldstate, (copy) v_u3, (copy) v_u_topscorefinder, (copy) v_u_stateconflictshelper, (copy) v_u_petreactions, (copy) v_u_petentityhelper
+	if self.client_has_control and not self.is_npc_pet then
+		local v_world_state_reactor = self.world_state_reactor
+		local v_get_world_state = v_u_petworldstate.get_world_state(self)
+		local v_u1 = {}
+		local v_u_active_reaction = v_world_state_reactor.active_reaction
+		v_u_active_reaction = v_u_active_reaction
+		local v2
+		if v_u_active_reaction then
+			v2 = self.active_reactions[v_u_active_reaction.name]
+		end
+		if v_u_active_reaction and not v2 then
+			v_world_state_reactor.active_reaction = nil
+			v2 = nil
+			v_u_active_reaction = nil
+		end
+		local v3 = v_u3(self)
+		local v_u_new = v_u_topscorefinder.new(v3)
+		local function v4(arg1, arg2)
+			-- upvalues: (copy) self, (copy) v_u1, (ref) v_u_stateconflictshelper, (ref) v_u_active_reaction, (copy) v_u_new
+			local v1 = self
+			local v2 = v_u1
+			local v3
+			if v2[arg1.name] then
+				v3 = v2[arg1.name]
+			elseif arg1.validate_pet then
+				if v_u_stateconflictshelper.can_reaction_coexist_with_state(arg1, v1.exclusive_state) then
+					v3 = arg1.validate_pet(v1)
+					v2[arg1.name] = v3
+				else
+					v3 = false
+				end
+			else
+				v3 = true
+			end
+			if v3 then
+				local v4 = v_u_active_reaction
+				if v4 then
+					v4 = v_u_active_reaction.name == arg1.name
+				end
+				if not v4 or v_u_active_reaction.can_reinitialize then
+					v_u_new:replace_if_better(arg1.calculate_score(self, arg2), arg1, arg2)
+				end
+			else
+				return
+			end
+		end
+		for _, v5 in ipairs(v_world_state_reactor.pending_ailment_reactions) do
+			debug.profilebegin((("PetEntities_WorldState_ConsiderReaction %*"):format(v5.name)))
+			v4(v5, nil)
+			debug.profileend()
+		end
+		for v6, v7 in pairs(v_get_world_state) do
+			local v8 = v_u_petreactions.by_stimulus[v6]
+			for v10, v10 in v7 do
+				local _ = v10 == true
+				for _, v11 in ipairs(v8) do
+					debug.profilebegin((("PetEntities_WorldState_ConsiderReaction %*"):format(v11.name)))
+					v4(v11, v10)
+					debug.profileend()
+				end
+			end
+		end
+		local v_unpack, v12, v13 = v_u_new:unpack()
+		if v12 then
+			if v_u_active_reaction then
+				v_u_petentityhelper.end_reaction(self, v_u_active_reaction.name)
+				if v_u_active_reaction == v12 then
+					return
+				end
+				if v2.on_despawn then
+					v2.on_despawn()
+				end
+			end
+			local v14 = {
+				["name"] = v12.name,
+				["options"] = {
+					["stimulus"] = v13,
+					["score"] = v_unpack
+				}
+			}
+			v_u_petentityhelper.stage_reaction(self, v14)
+			v_world_state_reactor.active_reaction = v12
+		end
+	end
+end
+function v1.cleanup(arg1)
+	local v_active_reactions = arg1.active_reactions
+	if v_active_reactions then
+		for _, v1 in v_active_reactions do
+			local v_on_despawn = v1.on_despawn
+			if v_on_despawn then
+				v_on_despawn()
+			end
+		end
+	end
+end
+return v1

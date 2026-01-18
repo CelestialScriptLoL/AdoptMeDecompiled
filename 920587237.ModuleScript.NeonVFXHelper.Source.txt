@@ -1,0 +1,434 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_u_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u_maid = v_u_load("Maid")
+local v_u_soundplayer = v_u_load("SoundPlayer")
+local v_u_shakepromise = v_u_load("ShakePromise")
+local v_u_tweenpromise = v_u_load("TweenPromise")
+local v_u1 = v_u_load("package:Promise")
+local v_u_neonvfxassets = game.ReplicatedStorage.Resources.NeonVFXAssets
+local v_u_meganeonvfxassets = game.ReplicatedStorage.Resources.MegaNeonVFXAssets
+local v_u_new = Random.new()
+local v2 = {}
+local v_u3 = {
+	["BUBBLES_ROTATION"] = TweenInfo.new(6, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+	["BUBBLE_SPINNER"] = TweenInfo.new(4, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+	["SHOCKWAVE_1"] = TweenInfo.new(1, Enum.EasingStyle.Exponential, Enum.EasingDirection.Out),
+	["SHOCKWAVE_2"] = TweenInfo.new(0.4, Enum.EasingStyle.Exponential, Enum.EasingDirection.In),
+	["VOID_1"] = TweenInfo.new(0.5, Enum.EasingStyle.Exponential, Enum.EasingDirection.Out),
+	["VOID_2"] = TweenInfo.new(1.5, Enum.EasingStyle.Exponential, Enum.EasingDirection.In)
+}
+local function v_u4(arg1, arg2)
+	local v1 = {}
+	for v2, v3 in arg2.Size.Keypoints do
+		v1[v2] = NumberSequenceKeypoint.new(v3.Time, v3.Value * arg1, v3.Envelope)
+	end
+	arg2.Size = NumberSequence.new(v1)
+	arg2.ZOffset = arg2.ZOffset * arg1
+end
+local function v_u5(arg1, _, arg3)
+	-- upvalues: (copy) v_u_load, (copy) v_u_maid, (copy) v_u_tweenpromise
+	local v_petperformancename = v_u_load("PetPerformanceName")
+	local v_collisionsclient = v_u_load("CollisionsClient")
+	local v_petentityhelper = v_u_load("PetEntityHelper")
+	local v_gameplayfx = v_u_load("GameplayFX")
+	local v_kinddb = v_u_load("KindDB")
+	local v_new = v_u_maid.new()
+	v_new:GiveTask(arg1.PetSpinner)
+	local v1 = {}
+	local v2 = nil
+	for v3, v4 in arg3 do
+		if v3.Name == "Center" then
+			v2 = v4.pet_entity.base.char
+		else
+			table.insert(v1, v4)
+		end
+	end
+	for v5, v6 in arg1.PetSpinner:GetChildren() do
+		local v_u_spinroot = v6.SpinRoot
+		local v_u_petlocator = v_u_spinroot.SpinEnd.PetLocator
+		local v7 = v1[v5]
+		if v7 then
+			v_petentityhelper.stage_performance(v7.pet_entity, {
+				["name"] = v_petperformancename.TargetProvider
+			})
+			local v8 = {
+				["name"] = v_petperformancename.AnimationProvider,
+				["options"] = {
+					["anim_name"] = v_kinddb[v7.kind].anims.running
+				}
+			}
+			v_petentityhelper.stage_performance(v7.pet_entity, v8)
+			local v_u_char = v7.pet_entity.base.char
+			local v_u_prismaticconstraint = v_u_spinroot.SpinEnd.PrismaticConstraint
+			if v2 then
+				local v_trail = v_u_spinroot.SpinEnd.Trail.Trail
+				v_trail.Enabled = false
+				local v_magnitude = (v2:GetPivot().Position - v_u_char:GetPivot().Position).Magnitude
+				v_u_prismaticconstraint.UpperLimit = v_magnitude
+				v_u_spinroot.SpinEnd.Position = v_u_spinroot.Position + (v_u_spinroot.SpinEnd.Position - v_u_spinroot.Position).Unit * v_magnitude
+				v_trail.Enabled = true
+			end
+			v_gameplayfx.emit_poof(v_u_char:GetPivot().Position, 15, 1)
+			v_u_char:PivotTo(CFrame.new(v_u_petlocator.Position))
+			v_u_char.Parent = v_u_petlocator
+			v_collisionsclient.set_model_collision_group(v_u_char, "no_collisions")
+			local v_u_humanoidrootpart = v_u_char.HumanoidRootPart
+			local v_u9 = nil
+			v_new:GiveTask((v_u_tweenpromise.callback(0, 1, TweenInfo.new(15, Enum.EasingStyle.Linear), function(arg1)
+				-- upvalues: (copy) v_u_spinroot, (copy) v_u_prismaticconstraint, (copy) v_u_petlocator, (ref) v_u9, (copy) v_u_char, (copy) v_u_humanoidrootpart
+				v_u_spinroot.Orientation = v_u_spinroot.Orientation + Vector3.new(0, 0.1 + 28.9 * arg1, 0)
+				v_u_spinroot.SpinEnd.Attachment1.Orientation = v_u_spinroot.SpinEnd.Attachment1.Orientation + Vector3.new(0, UNNAMED_1612046157480 * 2, 0)
+				v_u_prismaticconstraint.TargetPosition = v_u_prismaticconstraint.UpperLimit * (1 - arg1)
+				local v_position = v_u_petlocator.Position
+				local v1
+				if v_u9 then
+					v1 = CFrame.new(v_position, v_u9) * CFrame.Angles(0, 3.141592653589793, 0)
+				else
+					v1 = CFrame.new(v_position)
+				end
+				v_u9 = v_position
+				v_u_char:PivotTo(v1)
+				v_u_char:ScaleTo((math.max(0.05, 1 - arg1)))
+				v_u_humanoidrootpart.Anchored = true
+			end)))
+		end
+	end
+	return v_new
+end
+local function v_u6(arg1)
+	-- upvalues: (copy) v_u_maid, (copy) v_u1, (copy) v_u_tweenpromise, (copy) v_u3
+	local v_clone = arg1.BubbleVFX.BubbleSpawn:Clone()
+	v_clone.Parent = arg1.ActiveVFX
+	local v_new = v_u_maid.new()
+	v_new:GiveTask(v_clone)
+	local v_u_spinpivot = v_clone.spinpivot
+	v_u_spinpivot.BubbleVolume.Bubbles1.Enabled = true
+	v_u_spinpivot.BubbleVolume.Bubbles2.Enabled = true
+	v_u_spinpivot.BubbleVolume2.Sparkles1.Enabled = true
+	v_u_spinpivot.BubbleVolume2.Sparkles3.Enabled = true
+	v_u_spinpivot.BubbleVolume2.Sparkles2.Enabled = true
+	v_new:GiveTask((v_u1.delay(2):andThen(function()
+		-- upvalues: (ref) v_u_tweenpromise, (copy) v_u_spinpivot, (ref) v_u3
+		return v_u_tweenpromise.new(v_u_spinpivot.BubbleVolume, v_u3.BUBBLES_ROTATION, {
+			["Orientation"] = Vector3.new(0, -3000, 90)
+		})
+	end)))
+	return v_new
+end
+local function v_u7(arg1, arg2)
+	-- upvalues: (copy) v_u_maid, (copy) v_u_new, (copy) v_u1, (copy) v_u_tweenpromise, (copy) v_u3
+	local v_u_clone = arg1.SpinnerVFX.ColorBubbleRoot:Clone()
+	v_u_clone.Parent = arg1.ActiveVFX
+	local v_new = v_u_maid.new()
+	v_new:GiveTask(v_u_clone)
+	local v_u_master = v_u_clone.Spinners.Master
+	local v_u_innersphere = v_u_clone.InnerSphere
+	local v_u_nextnumber = v_u_new:NextNumber(17, 21)
+	v_u_innersphere.Size = Vector3.new(1, 1, 1) * (arg2 * 1.3)
+	v_new:GiveTask((v_u1.new(function(_, _, arg3)
+		-- upvalues: (copy) v_u_nextnumber, (copy) v_u_master, (copy) v_u_clone, (copy) arg2, (ref) v_u_new, (ref) v_u_tweenpromise, (copy) v_u_innersphere, (ref) v_u3
+		for v1 = 1, v_u_nextnumber do
+			if arg3() then
+				break
+			end
+			local v_clone = v_u_master:Clone()
+			v_clone.TrailContainer.TrailRotation.Trail.Enabled = true
+			v_clone.Name = "Spinner"
+			v_clone.Parent = v_u_clone.Spinners
+			v_clone.TrailContainer.TrailRotation.TrailTop.Position = Vector3.new(-1.3, arg2 / 1.5, 0)
+			v_clone.TrailContainer.TrailRotation.TrailBottom.Position = Vector3.new(1.3, arg2 / 1.5, 0)
+			local v_nextnumber = v_u_new:NextNumber(0, 60)
+			local v_nextnumber = v_u_new:NextNumber(0, 270)
+			v_clone.SpinPivot.Orientation = Vector3.new(v_nextnumber, v_nextnumber, v_u_new:NextNumber(0, 60))
+			task.wait(v_u_new:NextNumber(1, 2) / 6)
+			if v1 == 6 then
+				v_u_tweenpromise.new(v_u_innersphere, v_u3.BUBBLE_SPINNER, {
+					["Transparency"] = 0,
+					["Orientation"] = Vector3.new(0, -1080, 0)
+				})
+			end
+		end
+	end)))
+	return v_new
+end
+local function v_u8(arg1, arg2)
+	-- upvalues: (copy) v_u_maid, (copy) v_u1, (copy) v_u_new, (copy) v_u_tweenpromise
+	local v_u1 = {
+		Color3.fromRGB(255, 164, 228),
+		Color3.fromRGB(170, 208, 255),
+		Color3.fromRGB(178, 255, 214),
+		Color3.fromRGB(255, 242, 170)
+	}
+	local v_u_clone = arg1.LightShaftVFX.LightShafts:Clone()
+	v_u_clone.Name = "LightShafts"
+	v_u_clone.Parent = arg1.ActiveVFX
+	local v_new = v_u_maid.new()
+	v_new:GiveTask(v_u_clone)
+	local v_u_lightshaft = v_u_clone.Master.LightShaft
+	v_new:GiveTask((v_u1.new(function(_, _, arg3)
+		-- upvalues: (copy) v_u_lightshaft, (copy) v_u_clone, (copy) v_u1, (ref) v_u_new, (copy) arg2, (ref) v_u_tweenpromise
+		for _ = 1, 32 do
+			if arg3() then
+				break
+			end
+			local v_clone = v_u_lightshaft:Clone()
+			v_clone.Parent = v_u_clone.Clones
+			v_clone.Color = v_u1[v_u_new:NextInteger(1, #v_u1)]
+			v_clone.Size = Vector3.new(arg2 / 4, arg2 * v_u_new:NextNumber(3, 3.5), arg2 / 4)
+			local v_nextnumber = v_u_new:NextNumber(-120, 120)
+			local v_nextnumber = v_u_new:NextNumber(0, 360)
+			v_clone.Orientation = Vector3.new(v_nextnumber, v_nextnumber, v_u_new:NextNumber(-120, 120))
+			local v_new = TweenInfo.new(v_u_new:NextNumber(6, 9), Enum.EasingStyle.Exponential, Enum.EasingDirection.Out)
+			local v1 = {
+				["Transparency"] = 0.02
+			}
+			local v_nextnumber = v_u_new:NextNumber(-120, 120)
+			local v_nextnumber = v_u_new:NextNumber(0, 360)
+			v1.Orientation = Vector3.new(v_nextnumber, v_nextnumber, v_u_new:NextNumber(-120, 120))
+			v_u_tweenpromise.new(v_clone, v_new, v1)
+			task.wait(v_u_new:NextNumber(0.1, 0.2))
+		end
+	end)))
+	return v_new
+end
+local function v_u9(arg1, arg2, arg3)
+	-- upvalues: (copy) v_u_maid, (copy) v_u4, (copy) v_u_tweenpromise, (copy) v_u3, (copy) v_u1
+	if not arg3 then
+		return nil
+	end
+	local v_new = v_u_maid.new()
+	local v_u_spheres = arg1.Mega.MegaVFX.Spheres
+	local v1 = arg2 / 4
+	for _, v2 in v_u_spheres.Particle:GetChildren() do
+		v_u4(v1, v2)
+	end
+	v_u_spheres.Particle.GalaxyEdge.Enabled = true
+	local v_u_void = v_u_spheres.Void
+	local v_u_shockwaveglass = v_u_spheres.ShockwaveGlass
+	v_new:GiveTask((v_u_tweenpromise.new(v_u_shockwaveglass, v_u3.SHOCKWAVE_1, {
+		["Size"] = Vector3.new(2.5, 2.5, 2.5) * arg2
+	}):andThen(function()
+		-- upvalues: (copy) v_u_spheres, (ref) v_u_tweenpromise, (copy) v_u_shockwaveglass, (ref) v_u3
+		v_u_spheres.Particle.GalaxyEdge.Enabled = false
+		return v_u_tweenpromise.new(v_u_shockwaveglass, v_u3.SHOCKWAVE_2, {
+			["Size"] = Vector3.new(0.001, 0.001, 0.001)
+		})
+	end):andThen(function()
+		-- upvalues: (ref) v_u1
+		return v_u1.delay(0.33)
+	end):andThen(function()
+		-- upvalues: (copy) v_u_spheres, (copy) arg2, (ref) v_u_tweenpromise, (copy) v_u_void, (ref) v_u3
+		v_u_spheres.Particle.GalaxyEdge2:Emit(arg2)
+		v_u_spheres.Particle.ParticleShockwaveUpFacing:Emit(1)
+		v_u_spheres.Particle.ParticleShockwaveCamFacing:Emit(1)
+		v_u_spheres.Particle.GalaxyEdge2.Enabled = true
+		v_u_spheres.Particle.Starburst1:Emit(arg2 * 20)
+		v_u_spheres.Particle.Starburst2:Emit(arg2 * 20)
+		v_u_spheres.Particle.Starburst3:Emit(arg2 * 20)
+		v_u_spheres.Particle.Starburst4:Emit(arg2 * 10)
+		return v_u_tweenpromise.new(v_u_void, v_u3.VOID_1, {
+			["Size"] = Vector3.new(1.25, 1.25, 1.25) * arg2
+		})
+	end):andThen(function()
+		-- upvalues: (ref) v_u1
+		return v_u1.delay(5)
+	end):andThen(function()
+		-- upvalues: (copy) v_u_spheres, (ref) v_u1
+		v_u_spheres.Particle.GalaxyEdge2.Enabled = false
+		return v_u1.delay(0.67)
+	end):andThen(function()
+		-- upvalues: (ref) v_u_tweenpromise, (copy) v_u_void, (ref) v_u3
+		return v_u_tweenpromise.new(v_u_void, v_u3.VOID_2, {
+			["Size"] = Vector3.new(0.001, 0.001, 0.001)
+		})
+	end)))
+	return v_new
+end
+local function v_u10(arg1, arg2, arg3)
+	-- upvalues: (copy) v_u_maid, (copy) v_u4, (copy) v_u9
+	local v_clone = arg1.FinalBoom.FinalBoom:Clone()
+	v_clone.Parent = arg1.ActiveVFX
+	if arg3 then
+		arg2 = arg2 * 2.15
+	end
+	local v_new = v_u_maid.new()
+	v_new:GiveTask(v_clone)
+	local v1 = arg2 / 4
+	v_u4(v1, v_clone.Shockwave_Up)
+	v_u4(v1, v_clone.Shockwave_CamFacing)
+	v_u4(v1, v_clone.Flash1)
+	v_u4(v1, v_clone.Flash2)
+	if arg3 then
+		v_new:GiveTask((v_u9(arg1, arg2, arg3)))
+		v_clone.Shockwave_Up:Emit(2)
+		v_clone.Shockwave_CamFacing:Emit(2)
+		v_clone.Flash1:Emit(2)
+		v_clone.Flash2:Emit(2)
+		return v_new
+	end
+	local v_speed = arg1.Starburst4.Speed
+	arg1.Starburst4.Speed = NumberRange.new(v_speed.Min * v1, v_speed.Max * v1)
+	arg1.Starburst4:Emit(20)
+	v_clone.Shockwave_Up:Emit(1)
+	v_clone.Shockwave_CamFacing:Emit(1)
+	v_clone.Flash1:Emit(2)
+	return v_new
+end
+local function v_u11(arg1, arg2)
+	-- upvalues: (copy) v_u_new
+	local v1
+	if arg1 then
+		v1 = arg1.VFX
+	else
+		v1 = arg1
+	end
+	if v1 then
+		local v_getchildren = arg1.Locations:GetChildren()
+		for _ = 1, arg2 do
+			local v_clone = v1:Clone()
+			v_clone.Name = "TempRubble"
+			v_clone.Position = v_getchildren[v_u_new:NextInteger(1, #v_getchildren)].Position
+			v_clone.Parent = v1.Parent
+			local v_u_specks1 = v_clone.Specks1
+			local v_u_specks2 = v_clone.Specks2
+			v_clone.DustDrop1:Emit(10)
+			v_clone.Cloud:Emit(12)
+			v_u_specks1.Enabled = true
+			v_u_specks2.Enabled = true
+			task.delay(0.5, function()
+				-- upvalues: (copy) v_u_specks1, (copy) v_u_specks2
+				v_u_specks1.Enabled = false
+				v_u_specks2.Enabled = false
+			end)
+			game.Debris:AddItem(v_clone, 3)
+		end
+	end
+end
+local function v_u12(arg1, arg2, arg3, arg4)
+	-- upvalues: (copy) v_u11, (copy) v_u_shakepromise, (copy) v_u_new
+	local v_u1 = tick()
+	local v_u2 = 0
+	if not arg4 then
+		v_u11(arg1.CeilingRubble, (math.ceil(arg2.amplitude / 0.005)))
+	end
+	return v_u_shakepromise.callback(arg2, function(arg1)
+		-- upvalues: (copy) arg4, (copy) v_u1, (copy) arg2, (ref) v_u2, (ref) v_u11, (copy) arg1, (ref) v_u_new, (copy) arg3
+		local v_current_camera = workspace.CurrentCamera
+		if v_current_camera then
+			if arg4 then
+				local v1 = tick()
+				local v2 = (v1 - v_u1) / arg2.time
+				arg1 = arg1 * v2
+				if v_u2 < v1 then
+					v_u11(arg1.CeilingRubble, 1)
+					v_u2 = v1 + v_u_new:NextNumber(0.05, 0.25) / math.max(0.2, v2)
+				end
+			end
+			local v_cframe = v_current_camera.CFrame
+			if arg3 then
+				v_cframe = v_cframe:Lerp(CFrame.lookAt(v_cframe.Position, arg3.Position - Vector3.new(0, 5, 0)), 0.009)
+			end
+			v_current_camera.CFrame = v_cframe * CFrame.Angles(arg1.X, arg1.Y, arg1.Z)
+		end
+	end)
+end
+function v2.play_vfx(arg1, _, arg3)
+	-- upvalues: (copy) v_u_load, (copy) v_u_meganeonvfxassets, (copy) v_u_neonvfxassets, (copy) v_u_maid, (copy) v_u_tweenpromise, (copy) v_u_soundplayer, (copy) v_u1, (copy) v_u12, (copy) v_u5, (copy) v_u6, (copy) v_u7, (copy) v_u8, (copy) v_u10
+	local v_u_petperformancename = v_u_load("PetPerformanceName")
+	local v_collisionsclient = v_u_load("CollisionsClient")
+	local v_u_petentityhelper = v_u_load("PetEntityHelper")
+	local v1 = arg3 or {}
+	local v_u2 = v1.mega or false
+	local v_u3 = v1.spawn_callback or nil
+	local v_u4 = v1.effect_size or 4
+	local v_u_placed_pets = v1.placed_pets
+	local v_u_clone = (v_u2 and v_u_meganeonvfxassets or v_u_neonvfxassets):Clone()
+	v_collisionsclient.set_model_collision_group(v_u_clone, "no_collisions")
+	local v_u_new = v_u_maid.new()
+	v_u_new:GiveTask(v_u_clone)
+	local v_u_new = CFrame.new(v1.spawn_cframe.Position)
+	v_u_clone:PivotTo(v_u_new * CFrame.Angles(0, 2.0943951023931953, 0))
+	v_u_clone.Parent = workspace
+	local v_u5 = nil
+	local v_u6 = nil
+	local v_u7 = nil
+	for v8, v9 in v_u_placed_pets do
+		if v8.Name == "Center" then
+			v_u7 = v8.PetTarget
+			v_u5 = v9.pet_entity.base.char
+			v_u6 = v9.pet_entity
+			v_u5.HumanoidRootPart.Anchored = true
+		end
+	end
+	v_u_new:GiveTask(v_u_tweenpromise.callback(0, 10, TweenInfo.new(8), function(arg1)
+		-- upvalues: (copy) v_u_new, (copy) v_u_clone, (ref) v_u5
+		local v1 = v_u_new * CFrame.new(0, arg1, 0)
+		v_u_clone:PivotTo(v1)
+		if v_u5 and v_u5.Parent then
+			v_u5.HumanoidRootPart.Anchored = true
+			v_u5:PivotTo(v1)
+		end
+	end):andThen(function()
+		-- upvalues: (ref) v_u6, (copy) v_u_petentityhelper, (copy) v_u_petperformancename
+		if v_u6 then
+			v_u_petentityhelper.stage_performance(v_u6, {
+				["name"] = v_u_petperformancename.AnchorInPlace
+			})
+		end
+	end))
+	v_u_new:GiveTask(v_u_soundplayer.FX:play(v_u2 and "MegaNeonMaking" or "NeonMaking"))
+	local v_u_container = v_u_clone.Container
+	return v_u1.try(function()
+		-- upvalues: (copy) v_u_new, (ref) v_u1, (ref) v_u12, (copy) arg1, (copy) v_u2, (ref) v_u7, (ref) v_u5, (copy) v_u_container, (copy) v_u4, (copy) v_u_placed_pets, (ref) v_u6
+		v_u_new.camera_shake = v_u1.delay(2):andThen(function()
+			-- upvalues: (ref) v_u12, (ref) arg1, (ref) v_u2, (ref) v_u7
+			return v_u12(arg1, {
+				["amplitude"] = v_u2 and 0.005 or 0.002,
+				["frequency"] = 6,
+				["time"] = 12,
+				["decay_percent"] = 0
+			}, v_u7, true)
+		end)
+		v_u_new.pet_spinners = v_u5(v_u_container, v_u4, v_u_placed_pets)
+		v_u_new.bubbles = v_u6(v_u_container)
+		return v_u1.delay(5)
+	end):andThen(function()
+		-- upvalues: (copy) v_u_new, (ref) v_u7, (copy) v_u_container, (copy) v_u4, (ref) v_u1
+		v_u_new.bubble_spinner = v_u7(v_u_container, v_u4)
+		return v_u1.delay(2)
+	end):andThen(function()
+		-- upvalues: (copy) v_u_new, (ref) v_u8, (copy) v_u_container, (copy) v_u4, (ref) v_u1
+		v_u_new.light_shafts = v_u8(v_u_container, v_u4)
+		v_u_new.bubbles = nil
+		return v_u1.delay(4)
+	end):andThen(function()
+		-- upvalues: (copy) v_u3, (ref) v_u1, (copy) v_u_new, (ref) v_u10, (copy) v_u_container, (copy) v_u4, (copy) v_u2, (ref) v_u12, (copy) arg1, (ref) v_u7
+		if v_u3 then
+			v_u1.try(v_u3)
+		end
+		v_u_new.boom = v_u10(v_u_container, v_u4, v_u2)
+		v_u_new.pet_spinners = nil
+		v_u_new.camera_shake = v_u12(arg1, {
+			["amplitude"] = v_u2 and 0.025 or 0.015,
+			["frequency"] = 10,
+			["time"] = 1,
+			["decay_percent"] = 0.1
+		}, v_u7)
+		return v_u1.delay(0.5)
+	end):andThen(function()
+		-- upvalues: (copy) v_u_new, (ref) v_u1, (copy) v_u2
+		v_u_new.bubble_spinner = nil
+		v_u_new.light_shafts = nil
+		return v_u1.delay(v_u2 and 8 or 1.5)
+	end):catch(function(arg1)
+		warn("Something went wrong playing neon fusion VFX:", arg1)
+	end):finally(function()
+		-- upvalues: (ref) v_u1, (copy) v_u_new
+		v_u1.delay(8):andThen(function()
+			-- upvalues: (ref) v_u_new
+			v_u_new:Destroy()
+		end)
+	end)
+end
+return v2

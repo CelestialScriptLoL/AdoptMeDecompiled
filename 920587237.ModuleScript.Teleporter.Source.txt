@@ -1,0 +1,124 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u1 = v_load("AdoptMeEnums/PetEntities/ObstacleType")
+local v_u_charwrapperclient = v_load("CharWrapperClient")
+local v_debug = v_load("Debug")
+local v_u_petentityhelper = v_load("PetEntityHelper")
+local v_u_should_teleport = v_debug.create_debug_log("should_teleport", false)
+local v2 = {}
+local function v_u3(arg1)
+	-- upvalues: (copy) v_u_should_teleport, (copy) v_u_charwrapperclient, (copy) v_u1
+	if not arg1.client_has_control then
+		v_u_should_teleport("Not teleporting because I don\'t have control")
+		return false
+	end
+	if not arg1.is_in_workspace then
+		v_u_should_teleport("Not teleporting because not in workspace")
+		return false
+	end
+	if arg1.base.root.Position.Y <= workspace.FallenPartsDestroyHeight + 50 then
+		v_u_should_teleport("Teleporting because too close to fallen part destroy height")
+		return true
+	end
+	if arg1.base.humanoid.Sit then
+		v_u_should_teleport("Not teleporting because sitting")
+		return false
+	end
+	if arg1.immediate_teleport then
+		v_u_should_teleport("Teleporting because immediate_teleport = true")
+		return true
+	end
+	local v_goal_state = arg1.goal_state
+	local v_modifier_values_from_performances = arg1.modifier_values_from_performances
+	if v_modifier_values_from_performances.teleporting_disabled then
+		v_u_should_teleport("Not teleporting the teleporting_disabled modifier is active")
+		return false
+	end
+	local v_get = v_u_charwrapperclient.get(game.Players.LocalPlayer.Character)
+	local v1 = v_goal_state.target == nil
+	if v1 then
+		local v2
+		if v_get then
+			v2 = v_get.char
+		else
+			v2 = v_get
+		end
+		if v2 then
+			v2 = v2:FindFirstChild("Humanoid")
+		end
+		if v2 then
+			v2 = v2.SeatPart
+		end
+		if v2 and v2:GetAttribute("PetShouldNotTeleport") then
+			v_u_should_teleport("Not teleporting because the player is seated in a seat that shouldn\'t be teleported to")
+			return false
+		end
+	end
+	if not v_u_charwrapperclient.is_in_same_location(arg1.base.char_wrapper, v_get) then
+		v_u_should_teleport("Not teleporting because not in same location")
+		return false
+	end
+	if arg1.pathfinding.did_path_fail_this_frame then
+		v_u_should_teleport("Teleporting because pathfinding failed this frame")
+		return true
+	end
+	local v_obstacle_type = arg1.obstacle_detection.obstacle_type
+	if v_modifier_values_from_performances.shouldnt_avoid_obstacles_by and not v_modifier_values_from_performances.shouldnt_avoid_obstacles_by.teleporting then
+		if v_obstacle_type == v_u1.Impassable then
+			v_u_should_teleport("Teleporting because obstacle impassable")
+			return true
+		end
+		if v_modifier_values_from_performances.shouldnt_avoid_obstacles_by.pathfinding then
+			if v_obstacle_type == v_u1.NotJumpable then
+				v_u_should_teleport("Teleporting because pathfinding is disabled but teleporting is not")
+				return true
+			end
+			if v_modifier_values_from_performances.shouldnt_avoid_obstacles_by.jumping and v_obstacle_type == v_u1.Jumpable then
+				v_u_should_teleport("Teleporting because jumping and pathfinding are disabled but teleporting is not")
+				return true
+			end
+		end
+	end
+	if not v_goal_state.goal_position then
+		v_u_should_teleport("Not teleporting because there is no goal position")
+		return false
+	end
+	if not v1 or ((arg1.base.root.Position - v_goal_state.goal_position) * Vector3.new(1, 0, 1)).Magnitude < 128 then
+		return false
+	end
+	v_u_should_teleport("Teleporting because we are following the owner and we are not close to the owner")
+	return true
+end
+v2.optimization_run_only_for = "owned"
+function v2.step(arg1)
+	-- upvalues: (copy) v_u3, (copy) v_u_petentityhelper, (copy) v_u_should_teleport
+	if v_u3(arg1) then
+		local v_goal_state = arg1.goal_state
+		local v_pathfinding = arg1.pathfinding
+		local v1
+		if (v_pathfinding.path or v_goal_state.target) and (v_goal_state.goal_position and not arg1.modifier_values_from_performances.ignore_goal_when_teleporting) then
+			v1 = v_goal_state.goal_position + Vector3.new(0, 3, 0)
+		else
+			local v_character = game.Players.LocalPlayer.Character
+			local v2
+			if v_character then
+				v2 = v_character:FindFirstChild("HumanoidRootPart")
+			else
+				v2 = v_character
+			end
+			if not (v_character and v2) then
+				return
+			end
+			v1 = v_u_petentityhelper.get_teleport_location(arg1.base.char, v2.CFrame)
+		end
+		v_u_should_teleport("Teleporting pet...")
+		arg1.base.root.CFrame = CFrame.new(v1) * (arg1.base.root.CFrame - arg1.base.root.Position)
+		arg1.base.root.Velocity = Vector3.new(0, 0, 0)
+		arg1.immediate_teleport = false
+		if v_pathfinding.path then
+			v_pathfinding.path:next()
+		end
+	end
+end
+return v2

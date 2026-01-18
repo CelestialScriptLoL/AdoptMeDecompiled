@@ -1,0 +1,615 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_u_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u_charwrapperclient = v_u_load("CharWrapperClient")
+local v_u_equippedpets = v_u_load("EquippedPets")
+local v_u_maid = v_u_load("Maid")
+local v_u1 = v_u_load("AdoptMeEnums/PetEntities/MountType")
+local v_u_noyield = v_u_load("NoYield")
+local v_u2 = v_u_load("AdoptMeEnums/PetEntities/ObstacleType")
+local v_u3 = v_u_load("PetEntitySessionMemory")
+local v_u_routerclient = v_u_load("RouterClient")
+local v_signal = v_u_load("Signal")
+local v_u_spring = v_u_load("Spring")
+local v_u_waitforpetcharacter = v_u_load("WaitForPetCharacter")
+v_u_load("PetEntityHelper")
+local v_u4 = v_u_load("package:Promise")
+local v_u5 = v_u_load("package:Sift")
+local v_u_run = game:GetService("RunService")
+local v_u_http = game:GetService("HttpService")
+local v_u_players = game:GetService("Players")
+local v_u_get = v_u_routerclient.get("PetAPI/ReplicateActivePerformances")
+local v_u6 = {}
+local v_u7 = {}
+local v_u8 = {}
+local v_u9 = {}
+local v_u10 = {}
+local v_u11 = {}
+local v_u12 = {}
+local v_u13 = {}
+local v_u_new = v_signal.new()
+local v_u14 = {}
+local v_u15 = {}
+local function v16(arg1)
+	-- upvalues: (copy) v_u_load, (copy) v_u_run, (copy) v_u15
+	local v1 = {}
+	for v2, v3 in ipairs(arg1) do
+		local v4 = v_u_load(v3)
+		if v_u_run:IsStudio() then
+			assert(v4, v3 .. " returned nil")
+			assert(v4.step, v3 .. " needs a step function")
+			assert(v4.system_name == nil, v3 .. " is not allowed to declare system_name: it is set externally")
+		end
+		v4.system_name = v3
+		v1[v2] = v4
+		table.insert(v_u15, v4)
+	end
+	return v1
+end
+local function v_u17()
+	-- upvalues: (copy) v_u11, (copy) v_u12, (copy) v_u13, (copy) v_u8
+	table.clear(v_u11)
+	table.clear(v_u12)
+	table.clear(v_u13)
+	for v1, v2 in v_u8 do
+		v2.failed_earlier_this_step = false
+		if v2.client_has_control then
+			v_u11[v1] = v2
+		end
+		if v2.visible then
+			v_u12[v1] = v2
+		end
+		if v2.in_gui or (v2.base.root.Position - workspace.CurrentCamera.Focus.Position).Magnitude < 200 then
+			v_u13[v1] = v2
+		end
+	end
+end
+local v_u18 = v16({})
+local v_u19 = v16({ "HeadRotator", "PetDrinkingHeadRotator" })
+local v_u20 = v16({
+	"SharedCache",
+	"CharWrapperUpdater",
+	"FurnitureIdUpdater",
+	"AilmentAggregator",
+	"AilmentReactor",
+	"WorldStateReactor",
+	"ReactionInitializer",
+	"ExclusiveStateCalculator",
+	"ReactionStepper",
+	"ReactionMemoryCleaner",
+	"PerformanceInitializer",
+	"PerformanceStepper",
+	"PetStateReplicator",
+	"ReplicatedModifiersUpdater",
+	"ObstacleDetector",
+	"TargetUpdater",
+	"PathManager",
+	"GoalPositionSetter",
+	"MoveVectorCalculator",
+	"SwarmBehavior",
+	"PetMover",
+	"SwimmingMover",
+	"BodyRotator",
+	"MountController",
+	"MountedCameraMover",
+	"StumbleController",
+	"Teleporter",
+	"RigidConstraintMover",
+	"PetSoundPlayer",
+	"PetMovementAnimator",
+	"DefaultEyesAnimator",
+	"CustomEyesAnimator",
+	"VisualEffectCreator",
+	"MegaNeonAnimator",
+	"VisibilityFromModifiers",
+	"CFrameSetter",
+	"TransformingPetHandler"
+})
+function v_u7._create_pet_entity_internal(arg1, arg2, arg3)
+	-- upvalues: (copy) v_u_waitforpetcharacter, (copy) v_u_charwrapperclient, (copy) v_u5, (copy) v_u_http, (copy) v_u3, (copy) v_u6, (copy) v_u2, (copy) v_u_maid, (copy) v_u1, (copy) v_u_spring, (copy) v_u15, (copy) v_u8, (copy) v_u10, (copy) v_u_get, (copy) v_u_players, (copy) v_u14, (copy) v_u_new
+	v_u_waitforpetcharacter(arg1)
+	local v_get = v_u_charwrapperclient.get(arg1)
+	local v1 = {
+		["is_pet_entity"] = true,
+		["visible"] = false,
+		["in_game"] = true,
+		["base"] = {
+			["char"] = arg1,
+			["char_wrapper"] = v_get,
+			["pet_model"] = arg1.PetModel,
+			["humanoid"] = arg1.Humanoid,
+			["root"] = arg1.HumanoidRootPart,
+			["entry"] = v_u5.Dictionary.copyDeep(arg2)
+		},
+		["current_furniture_id"] = nil,
+		["current_furniture_use_id"] = nil,
+		["is_changing_interiors"] = false,
+		["immediate_teleport"] = false
+	}
+	if v_get then
+		v1.unique_id = v_get.pet_unique .. "-" .. tostring(v_get.player.UserId)
+	else
+		v1.unique_id = v_u_http:GenerateGUID() .. "-temporary"
+	end
+	v1.is_npc_pet = not v_get
+	v1.session_memory = v_u3.get_or_make_memory_bank(v1)
+	v1.ailments = v1.session_memory:get_or_default("ailments", {})
+	v1.tricks_used = v1.session_memory:get_or_default("tricks_used", {})
+	v1.shared_cache = {}
+	v1.failed_earlier_this_step = false
+	v1.special_behavior_maids = {}
+	v1.world_state_reactor = {
+		["active_reaction"] = nil,
+		["pending_ailment_reactions"] = {}
+	}
+	v1.short_term_reaction_memory = {}
+	v1.exclusive_state = nil
+	v1.staged_reactions = {}
+	v1.active_reactions = {}
+	v1.reactions_cancelled_this_frame = {}
+	v1.reactions_completed_this_frame = {}
+	v1.last_active_reactions = v1.active_reactions
+	v1.staged_performances = {}
+	v1.active_performances = {}
+	v1.performances_cancelled_this_frame = {}
+	v1.performances_completed_this_frame = {}
+	v1.last_active_performances = v1.active_performances
+	v1.modifier_values_from_performances = {}
+	v1.last_modifier_values_from_performances = v1.modifier_values_from_performances
+	v1.last_acknowledged_world_state = nil
+	v1.buffered_replicated_modifiers_update = v_u6[v1.unique_id]
+	v1.last_claimed_food_object_time = nil
+	v1.obstacle_detection = {
+		["obstacle_type"] = v_u2.None,
+		["obstacle_height"] = 7.159,
+		["last_successful_move_time"] = (1 / 0),
+		["recent_path_waypoint_position"] = nil,
+		["recent_path_waypoint_changed_tick"] = nil
+	}
+	v1.pathfinding = {
+		["path"] = nil,
+		["is_pathfinding_to_target"] = false,
+		["pathfinding_reason"] = nil,
+		["did_path_fail_this_frame"] = false,
+		["last_owner_airborne_time"] = (-1 / 0)
+	}
+	v1.goal_state = {
+		["target"] = nil,
+		["follow_offset"] = nil,
+		["goal_position"] = nil,
+		["recent_obstacle"] = nil,
+		["distance_to_owner"] = (1 / 0)
+	}
+	v1.jump_state = {
+		["base_jump_height"] = 7.159,
+		["last_jump_time"] = 0,
+		["buffered_jump_height"] = nil
+	}
+	v1.speed_state = {
+		["calculated_speed"] = 0,
+		["owner_move_vector"] = Vector3.new(),
+		["base_speed"] = 16,
+		["pathfinding_speed"] = 20
+	}
+	v1.move_state = {
+		["move_vector"] = Vector3.new(),
+		["final_move_vector"] = Vector3.new(),
+		["is_moving"] = false,
+		["last_move_time"] = tick(),
+		["calculator_disabled"] = false
+	}
+	v1.rotation = {
+		["rotation_bodygyro"] = nil
+	}
+	v1.head_rotation = {
+		["needs_setup"] = true,
+		["setup_attempts_remaining"] = 10,
+		["eye_offset"] = nil,
+		["head_motors"] = nil,
+		["head_bones"] = nil,
+		["feet_motors"] = nil,
+		["feet_bones"] = nil,
+		["hrp_joint"] = nil,
+		["outer_inner"] = nil,
+		["neck_base_motor"] = nil,
+		["spring"] = nil
+	}
+	v1.mega_neon = {
+		["cached_colors"] = nil,
+		["cached_parts"] = nil,
+		["force_visible"] = false
+	}
+	v1.default_eyes = {
+		["eye_states"] = {},
+		["rig_appearance"] = nil,
+		["eyes_closed"] = false,
+		["next_blink_time"] = 0,
+		["_was_closed"] = false,
+		["visible"] = true
+	}
+	v1.custom_eyes = {
+		["supports_custom_eyes"] = false,
+		["eyes_id"] = "default",
+		["last_eyes_id"] = "default",
+		["left_eye_attachment"] = nil,
+		["right_eye_attachment"] = nil,
+		["current_model"] = nil,
+		["last_character_scale"] = 1,
+		["last_character_transparency"] = 0,
+		["visible"] = true,
+		["eye_color"] = nil,
+		["last_eyes_color"] = nil
+	}
+	v1.animations = {
+		["current_anim_name"] = nil,
+		["current_track"] = nil,
+		["swim_rotate_track"] = nil,
+		["is_track_stopped"] = false,
+		["track_stopped_connection_maid"] = v_u_maid.new(),
+		["last_speed"] = nil
+	}
+	v1.mount_state = {
+		["mount_maid"] = v_u_maid.new(),
+		["is_mounted"] = false,
+		["current_mount_type"] = v_u1.NotMounted,
+		["movement_speed"] = 0,
+		["flying_bodyvelocity"] = nil,
+		["flying_bodygyro"] = nil,
+		["flying_move_spring"] = v_u_spring.new(100, 1000, (Vector3.new())),
+		["flying_tilt_spring"] = v_u_spring.new(80, 1000, (Vector3.new())),
+		["finalize_vertical_offset_timestamp"] = (-1 / 0),
+		["vertical_camera_offset"] = nil
+	}
+	v1.swim_state = {
+		["swim_bodygyro"] = nil,
+		["swim_bodyvelocity"] = nil,
+		["enabled"] = false,
+		["swim_maid"] = v_u_maid.new()
+	}
+	v1.trick_fx = {
+		["is_fx_running"] = false,
+		["is_fx_cleaned"] = false,
+		["cleanup_timestamp"] = (1 / 0),
+		["fx_maid"] = v_u_maid.new(),
+		["connection_maid"] = v_u_maid.new()
+	}
+	v1.visual_effects = {
+		["current_effects"] = {},
+		["instances"] = {},
+		["pet_model_attachments"] = {}
+	}
+	v1.sounds = {
+		["global_volume"] = 1,
+		["global_volume_last"] = 1,
+		["sound_unmodified_volumes"] = {},
+		["current_looping_sounds"] = {},
+		["play_sound"] = nil
+	}
+	v1.stumble_state = {
+		["stumble_bodygyro"] = nil,
+		["stumble_bodyvelocity"] = nil,
+		["enabled"] = false
+	}
+	v1.transforming_pet = {
+		["needs_setup"] = true,
+		["previous_form"] = nil,
+		["maid"] = nil
+	}
+	if arg3 then
+		arg3(v1)
+	end
+	for _, v2 in ipairs(v_u15) do
+		if v2.setup then
+			v2.setup(v1)
+		end
+	end
+	v_u8[arg1] = v1
+	v_u10[v1.unique_id] = v1
+	if v1.base.char_wrapper then
+		v_u_get:FireServer(arg1, v1.active_performances)
+	end
+	if v_get and v_get.entity_controller == v_u_players.LocalPlayer then
+		table.insert(v_u14, v1)
+		v_u_new:Fire(v_u14, v1)
+	end
+	return v1
+end
+local function v_u21(arg1)
+	local v_pack = table.pack(arg1:await())
+	if v_pack[1] then
+		return unpack(v_pack, 2, v_pack.n)
+	end
+	error(tostring(v_pack[2]), 2)
+end
+function v_u7.create_pet_entity(arg1, arg2, arg3)
+	-- upvalues: (copy) v_u8, (copy) v_u9, (copy) v_u21, (copy) v_u4, (copy) v_u7, (copy) v_u_charwrapperclient, (copy) v_u_equippedpets
+	if v_u8[arg1] then
+		return v_u8[arg1]
+	end
+	if v_u9[arg1] then
+		return v_u21(v_u9[arg1])
+	end
+	local v_try = v_u4.try(v_u7._create_pet_entity_internal, arg1, arg2, arg3)
+	v_u9[arg1] = v_try
+	v_try:catch(function()
+		-- upvalues: (ref) v_u8, (copy) arg1
+		v_u8[arg1] = nil
+	end)
+	v_try:finally(function()
+		-- upvalues: (ref) v_u9, (copy) arg1
+		v_u9[arg1] = nil
+	end)
+	local v_get = v_u_charwrapperclient.get(arg1)
+	if v_get then
+		v_get = v_get.player
+	end
+	if v_get then
+		v_get = v_u_equippedpets.get_equipped_char_wrappers(v_get)[2]
+	end
+	if v_get then
+		v_get = v_u7.get_pet_entity(v_get.char)
+	end
+	if v_get then
+		v_get.move_state.is_moving = true
+	end
+	return v_u21(v_try)
+end
+function v_u7.get_local_owned_pet_entities()
+	-- upvalues: (copy) v_u14
+	return v_u14
+end
+function v_u7.get_local_owned_pet_entity_updated_signal()
+	-- upvalues: (copy) v_u_new
+	return v_u_new
+end
+function v_u7.wait_for_local_owned_pet_entities()
+	-- upvalues: (copy) v_u14, (copy) v_u_new
+	if #v_u14 > 0 then
+		return v_u14
+	else
+		return v_u_new:Wait()
+	end
+end
+function v_u7.get_pet_entity(arg1)
+	-- upvalues: (copy) v_u8
+	return v_u8[arg1]
+end
+function v_u7.remove_pet_entity_by_char(arg1)
+	-- upvalues: (copy) v_u7, (copy) v_u10, (copy) v_u8, (copy) v_u14, (copy) v_u_equippedpets, (copy) v_u15, (copy) v_u4, (copy) v_u17
+	local v_get_pet_entity = v_u7.get_pet_entity(arg1)
+	if v_get_pet_entity then
+		if v_u10[v_get_pet_entity.unique_id] then
+			v_u10[v_get_pet_entity.unique_id] = nil
+		end
+		v_u8[arg1] = nil
+		local v_find = table.find(v_u14, v_get_pet_entity)
+		if v_find then
+			table.remove(v_u14, v_find)
+		end
+		local v_char_wrapper = v_get_pet_entity.base.char_wrapper
+		if v_char_wrapper then
+			v_char_wrapper = v_char_wrapper.player
+		end
+		if v_char_wrapper then
+			v_char_wrapper = v_u_equippedpets.get_equipped_char_wrappers(v_char_wrapper)[1]
+		end
+		if v_char_wrapper then
+			v_char_wrapper = v_u7.get_pet_entity(v_char_wrapper.char)
+		end
+		if v_char_wrapper then
+			v_char_wrapper.move_state.is_moving = true
+		end
+		for _, v1 in ipairs(v_u15) do
+			if v1.cleanup then
+				v_u4.try(v1.cleanup, v_get_pet_entity)
+			end
+		end
+		v_u17()
+	end
+end
+function v_u7.remove_pet_entity_by_entity(arg1)
+	-- upvalues: (copy) v_u7
+	v_u7.remove_pet_entity_by_char(arg1.base.char)
+end
+function v_u7.mark_is_changing_interiors(arg1, arg2)
+	arg1.is_changing_interiors = arg2 == true
+end
+function v_u7.mark_for_immediate_teleport(arg1)
+	arg1.immediate_teleport = true
+end
+function v_u7.start()
+	-- upvalues: (copy) v_u18, (copy) v_u8, (copy) v_u11, (copy) v_u12, (copy) v_u13, (copy) v_u_noyield, (copy) v_u19, (copy) v_u20, (copy) v_u_run, (copy) v_u7, (copy) v_u17, (copy) v_u_routerclient, (copy) v_u10, (copy) v_u6
+	local v_u1 = v_u18
+	local v_u2 = 0
+	local function v_u3(arg1)
+		-- upvalues: (ref) v_u2, (copy) v_u1, (ref) v_u8, (ref) v_u11, (ref) v_u12, (ref) v_u13
+		debug.profilebegin("PetEntityManager")
+		v_u2 = v_u2 + 1
+		for v1, v2 in v_u1 do
+			debug.profilebegin("PetEntities_System_Prepare")
+			local v3 = v_u8
+			local v_optimization_prioritize = v2.optimization_prioritize
+			if v_optimization_prioritize then
+				v_optimization_prioritize = (v_u2 + v1) % 6 ~= 0
+			end
+			local v4 = nil
+			if v_optimization_prioritize then
+				v4 = v2.optimization_prioritize
+			elseif v2.optimization_run_only_for then
+				v4 = v2.optimization_run_only_for
+			end
+			if v4 then
+				if v4 == "owned" then
+					v3 = v_u11
+				elseif v4 == "visible" then
+					v3 = v_u12
+				elseif v4 == "near" then
+					v3 = v_u13
+				else
+					v3 = error((("%* is not a valid optimization list name."):format(v4)))
+				end
+			end
+			debug.profileend()
+			debug.profilebegin((("PetEntities_System_Run %*"):format(v2.system_name)))
+			for _, v5 in v3 do
+				if not v5.failed_earlier_this_step and v5.in_game then
+					local v_u6 = nil
+					local v_u7 = nil
+					if not xpcall(v2.step, function(arg1)
+						-- upvalues: (ref) v_u6, (ref) v_u7
+						v_u6 = arg1
+						v_u7 = debug.traceback(nil, 2)
+					end, v5, arg1) then
+						v5.failed_earlier_this_step = true
+						warn((("Error executing system %* for %*. Not running subsequent systems for this pet:\n%*\n%*"):format(v2.system_name, v5.base.char:GetFullName(), v_u6, v_u7)))
+					end
+				end
+			end
+			debug.profileend()
+		end
+		debug.profileend()
+	end
+	local function v_u4(arg1)
+		-- upvalues: (ref) v_u_noyield, (copy) v_u3
+		v_u_noyield(v_u3, arg1)
+	end
+	local v_u5 = v_u19
+	local v_u6 = 0
+	local function v_u7(arg1)
+		-- upvalues: (ref) v_u6, (copy) v_u5, (ref) v_u8, (ref) v_u11, (ref) v_u12, (ref) v_u13
+		debug.profilebegin("PetEntityManager")
+		v_u6 = v_u6 + 1
+		for v1, v2 in v_u5 do
+			debug.profilebegin("PetEntities_System_Prepare")
+			local v3 = v_u8
+			local v_optimization_prioritize = v2.optimization_prioritize
+			if v_optimization_prioritize then
+				v_optimization_prioritize = (v_u6 + v1) % 6 ~= 0
+			end
+			local v4 = nil
+			if v_optimization_prioritize then
+				v4 = v2.optimization_prioritize
+			elseif v2.optimization_run_only_for then
+				v4 = v2.optimization_run_only_for
+			end
+			if v4 then
+				if v4 == "owned" then
+					v3 = v_u11
+				elseif v4 == "visible" then
+					v3 = v_u12
+				elseif v4 == "near" then
+					v3 = v_u13
+				else
+					v3 = error((("%* is not a valid optimization list name."):format(v4)))
+				end
+			end
+			debug.profileend()
+			debug.profilebegin((("PetEntities_System_Run %*"):format(v2.system_name)))
+			for _, v5 in v3 do
+				if not v5.failed_earlier_this_step and v5.in_game then
+					local v_u6 = nil
+					local v_u7 = nil
+					if not xpcall(v2.step, function(arg1)
+						-- upvalues: (ref) v_u6, (ref) v_u7
+						v_u6 = arg1
+						v_u7 = debug.traceback(nil, 2)
+					end, v5, arg1) then
+						v5.failed_earlier_this_step = true
+						warn((("Error executing system %* for %*. Not running subsequent systems for this pet:\n%*\n%*"):format(v2.system_name, v5.base.char:GetFullName(), v_u6, v_u7)))
+					end
+				end
+			end
+			debug.profileend()
+		end
+		debug.profileend()
+	end
+	local function v_u8(arg1)
+		-- upvalues: (ref) v_u_noyield, (copy) v_u7
+		v_u_noyield(v_u7, arg1)
+	end
+	local v_u9 = v_u20
+	local v_u10 = 0
+	local function v_u11(arg1)
+		-- upvalues: (ref) v_u10, (copy) v_u9, (ref) v_u8, (ref) v_u11, (ref) v_u12, (ref) v_u13
+		debug.profilebegin("PetEntityManager")
+		v_u10 = v_u10 + 1
+		for v1, v2 in v_u9 do
+			debug.profilebegin("PetEntities_System_Prepare")
+			local v3 = v_u8
+			local v_optimization_prioritize = v2.optimization_prioritize
+			if v_optimization_prioritize then
+				v_optimization_prioritize = (v_u10 + v1) % 6 ~= 0
+			end
+			local v4 = nil
+			if v_optimization_prioritize then
+				v4 = v2.optimization_prioritize
+			elseif v2.optimization_run_only_for then
+				v4 = v2.optimization_run_only_for
+			end
+			if v4 then
+				if v4 == "owned" then
+					v3 = v_u11
+				elseif v4 == "visible" then
+					v3 = v_u12
+				elseif v4 == "near" then
+					v3 = v_u13
+				else
+					v3 = error((("%* is not a valid optimization list name."):format(v4)))
+				end
+			end
+			debug.profileend()
+			debug.profilebegin((("PetEntities_System_Run %*"):format(v2.system_name)))
+			for _, v5 in v3 do
+				if not v5.failed_earlier_this_step and v5.in_game then
+					local v_u6 = nil
+					local v_u7 = nil
+					if not xpcall(v2.step, function(arg1)
+						-- upvalues: (ref) v_u6, (ref) v_u7
+						v_u6 = arg1
+						v_u7 = debug.traceback(nil, 2)
+					end, v5, arg1) then
+						v5.failed_earlier_this_step = true
+						warn((("Error executing system %* for %*. Not running subsequent systems for this pet:\n%*\n%*"):format(v2.system_name, v5.base.char:GetFullName(), v_u6, v_u7)))
+					end
+				end
+			end
+			debug.profileend()
+		end
+		debug.profileend()
+	end
+	local function v12(arg1)
+		-- upvalues: (ref) v_u_noyield, (copy) v_u11
+		v_u_noyield(v_u11, arg1)
+	end
+	v_u_run:BindToRenderStep("UpdateRenderstepPetEntitySystems", Enum.RenderPriority.Camera.Value + 1, function(arg1)
+		-- upvalues: (ref) v_u8, (ref) v_u7, (ref) v_u17, (copy) v_u4
+		for _, v1 in pairs(v_u8) do
+			if not v1.in_game then
+				v_u7.remove_pet_entity_by_char(v1.base.char)
+			end
+		end
+		v_u17()
+		v_u4(arg1)
+	end)
+	v_u_routerclient.get_event("PetAPI/TeleportPetOnClient").OnClientEvent:Connect(function(arg1, arg2)
+		arg1.PrimaryPart.CFrame = arg2
+	end)
+	v_u_routerclient.get_event("PetAPI/ReplicateModifiersToClient").OnClientEvent:Connect(function(arg1, arg2)
+		-- upvalues: (ref) v_u10, (ref) v_u6
+		local v1 = v_u10[arg1]
+		v_u6[arg1] = arg2
+		if v1 then
+			v1.buffered_replicated_modifiers_update = arg2
+		end
+	end)
+	v_u_routerclient.get_event("PetAPI/ClearModifiers").OnClientEvent:Connect(function(arg1)
+		-- upvalues: (ref) v_u6
+		v_u6[arg1] = nil
+	end)
+	v_u_run.Stepped:Connect(function(_, arg2)
+		-- upvalues: (copy) v_u8
+		v_u8(arg2)
+	end)
+	v_u_run.Heartbeat:Connect(v12)
+end
+return v_u7

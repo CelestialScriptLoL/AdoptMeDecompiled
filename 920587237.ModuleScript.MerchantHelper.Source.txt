@@ -1,0 +1,567 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_replicatedstorage = game:GetService("ReplicatedStorage")
+local v_u1 = require(v_replicatedstorage.SharedPackages.Sift)
+local v2 = require(v_replicatedstorage.SharedPackages.t)
+local v_u_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u_npchelper = v_u_load("NPCHelper")
+local v_u_itemhider = v_u_load("ItemHider")
+local v_u_petprogressiondb = v_u_load("PetProgressionDB")
+local v_u_sharedconstants = v_u_load("SharedConstants")
+local v_u3 = {
+	["tag"] = "Trader",
+	["icon"] = "rbxassetid://16798742362",
+	["theme_color"] = true
+}
+local v_strictinterface = v2.strictInterface({
+	["neon"] = v2.optional(v2.boolean),
+	["mega_neon"] = v2.optional(v2.boolean),
+	["flyable"] = v2.optional(v2.boolean),
+	["rideable"] = v2.optional(v2.boolean)
+})
+local v4 = {}
+v4.options = v2.optional(v2.strictInterface({
+	["is_pet_morph_trade"] = v2.optional(v2.boolean)
+}))
+local v_strictinterface = v2.strictInterface({
+	["requirement_type"] = v2.literal("rarity"),
+	["category"] = v2.string,
+	["rarity"] = v2.string,
+	["origin_item"] = v2.optional(v2.string),
+	["amount"] = v2.optional(v2.number),
+	["properties"] = v2.optional(v_strictinterface)
+})
+local v_strictinterface = v2.strictInterface({
+	["requirement_type"] = v2.literal("category"),
+	["category"] = v2.some(v2.string, v2.array(v2.string)),
+	["amount"] = v2.optional(v2.number),
+	["properties"] = v2.optional(v_strictinterface),
+	["permit_exchange_if_untradeable"] = v2.optional(v2.boolean)
+})
+v4.requirements = v2.array(v2.some(v_strictinterface, v_strictinterface, v2.strictInterface({
+	["requirement_type"] = v2.literal("kind"),
+	["category"] = v2.string,
+	["kind"] = v2.string,
+	["amount"] = v2.optional(v2.number),
+	["properties"] = v2.optional(v_strictinterface),
+	["permit_exchange_if_untradeable"] = v2.optional(v2.boolean)
+})))
+v4.rewards = v2.array(v2.strictInterface({
+	["category"] = v2.string,
+	["kind"] = v2.string,
+	["properties"] = v2.optional(v_strictinterface)
+}))
+local v_u_intersection = v2.intersection(v2.strictInterface(v4), function(arg1)
+	-- upvalues: (copy) v_u1
+	local v_options = arg1.options
+	if v_options and v_options.is_pet_morph_trade then
+		local v1 = nil
+		for _, v2 in arg1.requirements do
+			if v2.category == "pets" then
+				if v1 then
+					return false, "[MerchantHelper] Morph trades can only have one pet requirement."
+				end
+				v1 = v2
+			end
+		end
+		if v1 then
+			local v3 = nil
+			for _, v4 in arg1.rewards do
+				if v4.category == "pets" then
+					if v3 then
+						return false, "[MerchantHelper] Morph trades can only have one pet reward."
+					end
+					v3 = v4
+				end
+			end
+			if v3 then
+				if next(v_u1.Set.differenceSymmetric(v1.properties or {}, v3.properties or {})) then
+					return false, "[MerchantHelper] Morph trades must have matching pet properties between the requirement and reward."
+				else
+					return true
+				end
+			else
+				return false, "[MerchantHelper] Morph trades must have a pet reward."
+			end
+		else
+			return false, "[MerchantHelper] Morph trades must have a pet requirement."
+		end
+	else
+		return true
+	end
+end)
+local v_u5 = {}
+local v_u6 = {
+	["flyable"] = "Flyable",
+	["rideable"] = "Rideable"
+}
+local v_u7 = {
+	["neon"] = true,
+	["mega_neon"] = true
+}
+local v8 = {}
+local function v_u9(arg1)
+	-- upvalues: (copy) v_u1
+	local v1 = 1
+	local v2 = {}
+	for _, v3 in arg1 do
+		for _ = 1, v3.amount or 1 do
+			v2[v1] = v_u1.Dictionary.join(v3, {
+				["unique"] = ("r_%i"):format(v1),
+				["amount"] = v_u1.None
+			})
+			v1 = v1 + 1
+		end
+	end
+	return v2
+end
+local function v_u10(arg1, arg2, arg3, arg4, arg5)
+	-- upvalues: (copy) v_u_load, (copy) v_u_petprogressiondb, (copy) v_u_sharedconstants
+	local v_inventorydb = v_u_load("InventoryDB")
+	local v1 = {}
+	for _, v2 in arg3 do
+		if v2.category == "pets" and arg1.is_pet_morph_trade then
+			local v3 = nil
+			for _, v4 in arg2 do
+				if v4.category == "pets" then
+					v3 = arg4[v4.unique]
+					break
+				end
+			end
+			if v3 then
+				v3 = arg5(v3, "pets")
+			end
+			if v3 then
+				local v5 = v3.properties.xp or 0
+				local v_get_xp_per_age = v_u_petprogressiondb.get_xp_per_age(v_inventorydb.pets[v3.kind])
+				for v6 = 1, v3.properties.age - 1 do
+					v5 = v5 + v_get_xp_per_age[v6]
+				end
+				if v3.properties.friendship_level then
+					v5 = v5 + v3.properties.friendship_level * v_u_sharedconstants.xp_per_friendship_level
+				end
+				local v7 = 1
+				for _, v8 in v_u_petprogressiondb.get_xp_per_age(v_inventorydb.pets[v2.kind]) do
+					if v8 >= v5 then
+						break
+					end
+					v5 = v5 - v8
+					v7 = v7 + 1
+				end
+				local v9 = {}
+				local v_properties = v2.properties
+				if v_properties then
+					v_properties = v2.properties.neon
+				end
+				v9.neon = v_properties
+				local v_properties = v2.properties
+				if v_properties then
+					v_properties = v2.properties.mega_neon
+				end
+				v9.mega_neon = v_properties
+				v9.flyable = v3.properties.flyable
+				v9.rideable = v3.properties.rideable
+				v9.rp_name = v3.properties.rp_name
+				v9.age = v7
+				v9.friendship_level = 0
+				v9.xp = v7 >= 6 and 0 or v5
+				table.insert(v1, {
+					["category"] = "pets",
+					["kind"] = v2.kind,
+					["properties"] = v9
+				})
+			else
+				table.insert(v1, v2)
+			end
+		else
+			table.insert(v1, v2)
+		end
+	end
+	return v1
+end
+local function v_u11(arg1)
+	-- upvalues: (copy) v_u_load
+	local v_inventorydb = v_u_load("InventoryDB")
+	local v1 = {}
+	for _, v2 in arg1 do
+		table.insert(v1, v2)
+		local v3 = v_inventorydb[v2.category][v2.kind]
+		if v3.category == "pets" and v3.pre_equipped_removable_accessories then
+			for _, v4 in v3.pre_equipped_removable_accessories do
+				table.insert(v1, {
+					["kind"] = v4,
+					["category"] = "pet_accessories"
+				})
+			end
+		end
+	end
+	return v1
+end
+local function v_u12(arg1, arg2)
+	-- upvalues: (copy) v_u_load, (copy) v_u1, (copy) v_u7
+	local v_inventorydb = v_u_load("InventoryDB")
+	if not arg1 then
+		return false
+	end
+	if typeof(arg2.category) == "string" then
+		if arg1.category ~= arg2.category then
+			return false
+		end
+	elseif not v_u1.Array.includes(arg2.category, arg1.category) then
+		return false
+	end
+	if arg2.properties then
+		if not arg1.properties then
+			return false
+		end
+		if not v_u1.Dictionary.every(arg2.properties, function(arg1, arg2)
+			-- upvalues: (copy) arg1
+			return arg1.properties[arg2] == arg1
+		end) then
+			return false
+		end
+	end
+	if arg1.properties then
+		for v1, _ in v_u7 do
+			local v_properties = arg2.properties
+			if v_properties then
+				v_properties = arg2.properties[v1]
+			end
+			if arg1.properties[v1] and not v_properties then
+				return false
+			end
+		end
+	end
+	if arg2.requirement_type == "kind" then
+		return arg1.kind == arg2.kind
+	end
+	if arg2.requirement_type == "category" then
+		return true
+	end
+	if arg2.requirement_type == "rarity" then
+		local v2 = v_inventorydb[arg1.category][arg1.kind]
+		if v2.rarity ~= arg2.rarity then
+			return false
+		end
+		if arg2.origin_item then
+			local v3 = v2.origin_entry and v2.origin_entry.origin_items
+			if v3 then
+				v3 = v_u1.List.contains(v2.origin_entry.origin_items, arg2.origin_item)
+			end
+			if not v3 then
+				return false
+			end
+		end
+		return true
+	end
+	error("Requirement type not recognized: " .. arg2.requirement_type)
+end
+local function v_u13(arg1, arg2, arg3)
+	-- upvalues: (copy) v_u_load, (copy) v_u1, (copy) v_u_itemhider, (copy) v_u12
+	local v_u_inventorydb = v_u_load("InventoryDB")
+	local v_u1 = {}
+	return v_u1.Dictionary.every(arg2, function(arg1)
+		-- upvalues: (copy) arg1, (copy) v_u1, (copy) arg3, (copy) v_u_inventorydb, (ref) v_u_itemhider, (ref) v_u12
+		local v1 = arg1[arg1.unique]
+		if v1 then
+			if v_u1[v1] then
+				return false
+			else
+				v_u1[v1] = true
+				local v2 = arg3(v1, arg1.category)
+				if v2 then
+					if v_u_itemhider.is_item_tradeable(v_u_inventorydb[v2.category][v2.kind], v2) or arg1.permit_exchange_if_untradeable then
+						return v_u12(v2, arg1)
+					else
+						return false
+					end
+				else
+					return false
+				end
+			end
+		else
+			return false
+		end
+	end)
+end
+local function v_u14(self)
+	-- upvalues: (copy) v_u_load, (copy) v_u12, (copy) v_u_itemhider
+	local v_inventorydb = v_u_load("InventoryDB")
+	local v_uimanager = v_u_load("UIManager")
+	local v_pick_item = v_uimanager.apps.BackpackApp:pick_item({
+		["visible_backpack_categories"] = typeof(self.category) == "string" and { self.category } or self.category,
+		["allow_callback"] = function(arg1)
+			-- upvalues: (ref) v_u12, (copy) self
+			return v_u12(arg1, self)
+		end,
+		["no_results_text"] = "You do not have the requested items."
+	})
+	if not v_pick_item then
+		return nil
+	end
+	if v_u_itemhider.is_item_tradeable(v_inventorydb[v_pick_item.category][v_pick_item.kind], v_pick_item) or self.permit_exchange_if_untradeable then
+		return v_pick_item
+	end
+	v_uimanager.apps.HintApp:hint({
+		["text"] = "This item is not tradeable.",
+		["length"] = 5,
+		["overridable"] = true
+	})
+	return nil
+end
+local function v_u15(arg1, arg2)
+	-- upvalues: (copy) v_u_load, (copy) v_u6
+	return v_u_load("UIManager").apps.DialogApp:dialog({
+		["dialog_type"] = "ItemPreviewDialog",
+		["item"] = arg1,
+		["text"] = ("Add this %s pet to the offer?"):format(v_u6[arg2]),
+		["right"] = "Add",
+		["left"] = "Cancel"
+	}) ~= "Cancel"
+end
+function v8.MERCHANT(arg1, arg2, arg3)
+	-- upvalues: (copy) v_u_intersection, (copy) v_u1, (copy) v_u5, (copy) v_u9, (copy) v_u_npchelper, (copy) v_u3, (copy) v_u_load, (copy) v_u11, (copy) v_u14, (copy) v_u6, (copy) v_u15, (copy) v_u10, (copy) v_u13
+	assert(v_u_intersection(arg2))
+	local v1 = next(arg2.requirements)
+	assert(v1, "The merchant\'s trade must have at least one requirement.")
+	local v_u2 = false
+	local v_u_mergedeep = v_u1.Dictionary.mergeDeep(v_u5, arg2.options)
+	local v_u3 = v_u9(arg2.requirements)
+	local v_npc_simple = v_u_npchelper.NPC_SIMPLE(arg1, v_u1.Dictionary.join(v_u3, arg3))
+	local v_u_client_use = v_npc_simple.client_use
+	v_npc_simple.client_use = nil
+	v_npc_simple.dont_automatically_mark_furniture_change_after_use = true
+	function v_npc_simple.client_get_data_for_server_use()
+		-- upvalues: (ref) v_u_load, (copy) v_u_client_use, (ref) v_u11, (copy) arg2, (copy) v_u3, (ref) v_u14, (ref) v_u2, (copy) v_u_mergedeep, (ref) v_u6, (ref) v_u15, (ref) v_u1, (ref) v_u10, (ref) v_u13
+		local v_u_uimanager = v_u_load("UIManager")
+		local v_u_clientdata = v_u_load("ClientData")
+		local v_u_merchantapp = v_u_uimanager.apps.MerchantApp
+		v_u_client_use()
+		if v_u_load("UIManager").apps.DialogApp:dialog({
+			["text"] = "Do you wish to trade?",
+			["left"] = "No",
+			["right"] = "Yes"
+		}) == "Yes" then
+			local v_u1 = {}
+			local function v_u2(arg1, arg2)
+				-- upvalues: (copy) v_u_clientdata
+				local v1 = v_u_clientdata.get("inventory") or {}
+				if typeof(arg2) == "string" then
+					return v1[arg2][arg1]
+				end
+				for _, v2 in arg2 do
+					if v1[v2] and v1[v2][arg1] then
+						return v1[v2][arg1]
+					end
+				end
+				return nil
+			end
+			local v_display = v_u_merchantapp:display({
+				["rewards"] = v_u11(arg2.rewards),
+				["requirements"] = v_u3,
+				["pick_item"] = function(arg1)
+					-- upvalues: (ref) v_u14, (ref) v_u2, (copy) v_u_uimanager, (ref) v_u_mergedeep, (ref) v_u6, (ref) v_u15, (ref) v_u3, (ref) v_u1, (copy) v_u1, (ref) v_u_load, (copy) v_u_clientdata, (ref) v_u10, (ref) arg2, (copy) v_u2, (ref) v_u11, (copy) v_u_merchantapp, (ref) v_u13
+					local v1 = v_u14(arg1)
+					if not v1 then
+						return
+					end
+					if v1.category == "pets" then
+						if not v_u2 and (v1.properties and (v1.properties.friendship_level or 0) > 0) then
+							if v_u_uimanager.apps.DialogApp:dialog({
+								["text"] = "Note: Friendship Level will be reset to 0 when trading a pet away.",
+								["left"] = "Cancel",
+								["right"] = "Continue"
+							}) == "Cancel" then
+								return
+							end
+							v_u2 = true
+						end
+						if not v_u_mergedeep.is_pet_morph_trade then
+							for v2, _ in v_u6 do
+								local v_properties = v1.properties
+								if v_properties then
+									v_properties = v1.properties[v2]
+								end
+								local v_properties = arg1.properties
+								if v_properties then
+									v_properties = arg1.properties[v2]
+								end
+								if v_properties and not v_properties then
+									if not v_u15(v1, v2) then
+										return
+									end
+									break
+								end
+							end
+						end
+					end
+					local v3 = {}
+					for _, v4 in v_u3 do
+						local v_removekey = v_u1.Dictionary.removeKey(arg1, "unique")
+						local v_removekey = v_u1.Dictionary.removeKey(v4, "unique")
+						if not v_u1[v4.unique] and v_u1.Dictionary.equalsDeep(v_removekey, v_removekey) then
+							table.insert(v3, v4)
+						end
+					end
+					local v5 = #v3
+					local v_u6 = v_u_load("BackpackItemStackHashHelper")
+					local v_inventory = v_u_clientdata.get("inventory")
+					local v_u_get_item_data_hash = v_u6.get_item_data_hash(v1)
+					local v_keys = v_u1.Dictionary.keys(v_u1.Dictionary.filter(not v_inventory and {} or v_inventory[v1.category], function(arg1)
+						-- upvalues: (ref) v_u_uimanager, (copy) v_u_get_item_data_hash, (copy) v_u6
+						local v1 = not v_u_uimanager.apps.BackpackApp:check_if_item_hidden(arg1)
+						if v1 then
+							v1 = v_u_get_item_data_hash == v_u6.get_item_data_hash(arg1)
+						end
+						return v1
+					end))
+					local v7 = #v_keys
+					local v_min = math.min(v7, 1)
+					if v7 > 1 and v5 > 1 then
+						v_min = v_u_uimanager.apps.DialogApp:dialog({
+							["dialog_type"] = "CountDialog",
+							["right"] = function(arg1)
+								return ("Add %*"):format(arg1)
+							end,
+							["left"] = "Cancel",
+							["text"] = "How many of this item would you like to add?",
+							["min"] = 1,
+							["max"] = math.min(v7, v5)
+						})
+						if v_min == 0 then
+							return
+						end
+					end
+					for v8 = 1, v_min do
+						local v9 = v_keys[v8]
+						v_u_uimanager.apps.BackpackApp:set_item_unique_hidden(v9, "merchant")
+						v_u1[v3[v8].unique] = v9
+					end
+					local v10 = v_u11((v_u10(v_u_mergedeep, v_u3, arg2.rewards, v_u1, v_u2)))
+					v_u_merchantapp:update_item_list(v_u1)
+					v_u_merchantapp:update_rewards(v10)
+					v_u_merchantapp:update_meets_requirements((v_u13(v_u1, v_u3, v_u2)))
+				end,
+				["remove_item"] = function(arg1)
+					-- upvalues: (copy) v_u1, (copy) v_u_uimanager, (ref) v_u10, (ref) v_u_mergedeep, (ref) v_u3, (ref) arg2, (copy) v_u2, (ref) v_u11, (copy) v_u_merchantapp
+					v_u_uimanager.apps.BackpackApp:remove_item_unique_hidden(v_u1[arg1.unique], "merchant")
+					v_u1[arg1.unique] = nil
+					local v1 = v_u11((v_u10(v_u_mergedeep, v_u3, arg2.rewards, v_u1, v_u2)))
+					v_u_merchantapp:update_item_list(v_u1)
+					v_u_merchantapp:update_rewards(v1)
+					v_u_merchantapp:update_meets_requirements(false)
+				end
+			})
+			v_display:finally(function()
+				-- upvalues: (copy) v_u_uimanager
+				v_u_uimanager.apps.BackpackApp:reset_hidden_item_tag("merchant")
+			end)
+			if v_display:expect() then
+				return v_u1
+			else
+				return nil
+			end
+		else
+			return nil
+		end
+	end
+	function v_npc_simple.server_use(arg1, _, _, arg4)
+		-- upvalues: (ref) v_u_load, (ref) v_u13, (copy) v_u3, (ref) v_u10, (copy) v_u_mergedeep, (copy) arg2
+		local v_datam = v_u_load("DataM")
+		local v_u_inventorydb = v_u_load("InventoryDB")
+		local v_msgbridge = v_u_load("MsgBridge")
+		local v_u_savehelper = v_u_load("SaveHelper")
+		local v_get_store = v_datam.get_store(arg1)
+		local v_u_inventory_manager = v_get_store:get("inventory_manager")
+		local function v_u1(arg1, arg2)
+			-- upvalues: (copy) v_u_inventory_manager
+			return v_u_inventory_manager:on_staged():get_item_copy(arg1, arg2)
+		end
+		if v_u13(arg4, v_u3, v_u1) then
+			local v_u2 = {}
+			local v_u3 = {}
+			local v4, v5 = pcall(function()
+				-- upvalues: (copy) v_u_savehelper, (copy) arg1, (ref) v_u10, (ref) v_u_mergedeep, (ref) v_u3, (ref) arg2, (copy) arg4, (copy) v_u1, (copy) v_u_inventory_manager, (copy) v_u2, (copy) v_u_inventorydb, (copy) v_u3
+				v_u_savehelper.transact({ v_u_savehelper.main_file(arg1) }, {
+					["stage"] = function(_)
+						-- upvalues: (ref) v_u10, (ref) v_u_mergedeep, (ref) v_u3, (ref) arg2, (ref) arg4, (ref) v_u1, (ref) v_u_inventory_manager, (ref) v_u2, (ref) v_u_inventorydb, (ref) v_u3
+						local v1 = v_u10(v_u_mergedeep, v_u3, arg2.rewards, arg4, v_u1)
+						for _, v2 in arg4 do
+							v_u_inventory_manager:on_staged():remove_item(v2)
+						end
+						for _, v3 in v1 do
+							local v_add_item = v_u_inventory_manager:on_staged():add_item({
+								["category"] = v3.category,
+								["kind"] = v3.kind,
+								["properties"] = v3.properties or {}
+							})
+							table.insert(v_u2, v_add_item)
+							local v4 = v_u_inventorydb[v3.category][v3.kind]
+							if v4 and (v4.category == "pets" and v4.pre_equipped_removable_accessories) then
+								local v5 = {}
+								v_u3[v_add_item] = v5
+								for _, v6 in v4.pre_equipped_removable_accessories do
+									local v_accessory_type = v_u_inventorydb.pet_accessories[v6].accessory_type
+									v5[v_accessory_type] = v5[v_accessory_type] or {}
+									local v_on_staged = v_u_inventory_manager:on_staged()
+									table.insert(v5[v_accessory_type], v_on_staged:add_item({
+										["category"] = "pet_accessories",
+										["kind"] = v6,
+										["properties"] = {}
+									}))
+								end
+							end
+						end
+					end,
+					["commit"] = function()
+						-- upvalues: (ref) v_u_inventory_manager
+						v_u_inventory_manager:commit_staged()
+					end,
+					["rollback"] = function()
+						-- upvalues: (ref) v_u_inventory_manager
+						v_u_inventory_manager:rollback_staged()
+					end
+				})
+			end)
+			if v4 then
+				v_msgbridge.hint(arg1, {
+					["text"] = "The trade was successful!",
+					["length"] = 4
+				})
+				local v_u_equip_manager = v_get_store:get("equip_manager")
+				local v_inventory = v_get_store:get("inventory")
+				local v_u_pet_saved_worn_items = v_get_store:get("pet_saved_worn_items")
+				local v6 = {}
+				for _, v7 in v_u2 do
+					local v_get_item = v_inventory:get_item(v7)
+					if v_get_item then
+						table.insert(v6, v_get_item)
+					end
+				end
+				for _, v_u8 in v6 do
+					pcall(function()
+						-- upvalues: (copy) v_u3, (copy) v_u8, (copy) v_u_pet_saved_worn_items, (copy) v_u_equip_manager
+						if v_u3[v_u8.unique] then
+							v_u_pet_saved_worn_items:update_pet_worn_items(v_u8.unique_id, v_u3[v_u8.unique])
+						end
+						v_u_equip_manager:equip(v_u8)
+					end)
+				end
+			else
+				v_msgbridge.hint(arg1, {
+					["text"] = "The trade unexpectedly failed",
+					["length"] = 4
+				})
+				warn("Merchant Trade failed:", v5)
+			end
+		else
+			v_msgbridge.hint(arg1, {
+				["text"] = "The trade unexpectedly failed",
+				["length"] = 4
+			})
+			return false
+		end
+	end
+	return v_npc_simple
+end
+return v8

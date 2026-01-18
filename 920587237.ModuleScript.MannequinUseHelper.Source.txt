@@ -1,0 +1,246 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_u_load = require(game.ReplicatedStorage.Fsys).load
+local v_u1 = v_u_load("FurnitureMannequinsHelper")
+local v_u_housetradeusehelper = v_u_load("HouseTradeUseHelper")
+local v_u_http = game:GetService("HttpService")
+local v_u_run = game:GetService("RunService")
+local function v_u2(arg1, arg2)
+	-- upvalues: (copy) v_u_run, (copy) v_u_load
+	assert(v_u_run:IsClient())
+	local v_interactionsengine = v_u_load("InteractionsEngine")
+	local v_uimanager = v_u_load("UIManager")
+	local v_u1 = nil
+	local v_register = v_interactionsengine:register({
+		["text"] = "",
+		["part"] = arg1,
+		["on_selected"] = function()
+			-- upvalues: (ref) v_u1, (copy) arg2
+			local v1 = {}
+			table.insert(v1, {
+				["text"] = "View All",
+				["on_selected"] = function()
+					-- upvalues: (ref) v_u1
+					v_u1 = "view_all"
+				end
+			})
+			table.insert(v1, {
+				["text"] = "Wear Outfit",
+				["on_selected"] = function()
+					-- upvalues: (ref) v_u1
+					v_u1 = "wear_outfit"
+				end
+			})
+			table.insert(v1, {
+				["text"] = "Set Outfit",
+				["on_selected"] = function()
+					-- upvalues: (ref) v_u1
+					v_u1 = "set_outfit"
+				end
+			})
+			table.insert(v1, {
+				["text"] = "Set Price",
+				["on_selected"] = function()
+					-- upvalues: (ref) v_u1
+					v_u1 = "set_price"
+				end
+			})
+			if arg2.for_sale then
+				table.insert(v1, {
+					["text"] = "Take Off Sale",
+					["on_selected"] = function()
+						-- upvalues: (ref) v_u1
+						v_u1 = "set_off_sale"
+					end
+				})
+			end
+			return v1
+		end
+	})
+	v_uimanager.apps.InteractionsApp:call_on_selected(v_register)
+	v_register:destroy()
+	return v_u1
+end
+local v3 = {
+	["mannequin"] = {
+		["use_permissions"] = "EVERYONE",
+		["dont_automatically_mark_furniture_change_after_use"] = true,
+		["hide_interaction_when_listed_for_trade"] = true,
+		["caregiver_assist"] = false,
+		["team_whitelist"] = { "Parents", "Babies" },
+		["use_text"] = function(_, _, _, arg4)
+			return game.Players.LocalPlayer == arg4:get_house_owner() and "Use" or "View"
+		end,
+		["init"] = function(arg1, arg2, _, arg4)
+			-- upvalues: (copy) v_u_load, (copy) v_u_http, (copy) v_u1
+			local v1 = v_u_load("DefaultRobloxAppearance")
+			arg1.outfit = arg1.outfit or v1.get_default_outfit()
+			arg1.outfit_name = arg1.outfit_name or "Outfit"
+			arg1.outfit_version = arg1.outfit_version or v_u_http:GenerateGUID(false)
+			arg1.price = arg1.price or 0
+			arg1.for_sale = arg1.for_sale or false
+			if arg1.price > 100 then
+				arg1.price = 100
+				arg1.for_sale = false
+			end
+			if v_u1.outfit_has_exclusive_content(arg1.outfit) then
+				arg1.for_sale = false
+				v_u_load("AvatarItemBlacklist").filter_promise(arg4, arg1.outfit.assets, "mannequin"):andThen(function(arg1)
+					-- upvalues: (copy) arg1, (copy) arg2
+					if arg1 then
+						arg1.outfit.assets = arg1
+						arg2()
+					end
+				end)
+			end
+		end,
+		["client_get_data_for_server_use"] = function(arg1, arg2, arg3, arg4, arg5)
+			-- upvalues: (copy) v_u_load, (copy) v_u2, (copy) v_u1
+			local v_mannequin = arg3:FindFirstChild("Mannequin")
+			if v_mannequin then
+				local v_uimanager = v_u_load("UIManager")
+				if game.Players.LocalPlayer == arg4 then
+					local v1 = v_u2(arg5, arg1)
+					if v1 == "set_price" then
+						local v_is_trading_prohibited, v2 = v_u_load("PolicyHelper").is_trading_prohibited(game.Players.LocalPlayer)
+						if v2 then
+							v_uimanager.apps.DialogApp:dialog({
+								["text"] = v2,
+								["button"] = "Okay"
+							})
+						end
+						if v_is_trading_prohibited then
+							return nil
+						end
+						if v_u1.outfit_has_exclusive_content(arg1.outfit) then
+							v_uimanager.apps.DialogApp:dialog({
+								["text"] = "You can\'t sell this outfit! Try removing the exclusive items first.",
+								["button"] = "Okay"
+							})
+							return nil
+						end
+						local v_free_response_dialog, v3 = v_uimanager.apps.DialogApp:free_response_dialog({
+							["text"] = ("Enter price of outfit (limit is $%d)"):format(100),
+							["left"] = "Cancel",
+							["right"] = "Set"
+						})
+						local v4 = tonumber(v3)
+						if v_free_response_dialog == "Set" then
+							if v4 then
+								return {
+									["set_price"] = true,
+									["price"] = v4
+								}
+							end
+							v_uimanager.apps.HintApp:hint({
+								["text"] = "You can\'t set the price to that"
+							})
+						end
+					else
+						if v1 == "set_off_sale" then
+							return {
+								["set_off_sale"] = true
+							}
+						end
+						if v1 == "set_outfit" then
+							local v_expect, v5 = v_uimanager.apps.AvatarEditorApp:edit_mannequin(v_mannequin, arg1.outfit, arg1.outfit_name):expect()
+							return {
+								["save_outfit"] = v_expect,
+								["outfit_name"] = v5
+							}
+						end
+						if v1 == "wear_outfit" then
+							v_u1.prompt_wear_or_save_outfit(arg4, arg2, arg1.outfit_version)
+						elseif v1 == "view_all" then
+							v_u1.open_purchase_app(arg2)
+						end
+					end
+				else
+					v_u1.open_purchase_app(arg2)
+				end
+				return nil
+			end
+		end,
+		["server_use"] = function(arg1, arg2, arg3, arg4, arg5)
+			-- upvalues: (copy) v_u_load, (copy) v_u1, (copy) v_u_http
+			assert(arg1 == arg5, "Only the house owner should reach a Mannequin\'s server_use function.")
+			local v_avatarapi = v_u_load("AvatarAPI")
+			local v_msgbridge = v_u_load("MsgBridge")
+			local v_stopeditingmannequin = v_avatarapi.StopEditingMannequin(arg1)
+			if arg4.set_off_sale then
+				arg2.for_sale = false
+				arg3()
+				v_msgbridge.hint(arg1, {
+					["text"] = "The outfit was taken off sale."
+				})
+				return
+			elseif arg4.set_price then
+				if v_u1.outfit_has_exclusive_content(arg2.outfit) then
+					return
+				else
+					local v_floor = math.floor(arg4.price)
+					if v_floor >= 0 and v_floor <= 100 then
+						arg2.price = v_floor
+						arg2.for_sale = true
+						arg3()
+						v_msgbridge.hint(arg1, {
+							["text"] = ("Price was set to $%d!"):format(v_floor)
+						})
+					else
+						v_msgbridge.hint(arg1, {
+							["text"] = "You can\'t set the price to that"
+						})
+					end
+				end
+			else
+				if arg4.save_outfit then
+					local v1
+					if v_u1.get_outfit_hash(arg2.outfit) == v_u1.get_outfit_hash(v_stopeditingmannequin) then
+						v1 = false
+					else
+						if arg2.for_sale and v_u1.outfit_has_exclusive_content(v_stopeditingmannequin) then
+							v_msgbridge.dialog(arg1, {
+								["text"] = "The outfit was taken off sale. You can\'t sell outfits with exclusive items!",
+								["button"] = "Okay"
+							})
+							arg2.for_sale = false
+						end
+						arg2.outfit = v_stopeditingmannequin
+						v1 = true
+					end
+					if arg4.outfit_name ~= arg2.outfit_name and string.len(arg4.outfit_name) <= 45 then
+						arg2.outfit_name = v_u_load("new:TextFilterHelperServer").filter_for_public_display(arg4.outfit_name, arg1)
+						v1 = true
+					end
+					if v1 then
+						arg2.outfit_version = v_u_http:GenerateGUID(false)
+						arg3()
+					end
+				end
+				return
+			end
+		end,
+		["post_render"] = function(arg1, arg2, arg3, _, arg5)
+			-- upvalues: (copy) v_u_housetradeusehelper, (copy) v_u1
+			local v_price = arg2.Price
+			if v_u_housetradeusehelper.is_viewing_listed_house() then
+				v_price:Destroy()
+				local v_mannequinplacementlocation = arg2:FindFirstChild("MannequinPlacementLocation")
+				v_u_housetradeusehelper.make_not_included_tag(v_mannequinplacementlocation)
+			else
+				local v_textlabel = v_price:FindFirstChild("TextLabel", true)
+				if arg1.for_sale then
+					if arg1.price == 0 then
+						v_textlabel.Text = "FREE"
+					else
+						v_textlabel.Text = ("$%i"):format(arg1.price)
+					end
+				else
+					v_price:Destroy()
+				end
+				v_u1.create_mannequin(arg1, arg2, arg3, arg5)
+			end
+		end
+	}
+}
+return v3

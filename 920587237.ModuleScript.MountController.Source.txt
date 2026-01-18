@@ -1,0 +1,172 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_u_players = game:GetService("Players")
+local v_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u1 = v_load("AdoptMeEnums/PetEntities/MountType")
+local v_u_raycast = v_load("Raycast")
+local v_u_statemanagerclient = v_load("StateManagerClient")
+local v_u_uimanager = v_load("UIManager")
+local v_u2 = nil
+local v3 = {}
+local v_u4 = 0
+local v_u5 = nil
+local function v_u6(arg1, arg2)
+	-- upvalues: (ref) v_u4, (ref) v_u5, (copy) v_u_raycast
+	if tick() - v_u4 < 0.2 then
+		return v_u5
+	end
+	local v_new = Ray.new(arg1.base.root.Position, Vector3.new(0, -7, 0))
+	local v_findpartonray = v_u_raycast.FindPartOnRay(v_new, { arg1.base.char, arg2 }, nil)
+	v_u4 = tick()
+	return v_findpartonray ~= nil
+end
+function v3.set_speed_override(arg1)
+	-- upvalues: (ref) v_u2
+	if type(arg1) == "number" then
+		v_u2 = arg1
+	else
+		v_u2 = nil
+	end
+end
+function v3.get_fly_speed()
+	-- upvalues: (ref) v_u2
+	return v_u2 or 27
+end
+function v3.step(arg1, arg2)
+	-- upvalues: (copy) v_u_players, (copy) v_u_statemanagerclient, (copy) v_u1, (ref) v_u2, (copy) v_u6, (copy) v_u_uimanager
+	if arg1.client_has_control and not arg1.is_npc_pet then
+		local v_u_mount_state = arg1.mount_state
+		local v_u_base = arg1.base
+		local v_character = v_u_players.LocalPlayer.Character
+		local v_u1
+		if v_character then
+			v_u1 = v_character:FindFirstChild("Humanoid")
+		else
+			v_u1 = v_character
+		end
+		local v2
+		if v_character then
+			v2 = v_character:FindFirstChild("HumanoidRootPart")
+		else
+			v2 = v_character
+		end
+		if v_u1 and v2 then
+			local v_get = v_u_statemanagerclient.get(arg1.base.char)
+			if v_get then
+				local v_has_state = v_u_statemanagerclient.has_state(v_get, "PetBeingRidden")
+				local v_has_state = v_u_statemanagerclient.has_state(v_get, "PetBeingFlown")
+				local v3 = v_has_state and v_u1.Riding or (v_has_state and v_u1.Flying or v_u1.NotMounted)
+				local v4 = v3 ~= v_u_mount_state.current_mount_type
+				if v4 then
+					arg1.base.humanoid:Move((Vector3.new()))
+					arg1.mount_state.mount_maid:DoCleaning()
+					arg1.mount_state.movement_speed = 0
+				end
+				v_u_mount_state.is_mounted = v3 ~= v_u1.NotMounted
+				if v3 == v_u1.NotMounted then
+					v_u_mount_state.current_mount_type = v_u1.NotMounted
+				else
+					if v4 then
+						v_u_mount_state.finalize_vertical_offset_timestamp = tick() + 0.2
+						if v3 == v_u1.Riding then
+							v_u1:SetStateEnabled(Enum.HumanoidStateType.Jumping, false)
+							v_u_mount_state.mount_maid:GiveTask(game:GetService("UserInputService").JumpRequest:Connect(function()
+								-- upvalues: (copy) v_u_base, (copy) arg1
+								v_u_base.humanoid.Jump = true
+								arg1.sounds.play_sound("Jump")
+							end))
+							local v_touchgui = v_u_players.LocalPlayer.PlayerGui:FindFirstChild("TouchGui")
+							if v_touchgui then
+								v_touchgui = v_touchgui:FindFirstChild("TouchControlFrame")
+							end
+							if v_touchgui then
+								v_touchgui = v_touchgui:FindFirstChild("JumpButton")
+							end
+							if v_touchgui then
+								v_touchgui.Visible = true
+							end
+						elseif v3 == v_u1.Flying then
+							v_u1:SetStateEnabled(Enum.HumanoidStateType.Jumping, false)
+							local v_bodyvelocity = Instance.new("BodyVelocity")
+							v_bodyvelocity.Name = "FlyingBodyVelocity"
+							v_bodyvelocity.MaxForce = Vector3.new(10000000000, 10000000000, 10000000000)
+							v_bodyvelocity.Parent = v_u_base.root
+							v_u_mount_state.flying_bodyvelocity = v_bodyvelocity
+							local v_bodygyro = Instance.new("BodyGyro")
+							v_bodygyro.Name = "FlyingRotator"
+							v_bodygyro.MaxTorque = Vector3.new(10000000000, 10000000000, 10000000000)
+							v_bodygyro.D = 500
+							v_bodygyro.P = 6000
+							v_bodygyro.Parent = v_u_base.root
+							v_u_mount_state.flying_bodygyro = v_bodygyro
+							v_u_mount_state.mount_maid:GiveTask(v_bodyvelocity)
+							v_u_mount_state.mount_maid:GiveTask(v_bodygyro)
+							v_u_base.humanoid.PlatformStand = true
+							v_u_base.root.CFrame = v_u_base.root.CFrame + Vector3.new(0, 2, 0)
+							v_u_mount_state.flying_bodygyro_cf = workspace.CurrentCamera.CFrame
+							v_u_mount_state.mount_maid:GiveTask(function()
+								-- upvalues: (copy) v_u_base
+								v_u_base.humanoid.PlatformStand = false
+							end)
+						end
+						v_u_mount_state.mount_maid:GiveTask(function()
+							-- upvalues: (copy) v_u1, (copy) v_u_mount_state
+							v_u1:SetStateEnabled(Enum.HumanoidStateType.Jumping, true)
+							v_u_mount_state.camera_offset = nil
+							v_u1.CameraOffset = Vector3.new(0, 0, 0)
+						end)
+					end
+					v_u_mount_state.current_mount_type = v3
+					local v5 = nil
+					if v3 == v_u1.Riding then
+						v5 = v_u2 or 22
+						arg1.base.humanoid:Move(v_u1.MoveDirection)
+						arg1.base.humanoid.WalkSpeed = v5
+					elseif v3 == v_u1.Flying then
+						v5 = v_u2 or 27
+						local v_cframe = workspace.CurrentCamera.CFrame
+						local v_vectortoobjectspace = CFrame.new(v_cframe.p, v_cframe.p + (v_cframe.lookVector - Vector3.new(0, v_cframe.lookVector.Y, 0))):VectorToObjectSpace(v_u1.MoveDirection)
+						local v_vectortoworldspace = (v_cframe * CFrame.Angles(0.3490658503988659, 0, 0)):VectorToWorldSpace(v_vectortoobjectspace)
+						v_u_mount_state.flying_move_spring:set_goal(v_vectortoworldspace)
+						v_u_mount_state.flying_move_spring:update(arg2)
+						v_u_mount_state.flying_tilt_spring:set_goal(v_vectortoobjectspace)
+						v_u_mount_state.flying_tilt_spring:update(arg2)
+						v_u_mount_state.flying_bodyvelocity.Velocity = v_u_mount_state.flying_move_spring:get_position() * v5
+						if v_vectortoworldspace.Magnitude > 0 or v_u6(arg1, v_character) then
+							v_u_mount_state.flying_bodygyro_cf = v_cframe
+						end
+						if not v_u_uimanager.is_visible("AvatarEditorApp") then
+							local v_get_position = v_u_mount_state.flying_tilt_spring:get_position()
+							v_u_mount_state.flying_bodygyro.CFrame = v_u_mount_state.flying_bodygyro_cf * CFrame.Angles(v_get_position.Z * 0.3 - math.rad(arg1.base.entry.mounted_fly_forward_tilt_compensation or 0), 0, -v_get_position.X * 0.4)
+						end
+					end
+					if v_u1.MoveDirection.Magnitude > 0.1 then
+						if v3 == v_u1.Flying or v3 == v_u1.Riding then
+							v_u_mount_state.movement_speed = v5
+							return
+						end
+					else
+						v_u_mount_state.movement_speed = 0
+					end
+				end
+			else
+				return
+			end
+		else
+			return
+		end
+	else
+		if arg1.mount_state.is_mounted then
+			arg1.base.humanoid:Move((Vector3.new()))
+			arg1.mount_state.mount_maid:DoCleaning()
+			arg1.mount_state.movement_speed = 0
+		end
+		return
+	end
+end
+function v3.cleanup(arg1)
+	arg1.base.humanoid:Move((Vector3.new()))
+	arg1.mount_state.mount_maid:DoCleaning()
+	arg1.mount_state.movement_speed = 0
+end
+return v3

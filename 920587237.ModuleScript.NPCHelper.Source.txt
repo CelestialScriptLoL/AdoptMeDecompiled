@@ -1,0 +1,176 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_u_replicatedstorage = game:GetService("ReplicatedStorage")
+local v_u1 = require(v_u_replicatedstorage.SharedModules.Maid)
+local v_u2 = require(v_u_replicatedstorage.SharedPackages.Promise)
+local v_u3 = require(v_u_replicatedstorage.SharedPackages.Sift)
+local v_u_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u_npcdb = v_u_load("NPCDB")
+local v_u4 = v_u_load("new:HumanoidPerformanceHelper")
+local v_u5 = {
+	["hide_my_character"] = false,
+	["hide_my_pet"] = false,
+	["hide_other_characters"] = false,
+	["hide_other_pets"] = false
+}
+local v_u6 = {
+	["NPC"] = function(arg1, arg2)
+		-- upvalues: (copy) v_u_load, (copy) v_u3, (copy) v_u5, (copy) v_u2, (copy) v_u_replicatedstorage, (copy) v_u1, (copy) v_u4
+		local v_u1 = arg2 or {}
+		local v_u2 = nil
+		local v_u3 = {
+			["take_focus"] = function(arg1, arg2)
+				-- upvalues: (ref) v_u2, (ref) v_u_load, (ref) v_u3, (ref) v_u5, (ref) v_u1, (ref) v_u2
+				if v_u2 then
+					v_u_load("NPCManager").take_focus(v_u2, v_u3.Dictionary.merge(v_u5, arg1), function()
+						-- upvalues: (ref) v_u2, (ref) v_u1, (ref) v_u2, (copy) arg2
+						local v_play_animation = v_u2:play_animation({
+							["looped"] = true,
+							["animation_name"] = v_u1.talking_to_anim or "NPCWaveIdle",
+							["priority"] = Enum.AnimationPriority.Action
+						})
+						v_u2.try(arg2, v_u2):catch(warn):await()
+						v_play_animation:cancel()
+					end)
+				end
+			end,
+			["play_focused_dialog"] = function(arg1, arg2)
+				-- upvalues: (copy) v_u3
+				v_u3.take_focus({}, function(arg1)
+					-- upvalues: (ref) v_u3, (copy) arg1, (copy) arg2
+					v_u3.play_dialog_async(arg1, arg1, arg2)
+				end)
+			end,
+			["play_dialog_async"] = function(arg1, arg2, arg3)
+				if arg1 then
+					arg1:play_speech({
+						["dialog"] = arg2,
+						["bubble_options"] = arg3
+					}):expect()
+				end
+			end
+		}
+		return {
+			["dont_automatically_mark_furniture_change_after_use"] = true,
+			["interaction_tag"] = v_u1.interaction_tag,
+			["is_critical"] = true,
+			["use_text"] = function(_)
+				-- upvalues: (ref) v_u1
+				return v_u1.use_text or "Talk"
+			end,
+			["render"] = function(arg1, arg2, _, _, arg5)
+				-- upvalues: (ref) v_u_load, (ref) v_u_replicatedstorage, (ref) v_u1, (copy) arg1, (ref) v_u1, (ref) v_u2, (ref) v_u4
+				local v_uimanager = v_u_load("UIManager")
+				local v_npcmanager = v_u_load("NPCManager")
+				local v_clientdata = v_u_load("ClientData")
+				local v_u1 = require(v_u_replicatedstorage.new.modules.AccessibilityHelper)
+				arg5.maid = v_u1.new()
+				v_uimanager.apps.PlayerNameApp:add_npc_id(arg2.NPC, arg1.name, v_u1)
+				local v_u_npc = arg2.NPC
+				local v2 = v_u_npc:FindFirstChild("HumanoidRootPart") or v_u_npc:FindFirstChild("RootPart")
+				local v_camera_origin = v_u1.camera_origin
+				if not v_camera_origin then
+					if v_u_npc:FindFirstChild("CameraOrigin") then
+						v_camera_origin = v_u_npc.CameraOrigin.Position
+					else
+						v_camera_origin = v2.CFrame * Vector3.new(0, 5, -8.8)
+					end
+				end
+				local v_camera_target = v_u1.camera_target
+				if not v_camera_target then
+					if v_u_npc:FindFirstChild("CameraTarget") then
+						v_camera_target = v_u_npc.CameraTarget.Position
+					else
+						v_camera_target = v2.CFrame * Vector3.new(0, 3.6, 0)
+					end
+				end
+				if v_u1.pet_kind then
+					local v_u3 = v_u_load("InventoryDB").pets[v_u1.pet_kind]
+					if v_u3 and (v_u3.transforming_pet and v_u3.transforming_pet.transforms_locally) then
+						v_u1.simple_pet_transformation(v_u_npc.PetModel, v_u3.kind)
+						arg5.maid:GiveTask(v_clientdata.register_callback("settings_2021", function()
+							-- upvalues: (copy) v_u1, (copy) v_u_npc, (copy) v_u3
+							v_u1.simple_pet_transformation(v_u_npc.PetModel, v_u3.kind)
+						end))
+					end
+				end
+				v_u2 = v_npcmanager.create({
+					["model"] = v_u_npc,
+					["speech_bubble_part"] = v_u_npc.Head,
+					["speech_focus_positions"] = {
+						["camera_origin"] = v_camera_origin,
+						["camera_target"] = v_camera_target
+					}
+				})
+				arg5.npc = v_u2
+				arg2.NPC.HumanoidRootPart.Anchored = true
+				v_u4.optimize_deferred(v_u_npc)
+				arg5.maid:GiveTask(function()
+					-- upvalues: (copy) arg5, (copy) arg1
+					if arg5.npc then
+						arg5.npc:cancel_actions()
+						arg5.npc = nil
+						arg1.npc = nil
+					end
+				end)
+			end,
+			["post_render"] = function(_, _, _, _, arg5)
+				-- upvalues: (ref) v_u1
+				arg5.npc:play_animation({
+					["looped"] = true,
+					["animation_name"] = v_u1.idle_anim or "NPCWave",
+					["priority"] = Enum.AnimationPriority.Core
+				})
+			end,
+			["unrender"] = function(_, _, _, arg4)
+				if arg4 and arg4.maid then
+					arg4.maid:Destroy()
+					arg4.maid = nil
+				end
+			end
+		}, v_u3
+	end,
+	["NPC_COMPLEX"] = function(arg1, arg2, arg3)
+		-- upvalues: (copy) v_u_load, (copy) v_u_npcdb, (copy) v_u3, (copy) v_u6
+		local v_inventorydb = v_u_load("InventoryDB")
+		local v_u1 = 0
+		local v_u2 = v_u_npcdb[arg1]
+		if v_inventorydb.pets[arg1] ~= nil then
+			arg3.pet_kind = arg1
+		end
+		local v_u_merge = v_u3.Dictionary.merge(v_u2.animations or {}, arg3)
+		local v_npc, v_u3 = v_u6.NPC(v_u2, v_u_merge)
+		function v_npc.client_use()
+			-- upvalues: (copy) v_u2, (ref) v_u1, (copy) arg2, (copy) v_u3, (ref) v_u_merge
+			if v_u2.dialogs then
+				v_u1 = arg2(v_u2.dialogs, v_u1)
+				v_u3.play_focused_dialog(v_u2.dialogs[v_u1])
+				if v_u_merge.finished_dialog_callback then
+					v_u_merge.finished_dialog_callback()
+				end
+			end
+		end
+		return v_npc
+	end,
+	["NPC_SIMPLE"] = function(arg1, arg2)
+		-- upvalues: (copy) v_u6
+		return v_u6.NPC_COMPLEX(arg1, function(arg1, arg2)
+			return arg2 % #arg1 + 1
+		end, arg2)
+	end,
+	["format_npc_dialogue"] = function(arg1)
+		local v1 = {}
+		for v2, v3 in arg1 do
+			local v4 = {}
+			for v5 = 1, #v3, 2 do
+				table.insert(v4, {
+					["text"] = v3[v5],
+					["length"] = v3[v5 + 1]
+				})
+			end
+			v1[v2] = v4
+		end
+		return v1
+	end
+}
+return v_u6

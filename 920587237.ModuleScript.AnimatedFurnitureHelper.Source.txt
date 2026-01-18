@@ -1,0 +1,44 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_u_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u1 = v_u_load("FurnitureUseHelperLegacy")
+local v_u_furnitureanimator = v_u_load("FurnitureAnimator")
+return {
+	["ANIMATED_USABLE_FURNITURE"] = function(arg1)
+		-- upvalues: (copy) v_u1, (copy) v_u_furnitureanimator, (copy) v_u_load
+		return v_u1.BASIC_FURNITURE({
+			["use_text"] = arg1.use_text,
+			["animation"] = arg1.animation,
+			["team_whitelist"] = arg1.team_whitelist,
+			["ailment_to_boost"] = arg1.ailment_to_boost,
+			["char_offset"] = arg1.char_offset,
+			["has_animated_seat"] = true,
+			["post_render"] = function(...)
+				-- upvalues: (ref) v_u_furnitureanimator
+				v_u_furnitureanimator.animate_furniture(...)
+			end,
+			["client_get_data_for_server_use"] = function(_, _, arg3, _, _)
+				local v1 = {}
+				local v_userexit = arg3:FindFirstChild("UserExit")
+				if v_userexit then
+					v_userexit = v_userexit.CFrame
+				end
+				v1.exit_cframe = v_userexit
+				return v1
+			end,
+			["basic_server_use_post"] = function(arg1, _, _, arg4, _, arg6, _, _)
+				-- upvalues: (ref) v_u_load
+				if arg4.exit_cframe and arg6.PrimaryPart then
+					if v_u_load("CharacterWrapper").get(arg6):get_team() == "Pets" then
+						return
+					end
+					v_u_load("ServerRouter").get("HousingAPI/AnimatedFurnitureExit"):FireClient(arg1, arg4.exit_cframe)
+				end
+			end,
+			["unrender"] = function(...)
+				-- upvalues: (ref) v_u_furnitureanimator
+				v_u_furnitureanimator.unrender_animated_furniture(...)
+			end
+		})
+	end
+}

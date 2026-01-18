@@ -1,0 +1,25 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_u_contentpacks = game:GetService("ReplicatedStorage").SharedModules.ContentPacks
+local v_u1 = {}
+(function()
+	-- upvalues: (copy) v_u_contentpacks, (copy) v_u1
+	local v1 = {}
+	for _, v2 in v_u_contentpacks:GetChildren() do
+		local v_houses = v2:FindFirstChild("Houses")
+		if v_houses then
+			for _, v3 in require(v_houses) do
+				if v1[v3.kind] then
+					error((("Two entries have the same kind: %*"):format(v3.kind)))
+				else
+					v1[v3.kind] = true
+				end
+				if not v3.typechecked then
+					error((("%* was not properly typechecked. Make sure you\'re using EntryHelper.lua"):format(v3.kind)))
+				end
+				v_u1[v3.kind] = v3
+			end
+		end
+	end
+end)()
+return v_u1

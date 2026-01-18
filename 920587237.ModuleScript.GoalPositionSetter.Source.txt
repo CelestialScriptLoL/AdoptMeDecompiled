@@ -1,0 +1,188 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u_raycast = v_load("Raycast")
+local v1 = v_load("AdoptMeEnums/PetEntities/ExclusiveStateType")
+local v_u_petentityhelper = v_load("PetEntityHelper")
+local v_u_workspace = game:GetService("Workspace")
+local v_u_players = game:GetService("Players")
+local v_u2 = {}
+local v_u3 = {
+	[v1.Sitting] = true,
+	[v1.Carried] = true,
+	[v1.Mounted] = true,
+	[v1.Focused] = true
+}
+local function v_u4(arg1, arg2, arg3, arg4)
+	-- upvalues: (copy) v_u_raycast, (copy) v_u_workspace, (copy) v_u_players
+	return v_u_raycast.FindPartOnRay(Ray.new(arg2, arg3), {
+		v_u_workspace.PetObjects,
+		v_u_workspace.Pets,
+		v_u_players.LocalPlayer.Character,
+		arg1.base.char
+	}, nil, {
+		["ignore_non_cancollide"] = true,
+		["ignore_transparent"] = false,
+		["ignore_water"] = not arg4,
+		["ignore_function"] = function(arg1)
+			-- upvalues: (ref) v_u_workspace, (copy) arg1
+			local v_isdescendantof = arg1:IsDescendantOf(v_u_workspace)
+			assert(v_isdescendantof, "Part is not a descendant of workspace")
+			local v_isdescendantof = arg1.base.root:IsDescendantOf(v_u_workspace)
+			assert(v_isdescendantof, "Root is not a descendant of workspace")
+			return not arg1.base.root:CanCollideWith(arg1)
+		end
+	})
+end
+local function v_u5(arg1, arg2, arg3, arg4)
+	-- upvalues: (copy) v_u4
+	local v1 = (arg4 or arg3.CFrame) * CFrame.new(0, -(arg3.Size.Y / 2) - arg2.HipHeight, 0) * CFrame.new(0, 0.5, 0)
+	local v_goal_state = arg1.goal_state
+	local v2 = v1 * Vector3.new(0, 0, 4)
+	local v3 = v1 * Vector3.new(4.5, 0, -8) - v2
+	local v4, v5 = v_u4(arg1, v2, v3)
+	if not v4 then
+		local v_recent_obstacle_point = v_goal_state.recent_obstacle_point
+		if v_recent_obstacle_point then
+			if (arg1.base.root.Position - v_recent_obstacle_point).Magnitude < 7.5 then
+				return true
+			end
+			v_goal_state.recent_obstacle_point = nil
+			return false
+		else
+			if arg2:GetState() == Enum.HumanoidStateType.Swimming then
+				return false
+			end
+			local v6 = v_u4(arg1, v1 * (arg1.base.char:GetAttribute("FollowOffset") or Vector3.new(3.5, 0, 0)) + Vector3.new(0, 1, 0), Vector3.new(0, -5, 0), true)
+			return not v6 and true or (v6:IsA("Terrain") and true or false)
+		end
+	end
+	local v7 = v5
+	local v8 = 4
+	local v9 = false
+	while true do
+		v2 = v2 + Vector3.new(0, 1, 0)
+		local v10, v11 = v_u4(arg1, v2, v3)
+		if not v10 then
+			v9 = true
+			break
+		end
+		if ((v5 - v11) * Vector3.new(1, 0, 1)).Magnitude < 0.1 or (v11 - v2).Magnitude < ((v5 - v2) * Vector3.new(1, 0, 1)).Magnitude then
+			v9 = false
+			break
+		end
+		v8 = v8 - 1
+		if v8 <= 0 then
+			break
+		end
+		v5 = v11
+	end
+	if v9 then
+		return false
+	end
+	v_goal_state.recent_obstacle_point = v7
+	return true
+end
+local function v_u6(arg1, arg2)
+	local v_unit = arg1.Unit
+	local v1 = nil
+	for _, v2 in ipairs(arg2) do
+		v1 = v_unit:Cross(v2).Unit
+		if v1 ~= Vector3.new() then
+			break
+		end
+	end
+	return v_unit, -v_unit:Cross(v1).Unit, v1
+end
+local function v_u7(_, arg2)
+	-- upvalues: (copy) v_u6
+	if arg2.Velocity.Magnitude <= 3 then
+		return arg2.CFrame
+	end
+	local v1, v2, v3 = v_u6(-arg2.Velocity, { arg2.CFrame.XVector, arg2.CFrame.ZVector })
+	return CFrame.fromMatrix(arg2.Position, v2, v3, v1)
+end
+function v_u2.get_follow_target_pos(arg1)
+	-- upvalues: (copy) v_u_players, (copy) v_u7, (copy) v_u5
+	debug.profilebegin("PetEntities_GoalPositionSetter_GetFollowTargetPos")
+	local v_character = v_u_players.LocalPlayer.Character
+	local v1
+	if v_character then
+		v1 = v_character:FindFirstChild("Humanoid")
+	else
+		v1 = v_character
+	end
+	if v_character then
+		v_character = v_character:FindFirstChild("HumanoidRootPart")
+	end
+	if v1 and v_character then
+		local v2
+		if v1:GetState() == Enum.HumanoidStateType.Swimming then
+			v2 = v_u7(v1, v_character)
+		else
+			v2 = nil
+		end
+		debug.profilebegin("PetEntities_GoalPositionSetter_GetShouldAvoidObstacle")
+		local v3 = v_u5(arg1, v1, v_character, v2)
+		debug.profileend()
+		debug.profileend()
+		return (v2 or v_character.CFrame) * ((v3 or v1:GetAttribute("IsEnteringDoor")) and Vector3.new(0, 0, 4.5) or (arg1.base.char:GetAttribute("FollowOffset") or Vector3.new(3.5, 0, 0)))
+	end
+end
+function v_u2.step(arg1, _)
+	-- upvalues: (copy) v_u_players, (copy) v_u3, (copy) v_u_petentityhelper, (copy) v_u2
+	if arg1.client_has_control and arg1.is_in_workspace then
+		local v_goal_state = arg1.goal_state
+		local v_move_state = arg1.move_state
+		local v_pathfinding = arg1.pathfinding
+		local v_character = v_u_players.LocalPlayer.Character
+		local v1
+		if v_character then
+			v1 = v_character:FindFirstChild("Humanoid")
+		else
+			v1 = v_character
+		end
+		if v_character then
+			v_character = v_character:FindFirstChild("HumanoidRootPart")
+		end
+		if v1 and v_character then
+			local v_magnitude = (arg1.base.root.Position - v_character.Position).Magnitude
+			v_goal_state.distance_to_owner = v_magnitude
+			if arg1.exclusive_state and v_u3[arg1.exclusive_state] or v_u_petentityhelper.is_pet_mounted(arg1.base.char) then
+				v_goal_state.goal_position = nil
+			end
+			if not arg1.is_changing_interiors then
+				if v_pathfinding.path then
+					if v_pathfinding.path:is_current_waypoint_ready() then
+						v_goal_state.goal_position = v_pathfinding.path:get_current_waypoint().position
+					else
+						v_goal_state.goal_position = nil
+					end
+				end
+				if v_goal_state.target then
+					v_goal_state.goal_position = v_goal_state.target:get_position(arg1)
+					return
+				end
+			end
+			local v2 = v_magnitude < 10
+			local v3 = not v_move_state.is_moving
+			if v3 then
+				v3 = tick() - v_move_state.last_move_time > 0.5
+			end
+			local v4 = arg1.base.char:GetAttribute("FollowOffset") or Vector3.new(3.5, 0, 0)
+			if v3 and (v2 and v4 == v_goal_state.follow_offset) then
+				v_goal_state.goal_position = nil
+			else
+				v_goal_state.goal_position = v_u2.get_follow_target_pos(arg1)
+				v_goal_state.follow_offset = v4
+			end
+		else
+			v_goal_state.goal_position = nil
+			v_goal_state.distance_to_owner = (1 / 0)
+			return
+		end
+	else
+		return
+	end
+end
+return v_u2

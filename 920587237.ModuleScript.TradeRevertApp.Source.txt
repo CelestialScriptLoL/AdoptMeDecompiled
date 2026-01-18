@@ -1,0 +1,377 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u_routerclient = v_load("RouterClient")
+local v_u_xboxsupport = v_load("XboxSupport")
+local v_u_platformm = v_load("PlatformM")
+local v_u_gui = game:GetService("GuiService")
+local v_u_run = game:GetService("RunService")
+local v_u_gettranslatorforplayer = game:GetService("LocalizationService"):GetTranslatorForPlayer(game.Players.LocalPlayer)
+local v_u1 = nil
+local v_class = v_load("Class")
+local v_u2 = v_load("Utilities/formatDate")
+local v_u3 = {}
+local v4 = {
+	["compact"] = {
+		["CellPadding"] = UDim2.new(0, 2, 0, 2),
+		["CellSize"] = UDim2.new(0, 23, 0, 23)
+	},
+	["loose"] = {
+		["CellPadding"] = UDim2.new(0, 2, 0, 2),
+		["CellSize"] = UDim2.new(0, 23, 0, 23)
+	}
+}
+v_u3.SlotsGridLayout = v4
+local v5 = {
+	["compact"] = {
+		["PaddingTop"] = UDim.new(0, 4),
+		["PaddingBottom"] = UDim.new(0, 4),
+		["PaddingLeft"] = UDim.new(0, 4),
+		["PaddingRight"] = UDim.new(0, 4)
+	},
+	["loose"] = {
+		["PaddingTop"] = UDim.new(0, 4),
+		["PaddingBottom"] = UDim.new(0, 4),
+		["PaddingLeft"] = UDim.new(0, 4),
+		["PaddingRight"] = UDim.new(0, 4)
+	}
+}
+v_u3.SlotsPadding = v5
+v_u3.TagScale = {
+	["compact"] = 0.1,
+	["loose"] = 0.1
+}
+local v_traderevertapp = v_class("TradeRevertApp", v_load("UIBaseApp"))
+function v_traderevertapp._clear_scrolling_frame(arg1, arg2)
+	for _, v1 in ipairs(arg1.frames or {}) do
+		v1:Destroy()
+	end
+	arg1.frames = {}
+	arg1.wrapped_buttons = {}
+	if not arg2 then
+		arg1.max_num_frames_scrollable = nil
+		arg1.scrolling_frame.CanvasPosition = Vector2.new()
+		arg1.scrolling_frame.CanvasSize = UDim2.new()
+	end
+end
+function v_traderevertapp._recall_cmdr_request_command(_)
+	-- upvalues: (ref) v_u1
+	if not v_u1 then
+		return
+	end
+	local v_gethistory = v_u1.Dispatcher:GetHistory()
+	local v1 = nil
+	for v2 = #v_gethistory, 1, -1 do
+		local v3, v4, v5 = unpack(v_gethistory[v2]:split(" "))
+		if v3 == "reverttrade" and (v4 and v5 == nil) then
+			v1 = v4
+			break
+		end
+	end
+	if v1 then
+		v_u1.Dispatcher:Run("reverttrade", v1)
+	end
+end
+function v_traderevertapp._send_revert_request(arg1, arg2)
+	-- upvalues: (copy) v_u_routerclient
+	arg1.trade_being_reverted = true
+	if arg2 == nil then
+		v_u_routerclient.get("TradeAPI/SendCmdrRevertTradeId"):InvokeServer(arg1.current_ticket, nil)
+		arg1.UIManager.set_app_visibility(arg1.ClassName, false)
+		arg1.trade_being_reverted = false
+	else
+		local v1 = false
+		if arg1.UIManager.apps.DialogApp:dialog({
+			["text"] = ("This trade will be reverted.\nAre you sure?"):format(arg2.trade_id),
+			["left"] = "No",
+			["right"] = "Yes"
+		}) == "Yes" then
+			local v_invokeserver = v_u_routerclient.get("TradeAPI/SendCmdrRevertTradeId"):InvokeServer(arg1.current_ticket, arg2.trade_id)
+			arg1.current_ticket_completed = v_invokeserver
+			if v_invokeserver then
+				arg1.UIManager.set_app_visibility(arg1.ClassName, false)
+				arg1.UIManager.apps.DialogApp:dialog({
+					["text"] = "The trade was successfully reverted!",
+					["button"] = "Okay"
+				})
+				v1 = true
+			end
+		end
+		arg1.trade_being_reverted = false
+		if v1 then
+			arg1:_recall_cmdr_request_command()
+		end
+	end
+end
+function v_traderevertapp._get_chat_history(_, arg2)
+	-- upvalues: (copy) v_u_routerclient
+	return v_u_routerclient.get("AdminAPI/RequestTradeChatHistory"):InvokeServer(arg2)
+end
+function v_traderevertapp._create_trade_frame(arg1, arg2)
+	-- upvalues: (copy) v_u_gettranslatorforplayer, (copy) v_u3
+	local v1 = arg2.sender_user_id == game.Players.LocalPlayer.UserId
+	local v_u2 = v1 and arg2.recipient_name or arg2.sender_name
+	local v_u3 = v1 and arg2.recipient_user_id or arg2.sender_user_id
+	local v_u4 = v1 and arg2.sender_items or arg2.recipient_items
+	local v_u5 = v1 and arg2.recipient_items or arg2.sender_items
+	local v_clone = arg1.template_frame:Clone()
+	local v_fromunixtimestamp = DateTime.fromUnixTimestamp(arg2.timestamp)
+	local v_ll = v_fromunixtimestamp:FormatLocalTime("ll", v_u_gettranslatorforplayer.LocaleId)
+	local v_lt = v_fromunixtimestamp:FormatLocalTime("LT", v_u_gettranslatorforplayer.LocaleId)
+	v_clone.InformationHolder.Frame.DateText.Text = v_ll
+	v_clone.InformationHolder.Frame.TimeText.Text = v_lt
+	v_clone.InformationHolder.Frame.UsernameText.Text = v_u2
+	local v6 = {
+		["num_condensed_slots"] = 9,
+		["num_slots"] = 9,
+		["should_tween_mobile_layout"] = false,
+		["mobile_layout_properties"] = v_u3,
+		["can_add_and_remove_items"] = false,
+		["do_not_display_tags"] = true,
+		["app"] = arg1,
+		["optional_xbox_tablet_parent_override"] = arg1.instance.Frame
+	}
+	arg1.UIManager.wrap(v_clone.MyOffer, "OfferPane"):start(v6):set_items(v_u4)
+	arg1.UIManager.wrap(v_clone.PartnerOffer, "OfferPane"):start(v6):set_items(v_u5)
+	local function v_u7()
+		-- upvalues: (copy) arg2, (copy) arg1
+		if arg2.reverted then
+			arg1:_show_support_reverted_message(arg2)
+		elseif not (arg1.trade_being_reverted or arg1.current_ticket_completed) then
+			arg1.UIManager.set_app_visibility("TradePreviewApp", false)
+			arg1:_send_revert_request(arg2)
+		end
+	end
+	local v_wrap = arg1.UIManager.wrap(v_clone.InformationHolder.Frame.View, "DepthButton")
+	v_wrap:start({
+		["mouse_button1_click"] = function()
+			-- upvalues: (copy) arg1, (copy) v_u4, (copy) v_u5, (copy) v_u2, (copy) v_u3, (copy) arg2, (copy) v_u7
+			arg1.previewing_trade = true
+			arg1.UIManager.set_app_visibility(arg1.ClassName, false)
+			arg1.UIManager.apps.TradePreviewApp:preview_revert(v_u4, v_u5, v_u2, v_u3, arg2, v_u7, function()
+				-- upvalues: (ref) arg1, (ref) arg2
+				return arg1:_get_chat_history(arg2.trade_id)
+			end)
+			arg1.UIManager.set_app_visibility(arg1.ClassName, true)
+			arg1.previewing_trade = false
+		end
+	})
+	table.insert(arg1.wrapped_buttons, v_wrap)
+	local v_wrap = arg1.UIManager.wrap(v_clone.InformationHolder.Frame.TradeId, "DepthButton")
+	v_wrap:start({
+		["mouse_button1_click"] = function()
+			-- upvalues: (copy) arg1, (copy) arg2
+			arg1.UIManager.apps.DialogApp:paragraph_dialog({
+				["existing_text"] = arg2.trade_id,
+				["button"] = "Okay"
+			})
+		end
+	})
+	table.insert(arg1.wrapped_buttons, v_wrap)
+	local v_wrap = arg1.UIManager.wrap(v_clone.InformationHolder.Frame.Report, "DepthButton")
+	v_wrap:start({
+		["mouse_button1_click"] = function()
+			-- upvalues: (copy) arg2, (copy) arg1
+			if arg2.reverted then
+				arg1:_show_support_reverted_message(arg2)
+			elseif not (arg1.trade_being_reverted or arg1.current_ticket_completed) then
+				arg1.UIManager.set_app_visibility("TradePreviewApp", false)
+				arg1:_send_revert_request(arg2)
+			end
+		end,
+		["state"] = arg2.reverted and "inactive" or "selected"
+	})
+	v_wrap.instance.Face.TextLabel.Text = arg2.reverted and "Reverted" or "Revert"
+	table.insert(arg1.wrapped_buttons, v_wrap)
+	return v_clone
+end
+function v_traderevertapp._show_support_reverted_message(arg1, arg2)
+	-- upvalues: (copy) v_u2
+	arg1.UIManager.apps.DialogApp:dialog({
+		["text"] = string.format("This trade was reverted by Adopt Me Support on %s", v_u2(arg2.reverted.timestamp, "datetime")),
+		["button"] = "Okay"
+	})
+end
+function v_traderevertapp._disconnect_progressive_loading(arg1)
+	if arg1.progressive_load_renderstepped then
+		arg1.progressive_load_renderstepped:Disconnect()
+		arg1.progressive_load_renderstepped = nil
+	end
+end
+function v_traderevertapp._do_progressive_loading(self)
+	-- upvalues: (copy) v_u_run
+	self:_disconnect_progressive_loading()
+	self.progressive_load_renderstepped = v_u_run.RenderStepped:Connect(function()
+		-- upvalues: (copy) self
+		if #self.frames == 0 then
+			return
+		elseif os.clock() - self.last_refresh_timestamp >= 0.3 then
+			local v_y = self.scrolling_frame.AbsolutePosition.Y
+			local v1 = self.scrolling_frame.AbsolutePosition.Y + self.scrolling_frame.AbsoluteSize.Y
+			local v2 = self.frames[self.min_frame_index_to_render]
+			local v3 = self.frames[self.max_frame_index_to_render]
+			if v2 then
+				v2 = v2.AbsolutePosition.Y
+			end
+			if v3 then
+				v3 = v3.AbsolutePosition.Y + v3.AbsoluteSize.Y
+			end
+			local v4 = false
+			local v5
+			if v2 and v_y <= v2 then
+				v5 = self.frames[self.min_frame_index_to_render - 1] and true or v4
+			else
+				v5 = v3 and (v3 <= v1 and self.frames[self.max_frame_index_to_render + 1]) and true or v4
+			end
+			if v5 then
+				self:_refresh(true)
+			end
+		end
+	end)
+end
+function v_traderevertapp._set_scrolling_frame_canvas_size(arg1, arg2)
+	local v_min = math.min(#arg2, arg1.max_frame_index_to_render + 1)
+	arg1.max_num_frames_scrollable = math.max(v_min, arg1.max_num_frames_scrollable or 0)
+	arg1.scrolling_frame.CanvasSize = UDim2.new(1, 0, 0, arg1.frame_height * arg1.max_num_frames_scrollable)
+end
+function v_traderevertapp._refresh(arg1)
+	-- upvalues: (copy) v_u_xboxsupport, (copy) v_u_platformm, (copy) v_u_gui
+	if #arg1.frames == 0 then
+		arg1.load_status.Visible = true
+		arg1.load_status.Text = "Loading..."
+	end
+	arg1.last_refresh_timestamp = os.clock()
+	local v_current_trade_history = arg1.current_trade_history
+	if v_current_trade_history then
+		local v_attempt_preserve_selection_on_recreation = v_u_xboxsupport.attempt_preserve_selection_on_recreation()
+		arg1:_clear_scrolling_frame(true)
+		local v1 = (arg1.scrolling_frame.CanvasPosition.Y + arg1.scrolling_frame.AbsoluteSize.Y / 2) / arg1.frame_height
+		arg1.min_frame_index_to_render = math.floor(v1 - arg1.num_frames_to_load_per_progressive_load / 2)
+		arg1.max_frame_index_to_render = math.ceil(v1 + arg1.num_frames_to_load_per_progressive_load / 2)
+		for v2 = 1, #v_current_trade_history do
+			local v3 = v_current_trade_history[#v_current_trade_history - v2 + 1]
+			local v4
+			if arg1.min_frame_index_to_render <= v2 and v2 <= arg1.max_frame_index_to_render then
+				v4 = arg1:_create_trade_frame(v3)
+			else
+				v4 = arg1.template_loading_frame:Clone()
+			end
+			v4.LayoutOrder = v2
+			v4.Visible = true
+			v4.Name = "Record" .. v3.trade_id
+			v4.Parent = arg1.scrolling_frame.Content
+			table.insert(arg1.frames, v4)
+		end
+		if #v_current_trade_history > 0 then
+			arg1.load_status.Visible = false
+		else
+			arg1.load_status.Visible = true
+			arg1.load_status.Text = "No recent trades found."
+		end
+		arg1:_set_scrolling_frame_canvas_size(v_current_trade_history)
+		v_attempt_preserve_selection_on_recreation()
+		if v_u_platformm.is_using_gamepad() and (#v_current_trade_history > 0 and v_u_gui.SelectedObject == arg1.scrolling_frame) then
+			arg1.watch:select_object(arg1.frames[1].InformationHolder.Frame.View)
+		end
+	end
+end
+function v_traderevertapp.show(self)
+	self.instance.Frame.Visible = true
+	coroutine.wrap(function()
+		-- upvalues: (copy) self
+		if not (self.trade_being_reverted or self.previewing_trade) then
+			self:_refresh()
+		end
+	end)()
+	self:_do_progressive_loading()
+end
+function v_traderevertapp.hide(arg1)
+	arg1.instance.Frame.Visible = false
+	if not (arg1.previewing_trade or arg1.trade_being_reverted) then
+		arg1:_clear_scrolling_frame()
+	end
+	arg1:_disconnect_progressive_loading()
+end
+local function v_u6(arg1, arg2)
+	assert(arg1 and arg2)
+	local v_y = arg1.AbsoluteSize.Y
+	local v_clamp = math.clamp(arg1.CanvasPosition.Y, arg2.AbsolutePosition.Y - arg1.AbsolutePosition.Y + arg1.CanvasPosition.Y + arg2.AbsoluteSize.Y - v_y, arg2.AbsolutePosition.Y - arg1.AbsolutePosition.Y + arg1.CanvasPosition.Y)
+	local v_clamp = math.clamp(v_clamp, UNNAMED_1612049814600 - v_y, UNNAMED_1612049814600)
+	arg1.CanvasPosition = Vector2.new(0, v_clamp)
+end
+function v_traderevertapp._add_xbox_scroll_functionality(self)
+	-- upvalues: (copy) v_u_gui, (copy) v_u_platformm, (copy) v_u6
+	v_u_gui:GetPropertyChangedSignal("SelectedObject"):Connect(function()
+		-- upvalues: (ref) v_u_platformm, (ref) v_u_gui, (copy) self, (ref) v_u6
+		if not v_u_platformm.is_using_gamepad() then
+			return
+		end
+		local v_selectedobject = v_u_gui.SelectedObject
+		if not v_selectedobject then
+			return
+		end
+		if not v_selectedobject:IsDescendantOf(self.instance) then
+			return
+		end
+		local v1 = nil
+		for _, v2 in ipairs(self.frames) do
+			if v_selectedobject:IsDescendantOf(v2) then
+				v1 = v2
+				break
+			end
+		end
+		if v1 then
+			v_u6(self.scrolling_frame, v1)
+		end
+	end)
+end
+function v_traderevertapp.start(self)
+	-- upvalues: (copy) v_u_xboxsupport, (copy) v_u_routerclient, (ref) v_u1
+	self.body = self.instance.Frame.Body
+	self.header = self.instance.Frame.Header
+	self.scrolling_frame = self.body.ScrollComplex.ScrollingFrame
+	self.template_frame = self.scrolling_frame.Content.TemplateFrame
+	self.template_loading_frame = self.scrolling_frame.Content.TemplateLoadingFrame
+	self.load_status = self.scrolling_frame.LoadStatus
+	self.template_frame.Parent = nil
+	self.template_loading_frame.Parent = nil
+	self.load_status.Visible = true
+	self.load_status.Text = "Loading..."
+	self.scrolling_frame.CanvasSize = UDim2.new()
+	self.frames = {}
+	self.wrapped_buttons = {}
+	self.frame_height = self.template_frame.AbsoluteSize.Y + 8
+	self.UIManager.wrap(self.header.ExitButton, "DepthButton"):start({
+		["mouse_button1_click"] = function()
+			-- upvalues: (copy) self
+			self:_send_revert_request(nil)
+		end
+	})
+	if self.instance.AbsoluteSize.Y > 680 then
+		self.instance.Frame.Size = UDim2.new(0, 487, 0, 380)
+		self.num_frames_to_load_per_progressive_load = 20
+	else
+		self.num_frames_to_load_per_progressive_load = 10
+	end
+	self.watch = v_u_xboxsupport.quick_watch({
+		["selection_parent"] = self.instance.Frame,
+		["default_selection"] = self.scrolling_frame,
+		["app_name"] = self.ClassName
+	})
+	self:_add_xbox_scroll_functionality()
+	self.current_ticket = -1
+	self.current_trade_history = nil
+	self.current_ticket_completed = false
+	v_u_routerclient.get("TradeAPI/RequestCmdrRevertTradeId").OnClientEvent:Connect(function(arg1, arg2)
+		-- upvalues: (copy) self
+		self.current_ticket = arg1
+		self.current_trade_history = arg2
+		self.current_ticket_completed = false
+		self.UIManager.set_app_visibility(self.ClassName, true)
+	end)
+	task.spawn(function()
+		-- upvalues: (ref) v_u1
+		v_u1 = require(game.ReplicatedStorage:WaitForChild("CmdrClient"))
+	end)
+end
+return v_traderevertapp

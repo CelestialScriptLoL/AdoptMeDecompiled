@@ -1,0 +1,35 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_u_characterhider = require(game.ReplicatedStorage.Fsys).load("CharacterHider")
+return {
+	["optimization_prioritize"] = "near",
+	["step"] = function(arg1)
+		-- upvalues: (copy) v_u_characterhider
+		local v_u_char = arg1.base.char
+		if v_u_char then
+			local v1 = "performance_hidden_" .. tostring(arg1.unique_id or v_u_char:GetDebugId())
+			local v2 = arg1.modifier_values_from_performances.hidden == true
+			if v2 and arg1._last_hidden ~= v2 then
+				print("Hiding pet!")
+			end
+			if arg1._last_hidden ~= v2 then
+				if v2 then
+					v_u_characterhider.set_should_hide_char_callback(v1, function(_, arg2)
+						-- upvalues: (copy) v_u_char
+						return arg2.char == v_u_char
+					end)
+				else
+					v_u_characterhider.clear_should_hide_char_callback(v1)
+				end
+				arg1._last_hidden = v2
+			end
+		end
+	end,
+	["cleanup"] = function(arg1)
+		-- upvalues: (copy) v_u_characterhider
+		if arg1.base.char then
+			v_u_characterhider.clear_should_hide_char_callback("performance_hidden_" .. tostring(arg1.unique_id or UNNAMED_1612047830504:GetDebugId()))
+			arg1._last_hidden = nil
+		end
+	end
+}

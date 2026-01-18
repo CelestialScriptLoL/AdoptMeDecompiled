@@ -1,0 +1,621 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_u_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u_animationmanager = v_u_load("AnimationManager")
+local v_u_housetradeusehelper = v_u_load("HouseTradeUseHelper")
+local v_u_utilities = v_u_load("Utilities")
+local v_u1 = v_u_load("package:Sift")
+local v_u2 = v_u_load("package:Promise")
+local v_u_players = game:GetService("Players")
+local v_u_run = game:GetService("RunService")
+local v3 = {}
+local v_u4 = {
+	["pet"] = "Pet",
+	["stroller"] = "Stroller",
+	["vehicle"] = "Vehicle",
+	["holdable"] = "Item",
+	["pet_accessory"] = "Pet Accessory"
+}
+local v_u5 = {
+	["pet"] = { "pets" },
+	["stroller"] = { "strollers" },
+	["vehicle"] = { "transport" },
+	["holdable"] = { "toys", "food", "gifts" },
+	["pet_accessory"] = { "pet_accessories", "wings" }
+}
+local v_u6 = {
+	["RootMount"] = { "HumanoidRootPart" },
+	["LeftMount"] = {
+		"HumanoidRootPart",
+		"LowerTorso",
+		"UpperTorso",
+		"LeftUpperArm",
+		"LeftLowerArm",
+		"LeftHand"
+	},
+	["RightMount"] = {
+		"HumanoidRootPart",
+		"LowerTorso",
+		"UpperTorso",
+		"RightUpperArm",
+		"RightLowerArm",
+		"RightHand"
+	},
+	["UpperTorsoMount"] = { "HumanoidRootPart", "LowerTorso", "UpperTorso" }
+}
+function v3.DISPLAY_STAND(self)
+	-- upvalues: (copy) v_u_load, (copy) v_u4, (copy) v_u1, (copy) v_u5, (copy) v_u_housetradeusehelper, (copy) v_u_run, (copy) v_u_utilities, (copy) v_u6, (copy) v_u_animationmanager, (copy) v_u_players, (copy) v_u2
+	local v_u_colorableitemhelper = v_u_load("ColorableItemHelper")
+	local v_u_displaystandhelper = v_u_load("DisplayStandHelper")
+	local v_find = table.find(v_u_displaystandhelper.valid_display_types, self)
+	local v1 = tostring(self)
+	assert(v_find, ("Invalid display_type %s"):format(v1))
+	local v_u2 = v_u4[self]
+	return {
+		["use_permissions"] = "HOUSE_OWNER",
+		["dont_automatically_mark_furniture_change_after_use"] = true,
+		["hide_interaction_when_listed_for_trade"] = true,
+		["init"] = function(arg1, arg2, arg3, arg4)
+			-- upvalues: (ref) v_u_load, (ref) v_u1, (copy) v_u_displaystandhelper
+			local v_datam = v_u_load("DataM")
+			local v_u_inventorydb = v_u_load("InventoryDB")
+			if arg4 then
+				local v_u_get_store = v_datam.get_store(arg4)
+				local v_u_equip_manager = v_u_get_store:get("equip_manager")
+				local v_equip_manager = v_u_get_store:get_on_key_changed_event("equip_manager")
+				local v_pet_saved_worn_items = v_u_get_store:get_on_key_changed_event("pet_saved_worn_items")
+				if arg1.display_item_unique then
+					task.spawn(function()
+						-- upvalues: (copy) v_u_get_store, (copy) arg1, (copy) arg2
+						if not v_u_get_store:get("inventory"):get_item(arg1.display_item_unique) then
+							arg1.display_item_unique = nil
+							arg1.displayed_item_is_in_use = false
+							arg2()
+						end
+					end)
+				end
+				local function v_u1()
+					-- upvalues: (copy) arg1, (copy) v_u_get_store, (copy) v_u_inventorydb, (ref) v_u1
+					local v_display_item_unique = arg1.display_item_unique
+					local v1 = false
+					if v_display_item_unique == nil then
+						arg1.displayed_worn_items = nil
+					else
+						local v_get_item = v_u_get_store:get("inventory"):get_item(arg1.display_item_unique)
+						local v2 = v_get_item and v_u_inventorydb[v_get_item.category]
+						if v2 then
+							v2 = v_u_inventorydb[v_get_item.category][v_get_item.kind]
+						end
+						if not v2 or (v2.category ~= "pets" or (not v2.is_customizable or v_get_item.properties.admin_abuse)) then
+							arg1.displayed_worn_items = nil
+							return v1
+						end
+						local v_get_worn_items_for_pet = v_u_get_store:get("pet_saved_worn_items"):get_worn_items_for_pet(v_display_item_unique)
+						if arg1.displayed_worn_items == nil or not v_u1.Dictionary.equalsDeep(v_get_worn_items_for_pet, arg1.displayed_worn_items) then
+							arg1.displayed_worn_items = v_get_worn_items_for_pet
+							return true
+						end
+					end
+					return v1
+				end
+				arg3.furniture = arg1
+				arg3.house_owner_store = v_u_get_store
+				arg3.equip_manager_changed_conn = v_equip_manager:Connect(function()
+					-- upvalues: (copy) arg1, (copy) v_u_equip_manager, (copy) arg2
+					local v_display_item_unique = arg1.display_item_unique
+					local v1 = false
+					if v_display_item_unique == nil then
+						arg1.displayed_item_is_in_use = false
+					else
+						local v_has_equipped = v_u_equip_manager:has_equipped(v_display_item_unique)
+						if v_has_equipped ~= arg1.displayed_item_is_in_use then
+							arg1.displayed_item_is_in_use = v_has_equipped
+							v1 = true
+						end
+					end
+					if v1 then
+						arg2()
+					end
+				end)
+				arg3.worn_items_changed_conn = v_pet_saved_worn_items:Connect(function()
+					-- upvalues: (copy) v_u1, (copy) arg2
+					if v_u1() then
+						arg2()
+					end
+				end)
+				local v_display_item_unique = arg1.display_item_unique
+				if v_display_item_unique == nil then
+					arg1.displayed_item_is_in_use = false
+				else
+					local v_has_equipped = v_u_equip_manager:has_equipped(v_display_item_unique)
+					if v_has_equipped ~= arg1.displayed_item_is_in_use then
+						arg1.displayed_item_is_in_use = v_has_equipped
+					end
+				end
+				v_u1()
+				v_u_displaystandhelper.mapping_set_furniture_to_display_item(v_u_get_store, arg1, arg1.display_item_unique)
+				arg3.mapping_changed_conn = v_u_get_store:get_on_key_changed_event("furniture_to_display_item_unique_map"):Connect(function()
+					-- upvalues: (copy) arg1, (ref) v_u_displaystandhelper, (copy) v_u_get_store, (copy) arg2
+					if arg1.display_item_unique ~= nil and v_u_displaystandhelper.mapping_get_display_item_from_furniture(v_u_get_store, arg1) == nil then
+						arg1.display_item_unique = nil
+						arg1.displayed_item_is_in_use = false
+						arg2()
+					end
+				end)
+			end
+		end,
+		["server_furniture_deactivated"] = function(arg1)
+			-- upvalues: (copy) v_u_displaystandhelper
+			if arg1.equip_manager_changed_conn then
+				arg1.equip_manager_changed_conn:Disconnect()
+			end
+			if arg1.mapping_changed_conn then
+				arg1.mapping_changed_conn:Disconnect()
+			end
+			if arg1.worn_items_changed_conn then
+				arg1.worn_items_changed_conn:Disconnect()
+			end
+			v_u_displaystandhelper.mapping_set_furniture_to_display_item(arg1.house_owner_store, arg1.furniture, nil)
+		end,
+		["use_text"] = function(arg1)
+			-- upvalues: (copy) v_u2
+			if arg1.display_item_unique then
+				return ("Remove %s"):format(v_u2)
+			else
+				return ("Place %s"):format(v_u2)
+			end
+		end,
+		["client_get_data_for_server_use"] = function(arg1, _, _)
+			-- upvalues: (ref) v_u_load, (ref) v_u1, (ref) v_u5, (copy) self, (copy) v_u_displaystandhelper
+			if arg1.display_item_unique then
+				return {
+					["display_item_changed"] = true,
+					["new_display_item_unique"] = nil
+				}
+			end
+			local v_pick_item = v_u_load("UIManager").apps.BackpackApp:pick_item({
+				["visible_backpack_categories"] = v_u1.List.concat({ "favorites" }, v_u5[self]),
+				["allow_callback"] = function(arg1)
+					-- upvalues: (ref) v_u_displaystandhelper, (ref) self
+					return v_u_displaystandhelper.is_item_valid_for_display_type(self, arg1)
+				end
+			})
+			return v_pick_item and {
+				["display_item_changed"] = true,
+				["new_display_item_unique"] = v_pick_item.unique
+			} or {
+				["display_item_changed"] = false
+			}
+		end,
+		["server_use"] = function(arg1, arg2, arg3, arg4, arg5)
+			-- upvalues: (ref) v_u_load, (copy) v_u_displaystandhelper
+			local v_datam = v_u_load("DataM")
+			local v_inventorydb = v_u_load("InventoryDB")
+			if arg5 == arg1 then
+				local v_new_display_item_unique = arg4.new_display_item_unique
+				if arg4.display_item_changed then
+					if arg2.display_item_unique == v_new_display_item_unique then
+						return
+					end
+					local v_u_get_store = v_datam.get_store(arg5)
+					local v_u_get_item = v_u_get_store:get("inventory"):get_item(v_new_display_item_unique)
+					task.spawn(function()
+						-- upvalues: (copy) v_u_get_store, (copy) v_u_get_item
+						local v_equip_manager = v_u_get_store:get("equip_manager")
+						if v_u_get_item then
+							v_equip_manager:unequip(v_u_get_item)
+						end
+					end)
+					arg2.display_item_unique = v_new_display_item_unique
+					arg2.displayed_item_is_in_use = false
+					if v_new_display_item_unique then
+						v_u_displaystandhelper.mapping_remove_display_item_from_all_furniture(v_u_get_store, v_new_display_item_unique)
+					end
+					v_u_displaystandhelper.mapping_set_furniture_to_display_item(v_u_get_store, arg2, v_new_display_item_unique)
+					local v1 = v_u_get_item and v_inventorydb[v_u_get_item.category]
+					if v1 then
+						v1 = v_inventorydb[v_u_get_item.category][v_u_get_item.kind]
+					end
+					if v1 and (v1.category == "pets" and (v1.is_customizable and not v_u_get_item.properties.admin_abuse)) then
+						arg2.displayed_worn_items = v_u_get_store:get("pet_saved_worn_items"):get_worn_items_for_pet(v_u_get_item.unique)
+					else
+						arg2.displayed_worn_items = nil
+					end
+					arg3()
+				end
+			end
+		end,
+		["render"] = function(arg1, arg2, _, _, arg5)
+			-- upvalues: (ref) v_u_housetradeusehelper, (ref) v_u_load, (copy) self, (copy) v_u_displaystandhelper, (ref) v_u_run, (ref) v_u1, (ref) v_u_utilities, (copy) v_u_colorableitemhelper, (ref) v_u6, (ref) v_u_animationmanager
+			if v_u_housetradeusehelper.is_viewing_listed_house() then
+				return
+			else
+				local v_u_inventorydb = v_u_load("InventoryDB")
+				local v_u1 = v_u_load("PetAccessoryEquipHelper")
+				local v_u_downloadclient = v_u_load("DownloadClient")
+				local v_u_petneonhelper = v_u_load("PetNeonHelper")
+				local v_u_petcolorhelper = v_u_load("PetColorHelper")
+				local v_u_resizem = v_u_load("ResizeM")
+				local v_u2 = v_u_load("new:AccessibilityHelper")
+				local v_u_clientdata = v_u_load("ClientData")
+				arg5.maid = v_u_load("Maid").new()
+				local v_u_contentprovider = game:GetService("ContentProvider")
+				if arg1.display_item_unique ~= nil then
+					local v_u_bindableevent = Instance.new("BindableEvent")
+					v_u_bindableevent.Name = "DisplayModelReady"
+					v_u_bindableevent.Parent = arg2
+					v_u_downloadclient.promise_download_display_data_for_item({
+						["owner_player"] = arg5.props.player,
+						["display_type"] = self,
+						["item_unique"] = UNNAMED_1612049690856
+					}):andThen(function(self)
+						-- upvalues: (copy) v_u_inventorydb, (copy) arg2, (ref) v_u_displaystandhelper, (copy) v_u_downloadclient, (copy) arg1, (copy) v_u2, (copy) arg5, (copy) v_u_clientdata, (copy) v_u_petneonhelper, (copy) v_u_petcolorhelper, (copy) v_u_bindableevent, (ref) v_u_run, (ref) v_u1, (ref) v_u_utilities, (copy) v_u_resizem, (ref) v_u_colorableitemhelper, (ref) v_u6, (copy) v_u1, (copy) UNNAMED_1612049689464, (ref) v_u_animationmanager, (copy) v_u_contentprovider
+						if self then
+							local v_u_category = self.category
+							local v_u_kind = self.kind
+							local v_u_properties = self.properties
+							local v_u1 = v_u_inventorydb[v_u_category][v_u_kind]
+							if v_u1 then
+								if arg2:IsDescendantOf(workspace) then
+									local v_get_item_paths = v_u_displaystandhelper.get_item_paths(v_u_category, v_u_kind, v_u1)
+									v_u_downloadclient.promise_download_copy_many(v_get_item_paths):andThen(function(arg1)
+										-- upvalues: (ref) arg2, (ref) arg1, (copy) v_u_category, (copy) v_u1, (ref) v_u2, (ref) arg5, (ref) v_u_clientdata, (copy) v_u_properties, (ref) v_u_petneonhelper, (ref) v_u_petcolorhelper, (ref) v_u_bindableevent, (ref) v_u_run, (ref) v_u1, (ref) v_u_utilities, (ref) v_u_resizem, (ref) v_u_colorableitemhelper, (copy) self, (ref) v_u6, (ref) v_u1, (copy) v_u_kind, (ref) UNNAMED_1612049689464, (ref) v_u_animationmanager, (ref) v_u_contentprovider
+										if arg2:IsDescendantOf(workspace) then
+											local v_u1
+											if #arg1 > 1 then
+												v_u1 = Instance.new("Model")
+												for _, v2 in arg1 do
+													v2.Parent = v_u1
+												end
+											else
+												v_u1 = arg1[1]
+											end
+											local v_displayed_item_is_in_use = arg1.displayed_item_is_in_use
+											if v_u_category == "pets" then
+												local v_u_petmodel = v_u1.PetModel
+												local v_humanoidrootpart = v_u1.HumanoidRootPart
+												v_u1.PrimaryPart = v_humanoidrootpart
+												v_u1.PrimaryPart.Anchored = true
+												v_u1:SetPrimaryPartCFrame(arg2.DisplayBlock.CFrame * CFrame.new(0, v_humanoidrootpart.Size.Y / 2 + v_u1.Humanoid.HipHeight, 0))
+												if v_u1.transforming_pet and v_u1.transforming_pet.transforms_locally then
+													v_u2.simple_pet_transformation(v_u_petmodel, v_u1.kind)
+													arg5.maid:GiveTask(v_u_clientdata.register_callback("settings_2021", function()
+														-- upvalues: (ref) v_u2, (copy) v_u_petmodel, (ref) v_u1
+														v_u2.simple_pet_transformation(v_u_petmodel, v_u1.kind)
+													end))
+												end
+												local v3 = nil
+												if v_u_properties.neon then
+													v3 = v_u1.neon_parts
+												elseif v_u_properties.mega_neon then
+													v3 = v_u1.mega_neon_parts
+												end
+												if v3 then
+													v_u_petneonhelper.apply_neon(v_u_petmodel, v3)
+												end
+												local v_merge_colors_for_static_display, v4 = v_u_petcolorhelper.merge_colors_for_static_display(v_u_properties)
+												if v_merge_colors_for_static_display or v4 then
+													v_u_petcolorhelper.color_pet(v_u1, v_merge_colors_for_static_display, {
+														["mega_neon_paint"] = v4,
+														["entry"] = v_u1,
+														["is_neon"] = v_u_properties.neon or false,
+														["is_mega"] = v_u_properties.mega_neon or false
+													})
+												end
+												if v_u_properties.mega_neon then
+													local v_u5 = {}
+													local v_u6 = nil
+													v_u_bindableevent.Event:Connect(function()
+														-- upvalues: (ref) v_u6, (ref) v_u_run, (ref) v_u1, (ref) v_u_petneonhelper, (copy) v_u5, (copy) v_u_petmodel, (ref) v_u1
+														v_u6 = v_u_run.Heartbeat:Connect(function()
+															-- upvalues: (ref) v_u1, (ref) v_u6, (ref) v_u_petneonhelper, (ref) v_u5, (ref) v_u_petmodel, (ref) v_u1
+															if v_u1:IsDescendantOf(workspace) then
+																v_u_petneonhelper.step_mega_neon(v_u5, v_u_petmodel, v_u1)
+															else
+																v_u6:Disconnect()
+															end
+														end)
+													end)
+												end
+											elseif v_u_category == "transport" then
+												local v_displayblock = arg2.DisplayBlock
+												v_u1.PrimaryPart = v_u1:FindFirstChild("VehicleSeat", true)
+												for _, v7 in v_u1:GetDescendants() do
+													if v7:IsA("BasePart") then
+														v7.Anchored = true
+														v7.CanCollide = false
+													end
+												end
+												local v_getdescendants = v_u1:GetDescendants()
+												local v8
+												if v_u1:FindFirstChild("FrontWheelComplex") or v_u1:FindFirstChild("BackWheelComplex") then
+													v8 = v_u1.List.filter(v_getdescendants, function(arg1)
+														return arg1.Parent.Name == "FrontWheelComplex" and true or arg1.Parent.Name == "BackWheelComplex"
+													end)
+												else
+													v8 = v_u1.List.filter(v_getdescendants, function(arg1)
+														local v_basepart = arg1:IsA("BasePart")
+														if v_basepart then
+															v_basepart = arg1.Transparency < 1
+														end
+														return v_basepart
+													end)
+												end
+												local v_getalignedboundingbox, v9 = v_u_utilities.getAlignedBoundingBox(v8, CFrame.new())
+												v_u1.PrimaryPart = nil
+												v_u1.WorldPivot = v_getalignedboundingbox
+												local v_min = math.min(1, v_displayblock.Size.X / v9.X, v_displayblock.Size.y / v9.Y, v_displayblock.Size.Z / v9.Z)
+												if v_min < 1 then
+													v_u_resizem.scale(v_u1, v_min, v_getalignedboundingbox.Position)
+													v9 = v9 * v_min
+												end
+												v_u1:PivotTo(v_displayblock.CFrame * CFrame.new(0, -v_displayblock.Size.Y / 2 + v9.Y / 2, 0))
+												if v_u_properties.color then
+													local v_new = Color3.new(unpack(v_u_properties.color))
+													v_u_colorableitemhelper.apply_vehicle_color(v_u1, v_u1, v_new)
+												end
+											elseif v_u_category == "strollers" or (v_u_category == "toys" or (v_u_category == "food" or v_u_category == "gifts")) then
+												local v_displayblock = arg2.DisplayBlock
+												local v10 = {}
+												local v11 = 0
+												for _, v12 in v_u1:GetDescendants() do
+													if v12:IsA("BasePart") then
+														v12.Anchored = true
+														v12.CanCollide = false
+														local v_name = v12.Name
+														if v_name == "RootMount" or (v_name == "UpperTorsoMount" or (v_name == "RightMount" or v_name == "LeftMount")) then
+															v12.Transparency = 1
+															v10[v12.Name] = v12
+															v11 = v11 + 1
+														end
+													end
+												end
+												local v13 = {}
+												for v14, v15 in v10 do
+													v13[v14] = v15.Parent
+													v13[v14].PrimaryPart = v15
+												end
+												local v16 = v_u_category == "strollers" and CFrame.new() or CFrame.new(0, 0.25, 0)
+												local v_hold_pose = self.hold_pose
+												for _, v17 in {
+													"RootMount",
+													"UpperTorsoMount",
+													"RightMount",
+													"LeftMount"
+												} do
+													if v10[v17] then
+														local v_new = CFrame.new()
+														if v_hold_pose then
+															for _, v18 in v_u6[v17] do
+																v_new = v_new * v_hold_pose[v18]
+															end
+														end
+														local v19 = v13[v17]
+														local _, _ = v19:GetBoundingBox()
+														v19:SetPrimaryPartCFrame(v_displayblock.CFrame * v_new)
+														v19.PrimaryPart:Destroy()
+														local v_getalignedboundingbox, v20 = v_u_utilities.getAlignedBoundingBox(v19, v_displayblock.CFrame)
+														v19.PrimaryPart = nil
+														v19.WorldPivot = v_getalignedboundingbox
+														v19:PivotTo(v_displayblock.CFrame * v16 * CFrame.new(0, -v_displayblock.Size.Y / 2 + v20.Y / 2, 0))
+														v16 = v16 * CFrame.new(0, v20.Y + 0.25, 0)
+													end
+												end
+												if v_u_properties.color then
+													local v_new = Color3.new(unpack(v_u_properties.color))
+													v_u_colorableitemhelper.apply_holdables_color(v_u1, v_u1, v_new)
+												end
+											elseif v_u_category == "pet_accessories" then
+												if v_u1.equip_type == "wings" then
+													v_u_resizem.scale(v_u1, v_u1.flying_scale or 1, v_u1:GetPivot().Position)
+												end
+												local v_u_equip_accessory = v_u1.equip_accessory({
+													["pet_model"] = arg2.MannequinBase,
+													["accessory_base_asset"] = v_u1,
+													["accessory_item_entry"] = v_u1,
+													["play_poof_effect"] = false,
+													["is_mannequin"] = true
+												})
+												local v_u_accessory = v_u_equip_accessory.accessory
+												local v21 = v_u1.wings_offset or Vector3.new(arg2.MannequinBase.HumanoidRootPart.Size.X / 5, 0, 0)
+												if v_u_accessory.PrimaryPart then
+													local v_wingroot = v_u_accessory.PrimaryPart:FindFirstChild("WingRoot")
+													if v_wingroot then
+														for _, v22 in v_wingroot:GetChildren() do
+															if string.match(v22.Name:lower(), "^l") then
+																v22.Position = v22.Position - v21
+															end
+															if string.match(v22.Name:lower(), "^r") then
+																v22.Position = v22.Position + v21
+															end
+														end
+													end
+												end
+												v_u_accessory.AncestryChanged:Connect(function()
+													-- upvalues: (ref) v_u_accessory, (copy) v_u_equip_accessory
+													if not v_u_accessory:IsDescendantOf(game) then
+														v_u_equip_accessory.unequip()
+													end
+												end)
+												v_u1 = v_u_accessory
+											else
+												warn("Unknown item category: " .. v_u_category)
+											end
+											v_u1.Name = "DisplayModel"
+											v_u1:SetAttribute("ItemCategory", v_u_category)
+											v_u1:SetAttribute("ItemKind", v_u_kind)
+											v_u1:SetAttribute("ItemIsInUse", v_displayed_item_is_in_use)
+											v_u1:SetAttribute("ItemOwnerUserId", UNNAMED_1612049689464.UserId)
+											local v23 = { v_u1 }
+											if v_u_category == "pets" then
+												local v_anims = v_u1.anims
+												local v_get_track = v_u_animationmanager.get_track(v_anims.idle)
+												table.insert(v23, v_get_track)
+												local v_get_track = v_u_animationmanager.get_track(v_anims.sit)
+												table.insert(v23, v_get_track)
+											end
+											v_u_contentprovider:PreloadAsync(v23)
+											if arg2:IsDescendantOf(workspace) then
+												if v_displayed_item_is_in_use then
+													local function v24(arg1)
+														if arg1:IsA("BasePart") then
+															arg1.Material = Enum.Material.ForceField
+															if arg1:IsA("MeshPart") then
+																arg1.TextureID = ""
+															end
+															if arg1:FindFirstChildWhichIsA("SpecialMesh") then
+																arg1.Transparency = arg1.Transparency + (1 - arg1.Transparency) * 0.9
+															else
+																arg1.Transparency = arg1.Transparency + (1 - arg1.Transparency) * 0.2
+															end
+														elseif arg1:IsA("SpecialMesh") then
+															arg1.TextureId = ""
+															return
+														elseif arg1:IsA("Texture") or arg1:IsA("Decal") then
+															arg1.Transparency = 1
+															return
+														elseif arg1:IsA("ParticleEmitter") or (arg1:IsA("Beam") or arg1:IsA("Trail")) then
+															arg1.Enabled = false
+														elseif arg1:IsA("GuiObject") then
+															arg1.Visible = false
+														end
+													end
+													for _, v25 in v_u1:GetDescendants() do
+														v24(v25)
+													end
+													v_u1.DescendantAdded:Connect(v24)
+												end
+												v_u1.Parent = arg2
+												v_u_bindableevent:Fire(v_u1)
+											end
+										else
+											return
+										end
+									end):expect()
+								end
+							else
+								return
+							end
+						else
+							return
+						end
+					end):catch(warn)
+				end
+			end
+		end,
+		["post_render"] = function(arg1, arg2)
+			-- upvalues: (ref) v_u_housetradeusehelper, (ref) v_u_load, (ref) v_u_animationmanager, (ref) v_u_run, (ref) v_u_players, (ref) v_u2
+			if v_u_housetradeusehelper.is_viewing_listed_house() then
+				v_u_housetradeusehelper.make_not_included_tag(arg2:FindFirstChild("MannequinBase") or arg2.DisplayBlock)
+				return
+			else
+				local v_u_downloadclient = v_u_load("DownloadClient")
+				local v_u_inventorydb = v_u_load("InventoryDB")
+				local v_u1 = v_u_load("PetAccessoryEquipHelper")
+				local v_displaymodelready = arg2:FindFirstChild("DisplayModelReady")
+				if v_displaymodelready then
+					v_displaymodelready.Event:Connect(function(arg1)
+						-- upvalues: (copy) arg2, (copy) v_u_inventorydb, (ref) v_u_animationmanager, (ref) v_u_run, (copy) arg1, (ref) v_u_players, (copy) v_u_downloadclient, (ref) v_u2, (copy) v_u1
+						if arg2:IsDescendantOf(workspace) then
+							local v_itemcategory = arg1:GetAttribute("ItemCategory")
+							local v_itemkind = arg1:GetAttribute("ItemKind")
+							local v_itemisinuse = arg1:GetAttribute("ItemIsInUse")
+							if v_itemcategory == "pets" then
+								local v1 = v_u_inventorydb.pets[v_itemkind]
+								local v_anims = v1.anims
+								local v_get_track = v_u_animationmanager.get_track(v_anims.idle)
+								local v_get_track = v_u_animationmanager.get_track(v_anims.sit)
+								local v_u_petmodel = arg1.PetModel
+								local v_loadanimation = v_u_petmodel.AnimationController:LoadAnimation(v_get_track)
+								v_loadanimation.Priority = Enum.AnimationPriority.Core
+								local v_loadanimation = v_u_petmodel.AnimationController:LoadAnimation(v_get_track)
+								v_loadanimation.Priority = Enum.AnimationPriority.Idle
+								v_loadanimation:Play(0)
+								v_loadanimation:Play(0)
+								v_u_run.PostSimulation:Once(function()
+									-- upvalues: (copy) v_u_petmodel, (ref) arg2
+									v_u_petmodel.Parent = arg2.Parent
+								end)
+								arg1:GetPropertyChangedSignal("Parent"):Connect(function()
+									-- upvalues: (copy) v_u_petmodel
+									v_u_petmodel:Destroy()
+								end)
+								if v_itemisinuse then
+									v_loadanimation:AdjustSpeed(0)
+									v_loadanimation:AdjustSpeed(0)
+								end
+								local v2 = arg1.displayed_worn_items or {}
+								local v3 = {}
+								local v_getplayerbyuserid = v_u_players:GetPlayerByUserId((arg1:GetAttribute("ItemOwnerUserId")))
+								if v_getplayerbyuserid then
+									for _, v4 in v2 do
+										for _, v5 in v4 do
+											local v_promise_download_display_data_for_item = v_u_downloadclient.promise_download_display_data_for_item({
+												["owner_player"] = v_getplayerbyuserid,
+												["display_type"] = "pet_accessory",
+												["item_unique"] = v5
+											})
+											table.insert(v3, v_promise_download_display_data_for_item)
+										end
+									end
+									local v_expect = v_u2.all(v3):expect()
+									if not arg2:IsDescendantOf(workspace) then
+										return
+									end
+									local v6 = v1.baked_in_accessory_parts or {}
+									local v7 = {}
+									for _, v8 in v_expect do
+										if v8 then
+											local v_kind = v8.kind
+											local v_u9 = v_u_inventorydb.pet_accessories[v_kind]
+											if v_u9 and v_u9.equip_type ~= "wings" then
+												local v10 = v6[v_kind]
+												if v10 then
+													for _, v11 in v10 do
+														local v12 = v_u_petmodel:FindFirstChild(v11)
+														if v12 then
+															v12.Transparency = 0
+														end
+													end
+												else
+													local v_andthen = v_u_downloadclient.promise_download_copy("PetAvatarResources", v_u9.model_handle):andThen(function(arg1)
+														-- upvalues: (ref) arg2, (ref) v_u1, (copy) v_u_petmodel, (copy) v_u9
+														if arg2:IsDescendantOf(workspace) then
+															local v_u_equip_accessory = v_u1.equip_accessory({
+																["pet_model"] = v_u_petmodel,
+																["accessory_base_asset"] = arg1,
+																["accessory_item_entry"] = v_u9,
+																["play_poof_effect"] = false,
+																["is_mannequin"] = true
+															})
+															local v_u_accessory = v_u_equip_accessory.accessory
+															v_u_accessory.AncestryChanged:Connect(function()
+																-- upvalues: (ref) v_u_accessory, (copy) v_u_equip_accessory
+																if not v_u_accessory:IsDescendantOf(game) then
+																	v_u_equip_accessory.unequip()
+																end
+															end)
+														end
+													end)
+													table.insert(v7, v_andthen)
+												end
+											end
+										end
+									end
+									v_u2.all(v7):expect()
+								end
+							end
+						end
+					end)
+				end
+			end
+		end,
+		["unrender"] = function(_, _, _, arg4)
+			if arg4 and arg4.maid then
+				arg4.maid:Destroy()
+				arg4.maid = nil
+			end
+		end
+	}
+end
+return v3

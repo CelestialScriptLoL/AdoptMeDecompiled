@@ -1,0 +1,258 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_u_players = game:GetService("Players")
+local v_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_class = v_load("Class")
+local v_u_signal = v_load("Signal")
+local v_u_xboxsupport = v_load("XboxSupport")
+local v_u_friendsclient = v_load("FriendsClient")
+local v_u_grouprankhelper = v_load("GroupRankHelper")
+local v_u1 = v_load("package:Promise")
+local v_u2 = {}
+local v_u3 = {}
+local v4 = {
+	["compact"] = {
+		["CellPadding"] = UDim2.new(0, 5, 0, 5),
+		["CellSize"] = UDim2.new(0, 50, 0, 50)
+	},
+	["loose"] = {
+		["CellPadding"] = UDim2.new(0, 6, 0, 6),
+		["CellSize"] = UDim2.new(0, 76, 0, 76)
+	}
+}
+v_u3.SlotsGridLayout = v4
+local v5 = {
+	["compact"] = {
+		["PaddingTop"] = UDim.new(0, 5),
+		["PaddingBottom"] = UDim.new(0, 5),
+		["PaddingLeft"] = UDim.new(0, 5),
+		["PaddingRight"] = UDim.new(0, 5)
+	},
+	["loose"] = {
+		["PaddingTop"] = UDim.new(0, 6),
+		["PaddingBottom"] = UDim.new(0, 6),
+		["PaddingLeft"] = UDim.new(0, 6),
+		["PaddingRight"] = UDim.new(0, 6)
+	}
+}
+v_u3.SlotsPadding = v5
+v_u3.TagScale = {
+	["compact"] = 0.6578947368421053,
+	["loose"] = 1
+}
+local v_tradepreviewapp = v_class("TradePreviewApp", v_load("UIBaseApp"))
+function v_tradepreviewapp.show(arg1)
+	arg1.instance.Frame.Visible = true
+end
+function v_tradepreviewapp.hide(arg1)
+	arg1.instance.Frame.Visible = false
+	if arg1.finish_preview then
+		arg1.finish_preview()
+	end
+end
+function v_tradepreviewapp._preview(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8)
+	-- upvalues: (copy) v_u1, (copy) v_u_grouprankhelper, (copy) v_u_players, (copy) v_u2, (copy) v_u_friendsclient, (copy) v_u3, (copy) v_u_signal
+	if arg1.is_previewing then
+		arg1.finish_preview()
+	end
+	arg1.is_previewing = true
+	local v_u_clone = arg1.UIManager.apps.TradeApp:get_negotiation_frame():Clone()
+	local v_body = v_u_clone.Body
+	v_body.Accept.Visible = true
+	v_body.Decline.Visible = true
+	v_body.TradeIcon.Visible = true
+	v_body.LockIcon.Visible = false
+	local v_header = v_u_clone.Header
+	v_header.YouFrame.ProfileIcon.Visible = false
+	v_header.PartnerFrame.ProfileIcon.Visible = false
+	if v_u_clone:FindFirstChild("SpectateFrame") then
+		v_u_clone.SpectateFrame:Destroy()
+	end
+	v_u_clone.Visible = true
+	v_u_clone.AnchorPoint = Vector2.new(0.5, 0.5)
+	v_u_clone.Position = UDim2.new(0.5, 0, 0.5, 0)
+	v_u_clone.Parent = arg1.instance.Frame
+	arg1.item_display_frame = v_u_clone
+	v_u_clone.Body.Decline.Face.TextLabel.Text = "Close"
+	v_u_clone.Header.PartnerFrame.NameLabel.Text = arg5 or "Them"
+	v_u_clone.Header.YouFrame.NameLabel.Text = arg4 or game.Players.LocalPlayer.Name
+	v_u_clone.Header.PartnerFrame.Icon.Image = ""
+	v_u_clone.Header.YouFrame.Icon.Image = ""
+	local v_u1
+	if arg6 == nil then
+		v_u1 = v_u1.resolve()
+	else
+		v_u1 = v_u1.all({ arg1.UIManager.apps.TradeApp:promise_get_verified_status(game.Players.LocalPlayer):andThen(function(arg1)
+				-- upvalues: (copy) v_u_clone, (ref) v_u_grouprankhelper
+				v_u_clone.Header.YouFrame.Icon.Image = v_u_grouprankhelper.get_icon_from_tag(arg1) or ""
+			end):catch(warn), v_u1.try(function()
+				-- upvalues: (ref) v_u_players, (copy) arg6, (copy) arg1, (ref) v_u2, (ref) v_u_grouprankhelper, (ref) v_u_friendsclient
+				local v_getplayerbyuserid = v_u_players:GetPlayerByUserId(arg6)
+				if v_getplayerbyuserid then
+					return arg1.UIManager.apps.TradeApp:promise_get_verified_status(v_getplayerbyuserid)
+				end
+				local v1 = tostring(arg6)
+				local v2 = v_u2[v1]
+				if not v2 then
+					v2 = v_u_grouprankhelper.get_rank_from_user_id(arg6)
+					v_u2[v1] = v2
+				end
+				if v2 then
+					v2 = v_u_grouprankhelper.get_tag_from_rank(v2)
+				end
+				if not v2 then
+					if v_u_friendsclient.promise_get_is_friends_with(arg6):expect() then
+						return "friend"
+					end
+					v2 = nil
+				end
+				return v2
+			end):andThen(function(arg1)
+				-- upvalues: (copy) v_u_clone, (ref) v_u_grouprankhelper
+				v_u_clone.Header.PartnerFrame.Icon.Image = v_u_grouprankhelper.get_icon_from_tag(arg1) or ""
+			end):catch(warn) })
+	end
+	local v2 = {
+		["num_condensed_slots"] = 4,
+		["num_slots"] = 9,
+		["should_tween_mobile_layout"] = false,
+		["mobile_layout_properties"] = v_u3,
+		["can_add_and_remove_items"] = false,
+		["app"] = arg1,
+		["optional_xbox_tablet_parent_override"] = v_u_clone
+	}
+	local v_start = arg1.UIManager.wrap(v_u_clone.Body.MyOffer, "OfferPane"):start(v2)
+	v_start:set_accepted(false)
+	v_start:set_items(arg2)
+	local v_start = arg1.UIManager.wrap(v_u_clone.Body.PartnerOffer, "OfferPane"):start(v2)
+	v_start:set_accepted(false)
+	v_start:set_items(arg3)
+	local v_u_resolve = v_u1.resolve()
+	if arg7 then
+		local v_u_content = v_u_clone.ChatFrame.ChatLog.ScrollComplex.ScrollingFrame.Content
+		v_u_clone.ChatFrame.InputFrame:Destroy()
+		v_u_clone.ChatFrame.ChatLog.Size = UDim2.new(1, -30, 1, -68)
+		local v_u3 = nil
+		local v_u4 = false
+		local function v_u5()
+			-- upvalues: (copy) v_u_content, (ref) v_u1, (ref) v_u3, (ref) v_u4, (copy) arg7, (copy) arg1
+			for _, v1 in v_u_content:GetChildren() do
+				if v1:IsA("TextLabel") then
+					v1:Destroy()
+				end
+			end
+			return v_u1.new(function(arg1, _, arg3)
+				-- upvalues: (ref) v_u3, (ref) v_u4, (ref) arg7, (ref) arg1, (ref) v_u_content
+				local v1 = v_u3
+				if not v_u4 then
+					v1 = arg7()
+					v_u3 = v1
+					v_u4 = true
+				end
+				if not arg3() then
+					if v1 then
+						for _, v2 in v1 do
+							local v_clone = arg1.UIManager.apps.TradeApp:get_chat_message_template():Clone()
+							v_clone.Text = ("<b>%s:</b> %s"):format(v2.username, v2.message)
+							v_clone.Parent = v_u_content
+							v_clone.Size = UDim2.new(1, 0, 0, v_clone.TextBounds.Y)
+						end
+					else
+						local v_clone = arg1.UIManager.apps.TradeApp:get_chat_message_template():Clone()
+						v_clone.Text = ("<b><font color=\"rgb(255,0,0)\">%s</font></b>"):format("Error: Unable to load chat logs for this trade.")
+						v_clone.Parent = v_u_content
+						v_clone.Size = UDim2.new(1, 0, 0, v_clone.TextBounds.Y)
+					end
+					v_u_content.Parent.CanvasSize = UDim2.new(0, 0, 0, v_u_content.UIListLayout.AbsoluteContentSize.Y + 32)
+					arg1()
+				end
+			end)
+		end
+		arg1.UIManager.wrap(v_u_clone.ChatFrame.Header.ExitButton, "DepthButton"):start({
+			["mouse_button1_click"] = function()
+				-- upvalues: (copy) v_u_clone
+				v_u_clone.ChatFrame.Visible = false
+			end
+		})
+		v_u_clone.Body.ChatToggle.Activated:Connect(function()
+			-- upvalues: (copy) v_u_clone, (ref) v_u_resolve, (copy) v_u5
+			v_u_clone.ChatFrame.Visible = true
+			v_u_resolve:cancel()
+			v_u_resolve = v_u5()
+		end)
+	else
+		v_u_clone.ChatFrame:Destroy()
+		v_u_clone.Body.ChatToggle:Destroy()
+	end
+	arg1.UIManager.set_app_visibility(arg1.ClassName, true)
+	local v_u_new = v_u_signal.new()
+	function arg1.finish_preview()
+		-- upvalues: (copy) arg1, (copy) v_u_clone, (ref) v_u_resolve, (copy) v_u1, (copy) v_u_new
+		arg1.is_previewing = false
+		arg1.finish_preview = nil
+		arg1.item_display_frame = nil
+		v_u_clone:Destroy()
+		v_u_resolve:cancel()
+		v_u1:cancel()
+		v_u_new:fire()
+		v_u_new:destroy()
+	end
+	arg1.UIManager.wrap(v_u_clone.Body.Decline, "DepthButton"):start({
+		["mouse_button1_click"] = function()
+			-- upvalues: (copy) arg1
+			arg1.UIManager.set_app_visibility(arg1.ClassName, false)
+		end
+	})
+	if arg8 then
+		v_u_clone.Body.Accept.Face.TextLabel.Text = arg8.text
+		arg1.UIManager.wrap(v_u_clone.Body.Accept, "DepthButton"):start({
+			["mouse_button1_click"] = arg8.callback,
+			["state"] = arg8.state
+		})
+	else
+		v_u_clone.Body.Accept.Visible = false
+		v_u_clone.Body.Decline.AnchorPoint = Vector2.new(0.5, 1)
+		v_u_clone.Body.Decline.Position = UDim2.fromScale(0.5, 1)
+	end
+	v_u_new:wait()
+	return true
+end
+function v_tradepreviewapp.preview_trade(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8)
+	return arg1:_preview(arg2, arg3, arg4, arg5, arg6, nil, not arg8 and arg7 and {
+		["text"] = arg7.reverted and "Reverted" or (arg7.reported and "Reported" or "Report"),
+		["state"] = arg7 and arg7.reported and "unpressable" or "selected",
+		["callback"] = function()
+			-- upvalues: (copy) arg7, (copy) arg1
+			if arg7.reverted then
+				arg1.UIManager.apps.TradeHistoryApp:show_support_reverted_message(arg7)
+			else
+				arg1.UIManager.set_app_visibility(arg1.ClassName, false)
+				arg1.UIManager.apps.TradeHistoryApp:report_scam(arg7)
+			end
+		end
+	} or arg8)
+end
+function v_tradepreviewapp.preview_revert(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8)
+	return arg1:_preview(arg2, arg3, nil, arg4, arg5, arg8, {
+		["text"] = arg6.reverted and "Reverted" or "Revert",
+		["state"] = arg6.reverted and "inactive" or "selected",
+		["callback"] = arg7
+	})
+end
+function v_tradepreviewapp.start(self)
+	-- upvalues: (copy) v_u_xboxsupport
+	self.is_previewing = false
+	v_u_xboxsupport.quick_watch({
+		["selection_parent"] = self.instance.Frame,
+		["default_selection"] = function()
+			-- upvalues: (copy) self
+			if self.item_display_frame then
+				return self.item_display_frame.Body.Decline
+			else
+				return self.instance.Frame
+			end
+		end,
+		["app_name"] = self.ClassName
+	})
+end
+return v_tradepreviewapp

@@ -1,0 +1,12 @@
+-- Decompiled with Bunni.lol Decompiler
+
+return {
+	["step"] = function(arg1)
+		if arg1.client_has_control or arg1.is_npc_pet then
+			arg1.buffered_replicated_modifiers_update = nil
+		elseif arg1.buffered_replicated_modifiers_update then
+			arg1.modifier_values_from_performances = arg1.buffered_replicated_modifiers_update
+			arg1.buffered_replicated_modifiers_update = nil
+		end
+	end
+}

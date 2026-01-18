@@ -1,0 +1,62 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_u1 = {
+	["age_names"] = {
+		"Newborn",
+		"Junior",
+		"Pre-Teen",
+		"Teen",
+		"Post-Teen",
+		"Full Grown"
+	},
+	["neon_age_names"] = {
+		"Reborn",
+		"Twinkle",
+		"Sparkle",
+		"Flare",
+		"Sunshine",
+		"Luminous"
+	},
+	["xp_per_age"] = {
+		["common"] = {
+			200,
+			300,
+			400,
+			600,
+			1000
+		},
+		["uncommon"] = {
+			300,
+			500,
+			700,
+			900,
+			1200
+		},
+		["rare"] = {
+			500,
+			700,
+			900,
+			1300,
+			2000
+		},
+		["ultra_rare"] = {
+			700,
+			1000,
+			1700,
+			2700,
+			4600
+		},
+		["legendary"] = {
+			1000,
+			1700,
+			2900,
+			4800,
+			7900
+		}
+	},
+	["get_xp_per_age"] = function(arg1)
+		-- upvalues: (copy) v_u1
+		return arg1.custom_xp_per_age or v_u1.xp_per_age[arg1.rarity]
+	end
+}
+return v_u1

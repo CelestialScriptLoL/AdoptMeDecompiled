@@ -1,0 +1,297 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u_spring = v_load("Spring")
+local v1 = v_load("AdoptMeEnums/PetEntities/ExclusiveStateType")
+local v_u_petentityhelper = v_load("PetEntityHelper")
+local v_u2 = v_load("new:PetRigs")
+local v_u3 = v_load("package:Sift")
+local v4 = {}
+local v_u5 = {
+	[v1.Carried] = true,
+	[v1.Eating] = true,
+	[v1.Mounted] = true
+}
+v4.optimization_run_only_for = "owned"
+local function v_u6(arg1)
+	local v1 = {}
+	for _, v2 in arg1:GetDescendants() do
+		if v2:IsA("Motor6D") and (v2.Part0 and v2.Part1) then
+			v1[v2.Part0] = v1[v2.Part0] or {}
+			v1[v2.Part1] = v1[v2.Part1] or {}
+			table.insert(v1[v2.Part0], v2)
+			table.insert(v1[v2.Part1], v2)
+		end
+	end
+	return v1
+end
+local function v_u7(arg1, arg2, arg3)
+	-- upvalues: (copy) v_u6
+	local v_u1 = v_u6(arg1.Parent)
+	local v_u2 = {
+		[arg1] = true
+	}
+	local v_u3 = nil
+	local function v_u4(arg1, arg2)
+		-- upvalues: (ref) v_u3, (copy) v_u1, (copy) v_u2, (copy) arg3, (copy) v_u4
+		if not v_u3 then
+			for _, v1 in v_u1[arg1] or {} do
+				local v2 = nil
+				if v1.Part0 == arg1 then
+					v2 = v1.Part1
+				elseif v1.Part1 == arg1 then
+					v2 = v1.Part0
+				end
+				if v2 and not v_u2[v2] then
+					v_u2[v2] = true
+					local v3 = {
+						["part"] = v2,
+						["joint"] = v1,
+						["parent"] = arg2
+					}
+					if v2 == arg3 then
+						v_u3 = v3
+						return
+					end
+					v_u4(v2, v3)
+				end
+			end
+		end
+	end
+	v_u4(arg1, {
+		["part"] = arg1,
+		["joint"] = nil,
+		["parent"] = nil
+	})
+	local v5 = {}
+	while v_u3 and (v_u3.parent and v_u3.part ~= arg2) do
+		table.insert(v5, 1, v_u3.joint)
+		v_u3 = v_u3.parent
+	end
+	if #v5 == 0 then
+		return nil
+	else
+		return v5
+	end
+end
+local function v_u8(arg1, arg2)
+	local v1 = {}
+	for _, v2 in ipairs(arg1:GetChildren()) do
+		if v2:IsA("Motor6D") and (v2.Part1 and (v2.Part1.Name:match("Hand") or v2.Part1.Name:match("Foot"))) then
+			table.insert(v1, v2)
+		end
+	end
+	for _, v3 in ipairs(arg2:GetChildren()) do
+		if v3:IsA("BasePart") and (v3.Name:match("Hand") or v3.Name:match("Foot")) then
+			for _, v4 in ipairs(v3:GetChildren()) do
+				if v4:IsA("Motor6D") and (v4.Part1 and (v4.Part1.Name:match("Hand") or v4.Part1.Name:match("Foot"))) then
+					table.insert(v1, v4)
+				end
+			end
+		end
+	end
+	return v1
+end
+local function v_u9(arg1)
+	local v_new = CFrame.new()
+	for _, v1 in ipairs(arg1) do
+		v_new = v_new * v1.C0 * v1.C1:Inverse()
+	end
+	return v_new
+end
+local function v_u10(arg1)
+	for _, v1 in ipairs(arg1.Parent:GetDescendants()) do
+		if v1:IsA("Motor6D") and (v1.Part0 == arg1 or v1.Part1 == arg1) then
+			return v1
+		end
+	end
+	return nil
+end
+local function v_u11(arg1)
+	-- upvalues: (copy) v_u2, (copy) v_u7, (copy) v_u9, (copy) v_u8, (copy) v_u10, (copy) v_u_spring, (copy) v_u3
+	local v_head_rotation = arg1.head_rotation
+	if v_head_rotation.needs_setup then
+		if v_head_rotation.setup_attempts_remaining <= 0 then
+			v_head_rotation.needs_setup = false
+			return
+		elseif arg1.base.char_wrapper or arg1.is_npc_pet then
+			local v_entry = arg1.base.entry
+			if v_entry.head_rotator_disabled then
+				v_head_rotation.needs_setup = false
+				return
+			else
+				local v_head_rotation = arg1.head_rotation
+				v_head_rotation.setup_attempts_remaining = v_head_rotation.setup_attempts_remaining - 1
+				local v_pet_model = arg1.base.pet_model
+				local v_u_humanoidrootpart = v_pet_model:WaitForChild("HumanoidRootPart")
+				local v_get_geo_part = v_u2.get(v_pet_model).get_geo_part(v_pet_model, "Torso")
+				local v_current_form = arg1.modifier_values_from_performances.current_form
+				local v_u1 = v_entry.transforming_pet and v_entry.transforming_pet.forms
+				if v_u1 then
+					v_u1 = v_entry.transforming_pet.forms[v_current_form]
+				end
+				local v2
+				if v_u1 then
+					v2 = v_u1.root_bone
+				else
+					v2 = v_u1
+				end
+				if v2 then
+					v_get_geo_part = v_u2.get(v_pet_model).get_geo_part(v_pet_model, v2) or v_get_geo_part
+				end
+				local v_get_geo_part = v_u2.get(v_pet_model).get_geo_part(v_pet_model, (function()
+					-- upvalues: (copy) v_u1
+					if v_u1 and v_u1.parts then
+						for _, v1 in v_u1.parts do
+							if v1:find("Head") then
+								return v1:gsub("_Geo$", "")
+							end
+						end
+					end
+				end)() or (v_entry.head_rotator_name_override or "Head"))
+				local v_outertoinnermotor = arg1.base.root:FindFirstChild("OuterToInnerMotor")
+				if v_outertoinnermotor then
+					if v_entry.head_rotator_uses_torso_instead or not (v_get_geo_part and v_get_geo_part) then
+						local v3 = v_u7(v_u_humanoidrootpart, v_u_humanoidrootpart, v_get_geo_part)
+						if v3 == nil then
+							return
+						end
+						v_head_rotation.head_motors = { v3[1] }
+						v_head_rotation.eye_offset = CFrame.new()
+						if v_get_geo_part then
+							v_head_rotation.feet_motors = v_u8(v_get_geo_part, v_pet_model)
+						end
+					else
+						local v4 = v_u7(v_u_humanoidrootpart, v_get_geo_part, v_get_geo_part)
+						if v4 == nil then
+							return
+						end
+						v_head_rotation.head_motors = v4
+						v_head_rotation.eye_offset = v_u9(v4)
+					end
+					local v5 = v_u10(v_u_humanoidrootpart)
+					assert(v5, "Pet is missing a joint between the HumanoidRootPart and Torso.")
+					v_head_rotation.hrp_joint = v5
+					v_head_rotation.outer_inner = v_outertoinnermotor
+					v_head_rotation.neck_base_motor = v_head_rotation.head_motors[1]
+					v_head_rotation.spring = v_u_spring.new(1, 2, (Vector3.new()))
+					v_head_rotation.head_bones = v_u3.List.map(v_head_rotation.head_motors, function(arg1)
+						-- upvalues: (copy) v_u_humanoidrootpart
+						return v_u_humanoidrootpart:FindFirstChild(arg1.Part1.Name:gsub("_Geo", ""), true)
+					end)
+					if v_head_rotation.feet_motors then
+						v_head_rotation.feet_bones = v_u3.List.map(v_head_rotation.feet_motors, function(arg1)
+							-- upvalues: (copy) v_u_humanoidrootpart
+							return v_u_humanoidrootpart:FindFirstChild(arg1.Part1.Name:gsub("_Geo", ""), true)
+						end)
+					end
+					v_head_rotation.needs_setup = false
+				end
+			end
+		else
+			v_head_rotation.needs_setup = false
+			return
+		end
+	else
+		return
+	end
+end
+function v4.setup(arg1)
+	-- upvalues: (copy) v_u11
+	v_u11(arg1)
+end
+function v4.step(arg1, arg2)
+	-- upvalues: (copy) v_u5, (copy) v_u_petentityhelper, (copy) v_u11
+	if arg1.client_has_control and not (arg1.exclusive_state and v_u5[arg1.exclusive_state]) then
+		if arg1.base.entry.is_egg then
+			return
+		elseif arg1.base.entry.head_rotator_disabled then
+			return
+		elseif v_u_petentityhelper.is_pet_mounted(arg1.base.char) then
+			return
+		elseif arg1.is_changing_interiors then
+			return
+		else
+			local v_head_rotation = arg1.head_rotation
+			if v_head_rotation.needs_setup then
+				v_u11(arg1)
+			end
+			if v_head_rotation.head_motors then
+				local v_u_head_target = arg1.modifier_values_from_performances.head_target
+				local v_head_angles = arg1.modifier_values_from_performances.head_angles
+				local v_u1 = nil
+				if v_u_head_target then
+					xpcall(function()
+						-- upvalues: (ref) v_u1, (copy) v_u_head_target, (copy) arg1
+						v_u1 = v_u_head_target:get_position(arg1)
+					end, function(arg1)
+						warn((("[HeadRotator] Failed to get head target position:\n%*\n%*"):format(arg1, (debug.traceback(nil, 2)))))
+					end)
+				end
+				local v_head_motors = v_head_rotation.head_motors
+				local v_neck_base_motor = v_head_rotation.neck_base_motor
+				local v_outer_inner = v_head_rotation.outer_inner
+				local v_feet_motors = v_head_rotation.feet_motors
+				local v2 = v_outer_inner.Part0.CFrame * v_outer_inner.C0 * v_outer_inner.C1:Inverse()
+				local v_new = Vector3.new()
+				if v_u1 then
+					local v_pointtoobjectspace = (v2 * v_head_rotation.eye_offset):PointToObjectSpace(v_u1)
+					if v_pointtoobjectspace.Magnitude ~= 0 then
+						local v_unit = v_pointtoobjectspace.Unit
+						local v_clamp = math.clamp(-math.atan2(v_unit.X, -v_unit.Z), -1.0471975511965976, 1.0471975511965976)
+						local v_asin = math.asin(v_unit.Y)
+						local v_clamp = math.clamp(v_asin, -1.5707963267948966, 1.5707963267948966)
+						v_head_rotation.spring.p = v_head_rotation.spring.p * Vector3.new(1, 1, 0)
+						v_new = Vector3.new(v_clamp - 0, v_clamp, 0)
+					end
+				else
+					v_new = v_head_angles or v_new
+				end
+				v_head_rotation.spring:set_goal(v_new)
+				v_head_rotation.spring:update(arg2)
+				local v_transform = v_neck_base_motor.Transform
+				local v_toeuleranglesxyz, _, _ = v_transform:ToEulerAnglesXYZ()
+				local v3 = v_u1 and v_toeuleranglesxyz and v_toeuleranglesxyz or 0
+				if not v_feet_motors then
+					local v_toeuleranglesxyz, _, _ = v_head_rotation.hrp_joint.Transform:ToEulerAnglesXYZ()
+					v3 = v3 + (v_u1 and v_toeuleranglesxyz and v_toeuleranglesxyz or 0)
+				end
+				local v4 = #v_head_motors
+				local v_get_position = v_head_rotation.spring:get_position()
+				local v5 = v_get_position.X / v4
+				local v6 = (v_get_position.Y - v3) / v4
+				local v_z = v_get_position.Z
+				if arg1.base.entry.head_rotator_doesnt_rotate_while_moving and arg1.move_state.is_moving then
+					v_head_rotation.spring.p = Vector3.new()
+				elseif v_feet_motors then
+					v_neck_base_motor.Transform = CFrame.fromEulerAnglesYXZ(v6, v5, v_z) * v_transform
+					local v_inverse = v_neck_base_motor.C1:Inverse()
+					local v7 = v_neck_base_motor.Part0.CFrame * v_neck_base_motor.C0 * v_transform * v_inverse
+					local v8 = v_neck_base_motor.Part0.CFrame * v_neck_base_motor.C0 * v_neck_base_motor.Transform * v_inverse
+					for v9, v10 in ipairs(v_feet_motors) do
+						v10.Transform = (v8 * v10.C0):Inverse() * (v7 * v10.C0 * v10.Transform * v10.C1:Inverse()) * v10.C1
+						local v11 = v_head_rotation.feet_bones[v9]
+						if v11 then
+							v11.Transform = v10.Transform
+						end
+					end
+				else
+					for v12, v13 in ipairs(v_head_motors) do
+						local v14 = v13.Part0.CFrame * v13.C0
+						local v15 = CFrame.fromAxisAngle(v14:VectorToObjectSpace(v2.YVector), v5) * CFrame.fromAxisAngle(v14:VectorToObjectSpace(v2.XVector), v6) * CFrame.fromAxisAngle(v14:VectorToObjectSpace(v2.ZVector), v_z)
+						v13.Transform = v15 * v13.Transform
+						local v16 = v_head_rotation.head_bones[v12]
+						if v16 then
+							v16.Transform = v15 * v16.Transform
+						end
+					end
+				end
+			else
+				return
+			end
+		end
+	else
+		return
+	end
+end
+return v4

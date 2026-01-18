@@ -1,0 +1,262 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u_petperformancename = v_load("PetPerformanceName")
+local v_u_petreactionname = v_load("PetReactionName")
+local v_u_raycast = v_load("Raycast")
+local v_u_statemanagerclient = v_load("StateManagerClient")
+local v_u1 = v_load("package:Sift")
+local v_u2 = v_load("package:Promise")
+local v_u_workspace = game:GetService("Workspace")
+local v_u_players = game:GetService("Players")
+local v_u_run = game:GetService("RunService")
+local v_u3 = {}
+local function v_u4(arg1, arg2, arg3)
+	-- upvalues: (copy) v_u2, (copy) v_u_run
+	return v_u2.new(function(arg1, _, arg3)
+		-- upvalues: (copy) arg3, (copy) arg1, (copy) arg2, (ref) v_u_run
+		while not arg3() do
+			local v1, v2 = arg3(arg1, arg2)
+			if v1 then
+				return arg1(v1, v2)
+			end
+			v_u_run.Heartbeat:Wait()
+		end
+	end)
+end
+function v_u3.stage_performance(arg1, arg2)
+	-- upvalues: (copy) v_u_petperformancename
+	local v_name = arg2.name
+	local v_manager_reaction_name = arg2.manager_reaction_name
+	assert(arg1 ~= nil, "No pet entity provided!")
+	local v1
+	if typeof(arg1) == "table" then
+		v1 = arg1.is_pet_entity
+	else
+		v1 = false
+	end
+	assert(v1, "Provided value is not a pet entity!")
+	assert(v_name, "Performance name missing or nil")
+	assert(v_u_petperformancename[v_name] ~= nil, ("No performance exists for name \'%s\'"):format(v_name))
+	if arg1.staged_performances[v_name] then
+		warn("[PetPerformanceUtility] Overriding existing performance in buffer:", v_name)
+	end
+	local v2 = arg2.options or {}
+	v2._manager_reaction_name = v_manager_reaction_name
+	v2._staged_from_traceback = debug.traceback(nil, 2)
+	arg1.staged_performances[v_name] = v2
+end
+function v_u3.unstage_performance(arg1, arg2)
+	assert(arg1 ~= nil, "No pet entity provided!")
+	local v1
+	if typeof(arg1) == "table" then
+		v1 = arg1.is_pet_entity
+	else
+		v1 = false
+	end
+	assert(v1, "Provided value is not a pet entity!")
+	assert(arg2, "Performance name missing or nil")
+	arg1.staged_performances[arg2] = nil
+end
+function v_u3.end_performance(arg1, arg2)
+	-- upvalues: (copy) v_u1
+	assert(arg1 ~= nil, "No pet entity provided!")
+	local v1
+	if typeof(arg1) == "table" then
+		v1 = arg1.is_pet_entity
+	else
+		v1 = false
+	end
+	assert(v1, "Provided value is not a pet entity!")
+	assert(arg2, "Performance name missing or nil")
+	arg1.active_performances = v_u1.Dictionary.merge(arg1.active_performances, {
+		[arg2] = v_u1.None
+	})
+	arg1.performances_cancelled_this_frame[arg2] = true
+end
+function v_u3.cancel_performance(arg1, arg2)
+	-- upvalues: (copy) v_u3
+	if v_u3.has_performance(arg1, arg2) then
+		v_u3.end_performance(arg1, arg2)
+	else
+		v_u3.unstage_performance(arg1, arg2)
+	end
+end
+function v_u3.end_all_performances(arg1)
+	-- upvalues: (copy) v_u1, (copy) v_u3
+	assert(arg1 ~= nil, "No pet entity provided!")
+	local v1
+	if typeof(arg1) == "table" then
+		v1 = arg1.is_pet_entity
+	else
+		v1 = false
+	end
+	assert(v1, "Provided value is not a pet entity!")
+	local v_keys = v_u1.Dictionary.keys(arg1.active_performances)
+	for _, v2 in ipairs(v_keys) do
+		v_u3.end_performance(arg1, v2)
+	end
+end
+function v_u3.was_performance_ended(arg1, arg2)
+	assert(arg1 ~= nil, "No pet entity provided!")
+	local v1
+	if typeof(arg1) == "table" then
+		v1 = arg1.is_pet_entity
+	else
+		v1 = false
+	end
+	assert(v1, "Provided value is not a pet entity!")
+	assert(arg2, "Performance name missing or nil")
+	local v2 = false
+	local v3 = false
+	if arg1.performances_completed_this_frame[arg2] then
+		return true, v3
+	end
+	if arg1.performances_cancelled_this_frame[arg2] then
+		v2 = true
+		v3 = true
+	end
+	return v2, v3
+end
+function v_u3.promise_performance_ended(arg1, arg2)
+	-- upvalues: (copy) v_u4, (copy) v_u3
+	return v_u4(arg1, arg2, v_u3.was_performance_ended)
+end
+function v_u3.promise_animation_started(arg1, arg2)
+	-- upvalues: (copy) v_u2, (copy) v_u_run
+	return v_u2.new(function(arg1, _, arg3)
+		-- upvalues: (copy) arg1, (copy) arg2, (ref) v_u_run
+		while not arg3() do
+			local v_current_track = arg1.animations.current_track
+			if v_current_track and v_current_track.Name == arg2 then
+				return arg1(v_current_track)
+			end
+			v_u_run.Heartbeat:Wait()
+		end
+	end)
+end
+function v_u3.has_performance(arg1, arg2)
+	assert(arg1 ~= nil, "No pet entity provided!")
+	local v1
+	if typeof(arg1) == "table" then
+		v1 = arg1.is_pet_entity
+	else
+		v1 = false
+	end
+	assert(v1, "Provided value is not a pet entity!")
+	assert(arg2, "Performance name missing or nil")
+	return arg1.active_performances[arg2] ~= nil
+end
+function v_u3.stage_reaction(arg1, arg2)
+	-- upvalues: (copy) v_u_petreactionname
+	local v_name = arg2.name
+	local v_options = arg2.options
+	assert(arg1 ~= nil, "No pet entity provided!")
+	local v1
+	if typeof(arg1) == "table" then
+		v1 = arg1.is_pet_entity
+	else
+		v1 = false
+	end
+	assert(v1, "Provided value is not a pet entity!")
+	assert(v_name, "Reaction name missing or nil")
+	assert(v_u_petreactionname[v_name] ~= nil, string.format("No reaction exists for name \'%s\'", v_name))
+	if arg1.staged_reactions[v_name] then
+		warn("[PetPerformanceUtility] Overriding existing reaction in buffer:", v_name)
+	end
+	arg1.staged_reactions[v_name] = v_options or {}
+end
+function v_u3.end_reaction(arg1, arg2)
+	assert(arg1 ~= nil, "No pet entity provided!")
+	local v1
+	if typeof(arg1) == "table" then
+		v1 = arg1.is_pet_entity
+	else
+		v1 = false
+	end
+	assert(v1, "Provided value is not a pet entity!")
+	assert(arg2, "Reaction name missing or nil")
+	arg1.active_reactions[arg2] = nil
+	arg1.reactions_cancelled_this_frame[arg2] = true
+end
+function v_u3.was_reaction_ended(arg1, arg2)
+	assert(arg1 ~= nil, "No pet entity provided!")
+	local v1
+	if typeof(arg1) == "table" then
+		v1 = arg1.is_pet_entity
+	else
+		v1 = false
+	end
+	assert(v1, "Provided value is not a pet entity!")
+	assert(arg2, "Reaction name missing or nil")
+	local v2 = false
+	local v3 = false
+	if arg1.reactions_completed_this_frame[arg2] then
+		return true, v3
+	end
+	if arg1.reactions_cancelled_this_frame[arg2] then
+		v2 = true
+		v3 = true
+	end
+	return v2, v3
+end
+function v_u3.promise_reaction_ended(arg1, arg2)
+	-- upvalues: (copy) v_u4, (copy) v_u3
+	return v_u4(arg1, arg2, v_u3.was_reaction_ended)
+end
+function v_u3.has_reaction(arg1, arg2)
+	assert(arg1 ~= nil, "No pet entity provided!")
+	local v1
+	if typeof(arg1) == "table" then
+		v1 = arg1.is_pet_entity
+	else
+		v1 = false
+	end
+	assert(v1, "Provided value is not a pet entity!")
+	assert(arg2, "Reaction name missing or nil")
+	return arg1.active_reactions[arg2] ~= nil
+end
+local v_u5 = {
+	Vector3.new(3.5, 0, 0),
+	Vector3.new(-3.5, 0, 0),
+	Vector3.new(0, 0, 3.5),
+	Vector3.new(0, 0, -3.5)
+}
+local function v_u6(arg1, arg2, arg3)
+	-- upvalues: (copy) v_u_raycast, (copy) v_u_workspace, (copy) v_u_players
+	local v_u_humanoidrootpart = arg1:FindFirstChild("HumanoidRootPart")
+	assert(v_u_humanoidrootpart, "Pet must have root part!")
+	return v_u_raycast.FindPartOnRay(Ray.new(arg2, arg3), {
+		v_u_workspace.PetObjects,
+		v_u_workspace.Pets,
+		v_u_players.LocalPlayer.Character,
+		arg1
+	}, nil, {
+		["ignore_non_cancollide"] = true,
+		["ignore_transparent"] = false,
+		["ignore_water"] = true,
+		["ignore_function"] = function(arg1)
+			-- upvalues: (ref) v_u_workspace, (copy) v_u_humanoidrootpart
+			local v_isdescendantof = arg1:IsDescendantOf(v_u_workspace)
+			assert(v_isdescendantof, "Part is not a descendant of workspace")
+			local v_isdescendantof = v_u_humanoidrootpart:IsDescendantOf(v_u_workspace)
+			assert(v_isdescendantof, "Root is not a descendant of workspace")
+			return not v_u_humanoidrootpart:CanCollideWith(arg1)
+		end
+	})
+end
+function v_u3.get_teleport_location(arg1, arg2)
+	-- upvalues: (copy) v_u5, (copy) v_u6
+	for _, v1 in ipairs(v_u5) do
+		if v_u6(arg1, arg2 * v1, Vector3.new(0, -5, 0)) ~= nil then
+			return arg2 * v1
+		end
+	end
+	return arg2 * Vector3.new(0, 2, 0)
+end
+function v_u3.is_pet_mounted(arg1)
+	-- upvalues: (copy) v_u_statemanagerclient
+	local v_get = v_u_statemanagerclient.get(arg1)
+	return v_get and (v_u_statemanagerclient.has_state(v_get, "PetBeingRidden") or v_u_statemanagerclient.has_state(v_get, "PetBeingFlown")) and true or false
+end
+return v_u3

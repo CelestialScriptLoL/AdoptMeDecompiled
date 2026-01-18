@@ -1,0 +1,104 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u1 = v_load("AdoptMeEnums/PetEntities/PerformanceExitType")
+local v_u_petperformances = v_load("PetPerformances")
+local v_u_petentityhelper = v_load("PetEntityHelper")
+local v_u_modifierpriority = v_load("ModifierPriority")
+local v_u2 = v_load("package:Sift")
+local v_u3 = v_load("ValidatePerformanceModifiers")
+local function v_u4(arg1)
+	local v1 = tostring(arg1)
+	local v_gsub = string.gsub(v1, "^[\r\n]+", "")
+	local v_gsub = string.gsub(v_gsub, "[\r\n]+$", "")
+	local v_gsub = string.gsub(v_gsub, "\n", "\n  ")
+	return string.format("{\n  %s\n}", v_gsub)
+end
+local v_u_run = game:GetService("RunService")
+local v5 = {}
+local function v_u6(arg1, arg2, arg3, arg4)
+	-- upvalues: (copy) v_u_modifierpriority
+	for v1, v2 in arg3 do
+		local v3 = arg4[v1] or v_u_modifierpriority.Medium
+		local v4 = arg2[v1] or v_u_modifierpriority.Medium
+		local v5 = arg1[v1]
+		if v3 == v4 and (typeof(v2) == "table" and typeof(v5) == "table") then
+			if v2[1] and v5[1] then
+				table.move(arg3, 1, #arg3, #arg1 + 1, arg1)
+			else
+				for v6, v7 in pairs(arg3) do
+					arg1[v6] = v7
+				end
+			end
+		elseif v4 <= v3 or not v5 then
+			arg2[v1] = v3
+			arg1[v1] = v2
+		end
+	end
+end
+v5.optimization_prioritize = "owned"
+function v5.step(arg1, arg2)
+	-- upvalues: (copy) v_u_petperformances, (copy) v_u_petentityhelper, (copy) v_u2, (copy) v_u1, (copy) v_u4, (copy) v_u_run, (copy) v_u3, (copy) v_u6
+	if arg1.client_has_control then
+		arg1.performances_cancelled_this_frame = {}
+		arg1.performances_completed_this_frame = {}
+		local v1 = {}
+		local v2 = {}
+		for v3, v_u4 in pairs(arg1.active_performances) do
+			local v_u5 = v_u_petperformances[v3]
+			if v_u4.manager_reaction_name and not v_u_petentityhelper.has_reaction(arg1, v_u4.manager_reaction_name) then
+				arg1.active_performances = v_u2.Dictionary.merge(arg1.active_performances, {
+					[v3] = v_u2.None
+				})
+				arg1.performances_cancelled_this_frame[v3] = true
+			else
+				local v_u6 = nil
+				if v_u5.step then
+					local v_u7 = nil
+					local v_u8 = nil
+					if not xpcall(function()
+						-- upvalues: (ref) v_u6, (copy) v_u5, (copy) arg1, (copy) v_u4, (copy) arg2
+						v_u6 = v_u5.step(arg1, v_u4.state, arg2)
+					end, function(arg1)
+						-- upvalues: (ref) v_u7, (ref) v_u8
+						v_u7 = arg1
+						v_u8 = debug.traceback(nil, 2)
+					end) then
+						v_u6 = v_u1.Cancel
+						warn(string.format("Error executing performance %s:\nPerformance error: %s\nPerformance traceback: %s\nPerformance staged at: %s", v3, v_u4(v_u7), v_u4(v_u8), v_u4(v_u4.staged_from_traceback)))
+					end
+				end
+				if v_u6 == v_u1.Complete or v_u6 == v_u1.Cancel then
+					arg1.active_performances = v_u2.Dictionary.merge(arg1.active_performances, {
+						[v3] = v_u2.None
+					})
+					if v_u6 == v_u1.Complete then
+						arg1.performances_completed_this_frame[v3] = true
+					else
+						arg1.performances_cancelled_this_frame[v3] = true
+					end
+				elseif v_u5.calculate_modifiers then
+					local v_calculate_modifiers, v9 = v_u5.calculate_modifiers(arg1, v_u4.state, arg2)
+					if v_u_run:IsStudio() then
+						local v10, v11 = v_u3(v_calculate_modifiers)
+						if not v10 then
+							error(string.format("Assertion failed (%s):\n%s", v3, v11))
+						end
+					end
+					v_u6(v1, v2, v_calculate_modifiers, v9)
+					for v12, v13 in v1 do
+						if v13 == v_u2.None then
+							v1[v12] = nil
+						end
+					end
+				end
+			end
+		end
+		v1.shouldnt_avoid_obstacles_by = v1.shouldnt_avoid_obstacles_by or {}
+		arg1.last_modifier_values_from_performances = arg1.modifier_values_from_performances
+		arg1.modifier_values_from_performances = v1
+	elseif next(arg1.active_performances) ~= nil then
+		arg1.active_performances = {}
+	end
+end
+return v5

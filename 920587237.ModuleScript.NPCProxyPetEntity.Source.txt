@@ -1,0 +1,147 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_load = require(game.ReplicatedStorage.Fsys).load
+local v_u_inventorydb = v_load("InventoryDB")
+local v_u_petentitymanager = v_load("PetEntityManager")
+local v_u_petrighelper = v_load("PetRigHelper")
+local v_u1 = v_load("new:PetRigs")
+local v_u_uimanager = v_load("UIManager")
+local v_u2 = v_load("package:Sift")
+local v3 = v_load("package:t")
+local v_u_strictinterface = v3.strictInterface({
+	["pet_kind"] = v3.optional(v3.string),
+	["hide_name"] = v3.optional(v3.boolean),
+	["anims"] = v3.optional(v3.map(v3.string, v3.string)),
+	["tricks"] = v3.optional(v3.array(v3.strictInterface({ v3.string, v3.string }))),
+	["name"] = v3.optional(v3.string),
+	["show_verified_icon"] = v3.optional(v3.boolean)
+})
+local v4 = {}
+local function v_u5(arg1, arg2)
+	-- upvalues: (copy) v_u1, (copy) v_u_petrighelper
+	local v_petmodel = arg1.PetModel
+	for _, v1 in arg1:GetChildren() do
+		if not v1:IsA("Folder") then
+			v1.Parent = v_petmodel
+			if v1.Name == "HumanoidRootPart" then
+				local v_clone = v1:Clone()
+				v_clone:ClearAllChildren()
+				v_clone.Size = Vector3.new(1.2, 1, 0.7)
+				v_clone.Parent = arg1
+				v_clone.RootPriority = 1
+				v1.RootPriority = -127
+				v1.Anchored = false
+			elseif v1:IsA("Humanoid") then
+				local v_clone = v1:Clone()
+				v_clone.HipHeight = 1
+				v_clone.Parent = arg1
+			end
+		end
+	end
+	for _, v2 in v_u1.Rigs do
+		if v2.should_transform(v_petmodel) then
+			v2.transform(v_petmodel)
+			break
+		end
+	end
+	v_u_petrighelper.rig_pet_model_to_char(v_petmodel, arg1, arg2)
+end
+function v4.new(arg1, arg2)
+	-- upvalues: (copy) v_u_strictinterface, (copy) v_u_inventorydb, (copy) v_u1, (copy) v_u5, (copy) v_u_uimanager, (copy) v_u_petentitymanager, (copy) v_u2
+	local v_u1 = arg2 or {}
+	assert(v_u_strictinterface(v_u1))
+	local v_u_npc = arg1:WaitForChild("NPC")
+	local v_u2 = arg1:FindFirstChild("Rig") or nil
+	local v_u3
+	if v_u2 then
+		v_u3 = v_u2.Humanoid
+	else
+		v_u3 = v_u_npc.Humanoid
+	end
+	local v4
+	if v_u1.pet_kind then
+		v4 = v_u_inventorydb.pets[v_u1.pet_kind]
+	else
+		v4 = nil
+	end
+	if v_u2 then
+		v_u2.Name = v_u1.name or (v4 and v4.name or arg1.Name)
+		v_u_npc.Name = "PetModel"
+		v_u_npc.Parent = v_u2
+	else
+		v_u_npc.Name = v_u1.name or arg1.Name
+		local v_folder = Instance.new("Folder")
+		v_folder.Name = "PetModel"
+		v_folder.Parent = v_u_npc
+		v_u1.Rigs.Proxy.transform(v_u_npc)
+	end
+	v_u3.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	v_u3.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+	if v_u1.pet_kind then
+		v_u5(v_u_npc, v4)
+	else
+		v_u3.UseJumpPower = false
+		v_u3.JumpHeight = 7.159
+	end
+	if not v_u1.hide_name then
+		v_u_uimanager.apps.PlayerNameApp:add_npc_id(v_u_npc, v_u1.name or arg1.name, v_u1)
+	end
+	local v_create_pet_entity = v_u_petentitymanager.create_pet_entity
+	local v5 = v_u2 or v_u_npc
+	local v6
+	if v_u1.pet_kind then
+		v6 = v_u_inventorydb.pets[v_u1.pet_kind]
+	else
+		v6 = {
+			["name"] = v_u1.name or arg1.Name,
+			["anims"] = v_u2.Dictionary.join({
+				["running"] = "NPCRun",
+				["idle"] = "NPCIdle",
+				["sit"] = "DefaultSit",
+				["sleep"] = "DollSleep",
+				["hold"] = "DollBeingHeldSingle",
+				["double_hold"] = "DollBeingHeldDouble",
+				["eating"] = "DollEat"
+			}, v_u1.anims or {}),
+			["tricks"] = v_u1.tricks or {},
+			["no_eyes"] = true,
+			["temporary"] = true
+		}
+	end
+	return v_create_pet_entity(v5, v6, function(arg1)
+		-- upvalues: (ref) v_u2, (copy) v_u2, (copy) v_u_npc, (ref) v_u1, (copy) v_u3
+		local v_join = v_u2.Dictionary.join
+		local v_base = arg1.base
+		local v1 = {}
+		local v2
+		if v_u2 then
+			v2 = v_u2
+		else
+			v2 = v_u_npc
+		end
+		v1.char = v2
+		local v3
+		if v_u1.pet_kind then
+			v3 = v_u_npc.PetModel
+		else
+			v3 = v_u_npc
+		end
+		v1.pet_model = v3
+		local v4
+		if v_u1.pet_kind then
+			v4 = v_u_npc.Humanoid
+		else
+			v4 = v_u3
+		end
+		v1.humanoid = v4
+		local v5
+		if v_u2 then
+			v5 = v_u2.HumanoidRootPart
+		else
+			v5 = v_u_npc.HumanoidRootPart
+		end
+		v1.root = v5
+		arg1.base = v_join(v_base, v1)
+	end)
+end
+return v4

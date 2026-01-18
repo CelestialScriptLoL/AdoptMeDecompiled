@@ -1,0 +1,404 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_load = require(game.ReplicatedStorage.Fsys).load
+local v_furnishdblegacy = v_load("FurnishDBLegacy")
+local v_u_furnituredb = v_load("FurnitureDB")
+local v_housedb = v_load("HouseDB")
+local v_texturesdb = v_load("TexturesDB")
+local v_u1 = v_load("package:Sift")
+local function v2(arg1)
+	-- upvalues: (copy) v_u_furnituredb
+	local v1 = {}
+	for _, v2 in v_u_furnituredb do
+		if v2.contentpack == arg1 and v2.can_use_in_house then
+			table.insert(v1, v2)
+		end
+	end
+	return v1
+end
+local function v3(arg1)
+	-- upvalues: (copy) v_u_furnituredb
+	local v1 = {}
+	for _, v2 in v_u_furnituredb do
+		if v2.tags and (table.find(v2.tags, arg1) and v2.can_use_in_house) then
+			table.insert(v1, v2)
+		end
+	end
+	return v1
+end
+local function v4(arg1)
+	-- upvalues: (copy) v_u_furnituredb
+	local v1 = {}
+	for _, v2 in v_u_furnituredb do
+		if v2.tags then
+			local v3 = true
+			for _, v4 in arg1 do
+				if not table.find(v2.tags, v4) then
+					v3 = false
+					break
+				end
+			end
+			if v3 then
+				table.insert(v1, v2)
+			end
+		end
+	end
+	return v1
+end
+local v_join = v_u1.List.join({
+	{
+		["name"] = "Winter 2025",
+		["contents"] = v2("Winter2025")
+	},
+	{
+		["name"] = "Halloween 2025",
+		["contents"] = v2("Halloween2025")
+	},
+	{
+		["name"] = "Halloween Hotel",
+		["contents"] = v2("HalloweenHouse2025")
+	},
+	{
+		["name"] = "Homepass 2025",
+		["contents"] = v2("HousePets2025")
+	},
+	{
+		["name"] = "Aztec Egg 2025",
+		["contents"] = v2("AztecEgg2025")
+	},
+	{
+		["name"] = "Summerfest 2025",
+		["contents"] = v2("Summerfest2025")
+	},
+	{
+		["name"] = "FUNiture",
+		["contents"] = v2("FUNiture2025")
+	},
+	{
+		["name"] = "Gamer\'s Paradise",
+		["contents"] = v3("GamersParadise2025")
+	},
+	{
+		["name"] = "Getting Ready",
+		["contents"] = v3("GettingReady2025")
+	},
+	{
+		["name"] = "Moon House",
+		["contents"] = v2("MoonHouse2025")
+	},
+	{
+		["name"] = "Comfy",
+		["contents"] = v3("Comfy2025")
+	},
+	{
+		["name"] = "Ice Cream House",
+		["contents"] = v3("IceCreamHouse2025")
+	},
+	{
+		["name"] = "Moon",
+		["contents"] = v3("Moon2025")
+	},
+	{
+		["name"] = "Valentines",
+		["contents"] = v3("Valentines2025")
+	},
+	{
+		["name"] = "Winter 2024",
+		["contents"] = v3("Winter2024")
+	},
+	{
+		["name"] = "New Year 2024",
+		["contents"] = v3("NYE2024")
+	},
+	{
+		["name"] = "Soccer Stadium",
+		["contents"] = v3("Soccer2024")
+	},
+	{
+		["name"] = "Prehistoric",
+		["contents"] = v3("Fossil2024")
+	},
+	{
+		["name"] = "Korean",
+		["contents"] = v3("LNY2024")
+	},
+	{
+		["name"] = "Diner",
+		["contents"] = v3("SofahogDiner2024")
+	},
+	{
+		["name"] = "Dystopian",
+		["contents"] = v3("SofahogPostApoc2024")
+	},
+	{
+		["name"] = "Medieval",
+		["contents"] = v3("SofahogMedieval2024")
+	},
+	{
+		["name"] = "Queensland",
+		["contents"] = v3("QueenslanderHouse2024")
+	},
+	{
+		["name"] = "Haunted House",
+		["contents"] = v3("HauntedHouse2023")
+	},
+	{
+		["name"] = "Toyshop",
+		["contents"] = v3("ToyshopPlaceable")
+	},
+	{
+		["name"] = "Expandable Houses",
+		["contents"] = v3("ExpandableHouses2023")
+	},
+	{
+		["name"] = "Racetrack",
+		["contents"] = v3("Racehouse2023")
+	},
+	{
+		["name"] = "Safari",
+		["contents"] = v3("Safari2023Placeable")
+	},
+	{
+		["name"] = "School",
+		["contents"] = v3("SchoolRefresh2023")
+	},
+	{
+		["name"] = "Hospital",
+		["contents"] = v3("HospitalRefresh2023")
+	},
+	{
+		["name"] = "Mountain House",
+		["contents"] = v3("ModularCastles2023")
+	},
+	{
+		["name"] = "Upcycled",
+		["contents"] = v3("Reclaimed2023Placeable")
+	},
+	{
+		["name"] = "Meme 2023",
+		["contents"] = v3("Meme2023Placeable")
+	},
+	{
+		["name"] = "Post-Apocalyptic",
+		["contents"] = v3("Bunker2022")
+	},
+	{
+		["name"] = "Ancient Egyptian",
+		["contents"] = v3("Egypt2023")
+	},
+	{
+		["name"] = "Beach",
+		["contents"] = v3("Beach2023")
+	},
+	{
+		["name"] = "Farm",
+		["contents"] = v3("Farm2023")
+	},
+	{
+		["name"] = "Winter 2022",
+		["contents"] = v3("Winter2022Placeable")
+	},
+	{
+		["name"] = "Halloween",
+		["contents"] = v3("Halloween2022Placeable")
+	},
+	{
+		["name"] = "Neanderthal",
+		["contents"] = v3("Neanderthal2022")
+	},
+	{
+		["name"] = "Influencer",
+		["contents"] = v3("Influencer2022")
+	},
+	{
+		["name"] = "Candy",
+		["contents"] = v3("Candy2022")
+	},
+	{
+		["name"] = "Japanese",
+		["contents"] = v3("Japan2022Placeable")
+	},
+	{
+		["name"] = "Royal Palace",
+		["contents"] = v3("RoyalPalace2022")
+	},
+	{
+		["name"] = "Botanical",
+		["contents"] = v3("Botanical2022Placeable")
+	},
+	{
+		["name"] = "Steampunk",
+		["contents"] = v3("Steampunk2022")
+	},
+	{
+		["name"] = "High Fantasy",
+		["contents"] = v3("HighFantasy2022Placeable")
+	},
+	{
+		["name"] = "VIP",
+		["contents"] = v3("VIP2022")
+	},
+	{
+		["name"] = "Biodome",
+		["contents"] = v3("Biodome2022")
+	},
+	{
+		["name"] = "1950s",
+		["contents"] = v3("Fifties2022")
+	},
+	{
+		["name"] = "Space",
+		["contents"] = v3("SpaceHouse2022Placeable")
+	}
+}, v_furnishdblegacy)
+local v5 = {
+	{
+		["name"] = "Simple Shapes",
+		["contents"] = {
+			v_u_furnituredb.brick,
+			v_u_furnituredb.medium_block,
+			v_u_furnituredb.large_block,
+			v_u_furnituredb.medium_cylinder,
+			v_u_furnituredb.large_cylinder,
+			v_u_furnituredb.medium_disk,
+			v_u_furnituredb.large_disk,
+			v_u_furnituredb.medium_wedge,
+			v_u_furnituredb.large_wedge
+		}
+	},
+	{
+		["name"] = "Plain Shapes",
+		["contents"] = v3("Sandbox2022Primitive_plain")
+	},
+	{
+		["name"] = "Glass Shapes",
+		["contents"] = v3("Sandbox2022Primitive_glass")
+	},
+	{
+		["name"] = "Brick Shapes",
+		["contents"] = v3("Sandbox2022Primitive_brick")
+	},
+	{
+		["name"] = "Wood Shapes",
+		["contents"] = v3("Sandbox2022Primitive_wood")
+	},
+	{
+		["name"] = "Stone Shapes",
+		["contents"] = v3("Sandbox2022Primitive_stone")
+	},
+	{
+		["name"] = "Ropes",
+		["contents"] = v3("Sandbox2022Rope")
+	},
+	{
+		["name"] = "Mounds",
+		["contents"] = v3("Sandbox2022Mound")
+	},
+	{
+		["name"] = "Castles",
+		["contents"] = v3("ModularCastles2023")
+	},
+	{
+		["name"] = "Custom Racetracks",
+		["contents"] = v4({ "Racehouse2023", "track_parts" })
+	},
+	{
+		["name"] = "Pre-Built Racetracks",
+		["contents"] = v4({ "Racehouse2023", "tracks" })
+	}
+}
+local function v_u6(arg1, arg2)
+	-- upvalues: (copy) v_u1, (copy) v_u6
+	if arg1.contents then
+		local v_join = v_u1.Dictionary.join
+		local v1 = arg2 or {}
+		local v2 = {
+			[arg1.name] = true
+		}
+		local v3
+		if arg1.furniture_tags then
+			v3 = v_u1.Set.fromArray(arg1.furniture_tags)
+		else
+			v3 = nil
+		end
+		local v4 = v_join(v1, v2, v3)
+		for _, v5 in arg1.contents do
+			v5.tags = v5.tags or {}
+			for v6, _ in v4 do
+				if not table.find(v5.tags, v6) then
+					table.insert(v5.tags, v6)
+				end
+			end
+			if v5.contents then
+				v_u6(v5, v4)
+			end
+		end
+	end
+end
+local v7 = {}
+for _, v8 in v_join do
+	v_u6(v8)
+end
+for _, v9 in v5 do
+	v_u6(v9)
+end
+for v10, v11 in v_housedb do
+	local v_recommended_furniture = v11.recommended_furniture
+	if v_recommended_furniture then
+		for _, v12 in v_u_furnituredb do
+			if v12.cost then
+				if v_recommended_furniture.content_packs and v_recommended_furniture.content_packs[v12.contentpack] then
+					if not table.find(v12.tags, v10) then
+						table.insert(v12.tags, v10)
+					end
+				elseif v12.tags then
+					for _, v13 in v12.tags do
+						if v_recommended_furniture.tags[v13] then
+							if not table.find(v12.tags, v10) then
+								table.insert(v12.tags, v10)
+							end
+							break
+						end
+					end
+				end
+			end
+		end
+	end
+end
+v7.themed = {
+	["name"] = "Themed Furniture",
+	["contents"] = v_join
+}
+v7.shapes = {
+	["name"] = "Shapes",
+	["contents"] = v5
+}
+v7.walls = {
+	["name"] = "Walls",
+	["hide_names"] = true,
+	["tile_preview"] = true,
+	["contents"] = v_texturesdb.walls
+}
+v7.floors = {
+	["name"] = "Floors",
+	["hide_names"] = true,
+	["tile_preview"] = true,
+	["contents"] = v_texturesdb.floors
+}
+local v_u14 = {}
+local function v_u15(arg1, arg2)
+	-- upvalues: (copy) v_u14, (copy) v_u15
+	v_u14[arg2] = true
+	for v1 = 1, #arg1 do
+		local v2 = arg1[v1]
+		assert(v2, ("FurishDB contains a nil or nonexistant value. %s category, entry %d"):format(arg2, v1))
+		local v_contents = v2.contents
+		if v_contents and not v_u14[v2.name] then
+			v_u15(v_contents, v2.name)
+		end
+	end
+end
+for _, v16 in v7 do
+	v_u15(v16.contents, v16.name)
+end
+return v7

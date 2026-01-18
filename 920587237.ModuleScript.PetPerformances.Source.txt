@@ -1,0 +1,9 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_petperformancename = v_load("PetPerformanceName")
+local v1 = {}
+for _, v2 in pairs(v_petperformancename) do
+	v1[v2] = v_load(v2 .. "Performance")
+end
+return v1

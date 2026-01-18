@@ -1,0 +1,41 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u_animationmanager = v_load("AnimationManager")
+local v_u1 = v_load("package:Promise")
+return {
+	["animate_furniture"] = function(arg1, arg2, _, _, _, arg6)
+		-- upvalues: (copy) v_u_animationmanager, (copy) v_u1
+		local v_u_loadanimation = arg2.AnimationController:LoadAnimation(v_u_animationmanager.get_track(arg6 or arg1.id))
+		arg1.anim_track = v_u_loadanimation
+		v_u_loadanimation:Play()
+		local v1 = v_u_loadanimation.Length > 0 and v_u1.resolve() or v_u1.new(function(arg1, _, arg3)
+			-- upvalues: (copy) v_u_loadanimation
+			while not arg3() do
+				if v_u_loadanimation.Length > 0 then
+					arg1()
+					return
+				end
+				task.wait(0.1)
+			end
+		end)
+		v1:andThen(function()
+			-- upvalues: (copy) v_u_loadanimation, (copy) arg1
+			v_u_loadanimation.TimePosition = workspace:GetServerTimeNow() % (v_u_loadanimation.Length / v_u_loadanimation.Speed)
+			arg1.anim_track = v_u_loadanimation
+			arg1.track_promise = nil
+		end)
+		arg1.track_promise = v1
+	end,
+	["unrender_animated_furniture"] = function(arg1, _, _, _)
+		if arg1.track_promise then
+			arg1.track_promise:cancel()
+			arg1.track_promise = nil
+		end
+		if arg1.anim_track then
+			arg1.anim_track:Stop()
+			arg1.anim_track:Destroy()
+			arg1.anim_track = nil
+		end
+	end
+}

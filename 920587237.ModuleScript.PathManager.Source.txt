@@ -1,0 +1,246 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u_pathfinder = v_load("Pathfinder")
+local v_u_goalpositionsetter = v_load("GoalPositionSetter")
+local v_u1 = v_load("AdoptMeEnums/PetEntities/ObstacleType")
+local v_u_statemanagerclient = v_load("StateManagerClient")
+local v_u_players = game:GetService("Players")
+local v_u_debug = v_load("Debug").create_debug_log("debug", false)
+local v2 = {}
+local function v_u3(arg1, arg2)
+	local v1 = {
+		["get_agent_position"] = function()
+			-- upvalues: (copy) arg1
+			return arg1.base.root.Position
+		end,
+		["get_target_position"] = arg2,
+		["waypoint_reached_threshold"] = 1,
+		["recompute_target_distance_threshold"] = 10,
+		["recompute_lost_distance_threshold"] = 10,
+		["max_attempts"] = 1,
+		["agent_radius"] = 2,
+		["costs"] = {
+			["Water"] = 2,
+			["PreferredPath"] = 0.1
+		}
+	}
+	return v1
+end
+local function v_u4(arg1)
+	return arg1.Humanoid, arg1.HumanoidRootPart
+end
+local function v_u5(arg1)
+	-- upvalues: (copy) v_u_players, (copy) v_u4
+	local v1, v2, v3 = pcall(v_u4, v_u_players.LocalPlayer.Character)
+	if v1 then
+		local v_getstate = v2:GetState()
+		local v4
+		if v_getstate == Enum.HumanoidStateType.Running then
+			v4 = false
+		else
+			v4 = v_getstate ~= Enum.HumanoidStateType.Climbing
+		end
+		if math.abs(v3.Velocity.Y) > 1 and v4 then
+			arg1.pathfinding.last_owner_airborne_time = tick()
+		end
+	end
+end
+local function v_u6(self)
+	-- upvalues: (copy) v_u_debug, (copy) v_u_goalpositionsetter, (copy) v_u1, (copy) v_u_players
+	local v_obstacle_detection = self.obstacle_detection
+	local v_modifier_values_from_performances = self.modifier_values_from_performances
+	local v_pathfinding = self.pathfinding
+	local v_goal_state = self.goal_state
+	if self.client_has_control then
+		if self.is_in_workspace then
+			if self.is_changing_interiors then
+				v_u_debug("shouldn\'t start because changing interiors")
+				return false
+			elseif v_modifier_values_from_performances.shouldnt_pathfind then
+				v_u_debug("shouldn\'t start because shouldnt_pathfind modifier")
+				return false
+			else
+				local v1 = self.goal_state.target and function()
+					-- upvalues: (copy) self
+					local v_target = self.goal_state.target
+					if v_target then
+						v_target = self.goal_state.target:get_position(self)
+					end
+					return v_target
+				end or function()
+					-- upvalues: (ref) v_u_goalpositionsetter, (copy) self
+					return v_u_goalpositionsetter.get_follow_target_pos(self)
+				end
+				if v1() then
+					local v_magnitude = (self.base.root.Position - v1()).Magnitude
+					if v_magnitude > 2000 then
+						v_u_debug("shouldn\'t start because target is too far away; distance: " .. tostring(v_magnitude))
+						return false
+					elseif v_magnitude < 0.1 then
+						v_u_debug("shouldn\'t start because target is too close; distance: " .. tostring(v_magnitude))
+						return false
+					elseif self.base.humanoid:GetState() == Enum.HumanoidStateType.Swimming then
+						v_u_debug("shouldn\'t start because swimming")
+						return false
+					elseif v_modifier_values_from_performances.should_start_pathfinding then
+						v_u_debug("should start because should_start_pathfinding modifier")
+						return true
+					else
+						local v_obstacle_type = v_obstacle_detection.obstacle_type
+						local v2 = v_modifier_values_from_performances.shouldnt_avoid_obstacles_by or {}
+						if v2.pathfinding then
+							v_u_debug("skipping obstacle checks because shouldnt_avoid_obstacles_by.pathfinding")
+						else
+							if v_obstacle_type == v_u1.NotJumpable then
+								v_u_debug("should start because not jumpable obstacle")
+								return true
+							end
+							if v2.jumping and v_obstacle_type == v_u1.Jumpable then
+								v_u_debug("should start because jumpable obstacle")
+								return true
+							end
+						end
+						if v_modifier_values_from_performances.shouldnt_start_pathfinding_from_vertical_target_distance then
+							v_u_debug("shouldn\'t start because vertical target distance modifier")
+							return false
+						else
+							local v_position = self.base.root.Position
+							local v_character = v_u_players.LocalPlayer.Character
+							if v_character then
+								v_character = v_character:FindFirstChild("HumanoidRootPart")
+							end
+							if v_character then
+								local v3 = tick() - v_pathfinding.last_owner_airborne_time
+								local v_target = v_goal_state.target
+								local v4 = v_target and v_target:get_position(self)
+								if v4 then
+									v_character = v4
+								elseif v_character then
+									v_character = v_character.Position
+								end
+								if v_character and (math.abs(v_character.Y - v_position.Y) > 10 and v3 > 0.2) then
+									v_u_debug("should start because owner is vertically far from pet")
+									return true
+								else
+									v_u_debug("shouldn\'t start: default")
+									return false
+								end
+							else
+								v_u_debug("shouldn\'t start because owner does not exist")
+								return false
+							end
+						end
+					end
+				else
+					v_u_debug("shouldn\'t start because path_target doesn\'t exist")
+					return false
+				end
+			end
+		else
+			return false
+		end
+	else
+		return false
+	end
+end
+local function v_u7(arg1)
+	-- upvalues: (copy) v_u_statemanagerclient
+	local v_pathfinding = arg1.pathfinding
+	local v_modifier_values_from_performances = arg1.modifier_values_from_performances
+	local v_goal_state = arg1.goal_state
+	if arg1.base.humanoid:GetState() == Enum.HumanoidStateType.Swimming then
+		return true
+	elseif arg1.is_changing_interiors then
+		return true
+	else
+		local v_get = v_u_statemanagerclient.get(arg1.base.char)
+		if arg1.base.humanoid.Sit or v_get and v_u_statemanagerclient.has_state(v_get, "SitInVehicle") then
+			return true
+		elseif v_modifier_values_from_performances.shouldnt_pathfind then
+			return true
+		elseif v_pathfinding.target_to_pathfind_to and v_pathfinding.target_to_pathfind_to ~= v_goal_state.target then
+			return true
+		elseif v_pathfinding.path:is_failed() then
+			return true, true
+		else
+			return false
+		end
+	end
+end
+function v2.step(arg1, _)
+	-- upvalues: (copy) v_u5, (copy) v_u7, (copy) v_u6, (copy) v_u3, (copy) v_u_goalpositionsetter, (copy) v_u_pathfinder
+	if arg1.client_has_control then
+		debug.profilebegin("PetEntities_PathManager_GroundedTime")
+		v_u5(arg1)
+		debug.profileend()
+		local v_pathfinding = arg1.pathfinding
+		local v_goal_state = arg1.goal_state
+		v_pathfinding.did_path_fail_this_frame = false
+		if v_pathfinding.path then
+			if arg1.is_in_workspace then
+				debug.profilebegin("PetEntities_PathManager_UpdatePath")
+				v_pathfinding.path:update_path()
+				debug.profileend()
+				debug.profilebegin("PetEntities_PathManager_ShouldStopPathfinding")
+				local v1, v2 = v_u7(arg1)
+				debug.profileend()
+				if v1 then
+					local v_pathfinding = arg1.pathfinding
+					v_pathfinding.path:destroy()
+					v_pathfinding.path = nil
+					if v2 then
+						v_pathfinding.did_path_fail_this_frame = true
+					end
+				else
+					debug.profilebegin("PetEntities_PathManager_NextWaypoint")
+					if v_pathfinding.path:is_current_waypoint_reached() then
+						v_pathfinding.path:next()
+					end
+					debug.profileend()
+					debug.profilebegin("PetEntities_PathManager_MaybeCleanup")
+					if not v_pathfinding.path:has_next_waypoint() or v_pathfinding.path:is_possibly_final_waypoint() and not v_u6(arg1) then
+						local v_pathfinding = arg1.pathfinding
+						v_pathfinding.path:destroy()
+						v_pathfinding.path = nil
+					end
+					debug.profileend()
+				end
+			else
+				local v_pathfinding = arg1.pathfinding
+				v_pathfinding.path:destroy()
+				v_pathfinding.path = nil
+				return
+			end
+		else
+			debug.profilebegin("PetEntities_PathManager_ShouldStartPathfinding")
+			if v_u6(arg1) then
+				v_pathfinding.target_to_pathfind_to = v_goal_state.target
+				debug.profilebegin("PetEntities_PathManager_GetPathForCurrentGoal")
+				local v3 = v_u3(arg1, arg1.goal_state.target and function()
+					-- upvalues: (copy) arg1
+					local v_target = arg1.goal_state.target
+					if v_target then
+						v_target = arg1.goal_state.target:get_position(arg1)
+					end
+					return v_target
+				end or function()
+					-- upvalues: (ref) v_u_goalpositionsetter, (copy) arg1
+					return v_u_goalpositionsetter.get_follow_target_pos(arg1)
+				end)
+				v_pathfinding.path = v_u_pathfinder.new(v3)
+				debug.profileend()
+			end
+			debug.profileend()
+			return
+		end
+	else
+		if arg1.pathfinding.path then
+			local v_pathfinding = arg1.pathfinding
+			v_pathfinding.path:destroy()
+			v_pathfinding.path = nil
+		end
+		return
+	end
+end
+return v2

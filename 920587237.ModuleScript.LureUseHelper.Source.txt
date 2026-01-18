@@ -1,0 +1,319 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_u_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u_liveopstime = v_u_load("LiveOpsTime")
+local v_u_utilities = v_u_load("Utilities")
+local v_u1 = v_u_load("package:Sift")
+local v_u2 = v_u_load("package:Promise")
+local v_u_players = game:GetService("Players")
+return {
+	["LURE"] = function(arg1, arg2)
+		-- upvalues: (copy) v_u_load, (copy) v_u_utilities, (copy) v_u1, (copy) v_u_liveopstime, (copy) v_u_players, (copy) v_u2
+		assert(arg1 == "BasicLure" and true or arg1 == "PremiumLure", "Invalid lure type: " .. arg1)
+		local function v_u1(arg1, arg2, arg3)
+			local v_u_clone = game.ReplicatedStorage.Resources:FindFirstChild(arg3 or "Lures2023BasicRevealEffect"):Clone()
+			v_u_clone:PivotTo(arg1:GetPivot())
+			v_u_clone.Parent = arg1
+			local v1 = 0
+			for _, v2 in v_u_clone:GetChildren() do
+				if v2:IsA("ParticleEmitter") then
+					v2:Emit(arg2 or 10)
+					v1 = math.max(v1, v2.Lifetime.Max)
+				end
+			end
+			task.delay(v1, function()
+				-- upvalues: (copy) v_u_clone
+				v_u_clone:Destroy()
+			end)
+		end
+		local function v_u2(arg1, arg2, arg3)
+			-- upvalues: (ref) v_u_load, (ref) v_u_utilities
+			local v_resizem = v_u_load("ResizeM")
+			local v_displayblock = arg1.DisplayBlock
+			local v_getalignedboundingbox, _ = v_u_utilities.getAlignedBoundingBox(arg2, CFrame.identity)
+			local v_primarypart = arg2.PrimaryPart
+			arg2.PrimaryPart = nil
+			arg2.WorldPivot = v_getalignedboundingbox
+			arg2:PivotTo(v_displayblock.CFrame)
+			if arg3 ~= "pet_accessories" and arg3 ~= "stickers" then
+				v_primarypart:Destroy()
+			end
+			local v_getalignedboundingbox, v1 = v_u_utilities.getAlignedBoundingBox(arg2, v_displayblock.CFrame)
+			arg2.WorldPivot = v_getalignedboundingbox
+			arg2:PivotTo(v_displayblock.CFrame * CFrame.new(0, -v_displayblock.Size.Y / 2 + v1.Y / 2, 0))
+			local v_min = math.min(1, 4.5 / v1.x, 4.5 / v1.y, 4.5 / v1.z)
+			if v_min < 1 then
+				v_resizem.scale(arg2, v_min, arg2:GetPivot().Position)
+			end
+		end
+		return {
+			["init"] = function(arg1, arg2, arg3, arg4)
+				-- upvalues: (ref) v_u_load, (copy) arg1, (ref) v_u1
+				local v_datam = v_u_load("DataM")
+				if arg4 then
+					local v_get_store = v_datam.get_store(arg4)
+					local v_u_get = v_get_store:get("lures_2023_lure_manager")
+					local v_get_on_key_changed_event = v_get_store:get_on_key_changed_event("lures_2023_lure_manager")
+					local function v1()
+						-- upvalues: (copy) v_u_get, (ref) arg1, (copy) arg1, (ref) v_u1, (copy) arg2
+						local v_get_active_lure_from_type = v_u_get:get_active_lure_from_type(arg1)
+						local v1 = arg1
+						local v2
+						if v_get_active_lure_from_type then
+							v2 = v_u1.Dictionary.copyDeep(v_get_active_lure_from_type)
+						else
+							v2 = nil
+						end
+						v1.lure = v2
+						arg2()
+					end
+					local v_get_active_lure_from_type = v_u_get:get_active_lure_from_type(arg1)
+					local v2
+					if v_get_active_lure_from_type then
+						v2 = v_u1.Dictionary.copyDeep(v_get_active_lure_from_type)
+					else
+						v2 = nil
+					end
+					arg1.lure = v2
+					arg3.furniture = arg1
+					arg3.house_owner_store = v_get_store
+					arg3.lure_manager_changed_conn = v_get_on_key_changed_event:Connect(v1)
+				end
+			end,
+			["server_furniture_deactivated"] = function(arg1)
+				if arg1.lure_manager_changed_conn then
+					arg1.lure_manager_changed_conn:Disconnect()
+				end
+			end,
+			["use_text"] = function(arg1)
+				return arg1.lure and (arg1.lure.finished and "Collect Reward" or "") or "Place Bait"
+			end,
+			["on_interaction_shown"] = function(arg1, arg2)
+				-- upvalues: (ref) v_u_load, (ref) v_u_liveopstime
+				if arg1.lure then
+					if not arg1.lure.finished then
+						local v_u_colorthememanager = v_u_load("ColorThemeManager")
+						local v_inventorydb = v_u_load("InventoryDB")
+						local v_u_clone = game.ReplicatedStorage.Resources.InteractionsUIFragments.LuresTimerFragment:Clone()
+						local v_u_lure_time = v_inventorydb.food[arg1.lure.bait_kind].lure_time
+						v_u_clone.Parent = arg2.Message.FragmentHolder
+						task.spawn(function()
+							-- upvalues: (copy) v_u_clone, (copy) arg1, (copy) v_u_lure_time, (ref) v_u_liveopstime, (copy) v_u_colorthememanager
+							while v_u_clone.Parent do
+								if arg1.lure.lure_start_timestamp + v_u_lure_time - v_u_liveopstime.now() <= 0 then
+									v_u_clone:Destroy()
+									return
+								end
+								local v_floor = math.floor(UNNAMED_1612046032136 / 3600)
+								local v_floor = math.floor(UNNAMED_1612046032136 % 3600 / 60)
+								local v_floor = math.floor(UNNAMED_1612046032136 % 60)
+								local v_format = string.format("%02d:%02d:%02d", v_floor, v_floor, v_floor)
+								v_u_clone.Container.Contents.Timer.Text = v_format
+								local v_saturated = v_u_colorthememanager.lookup("saturated")
+								v_u_clone.Container.Contents.BackgroundColor3 = v_saturated
+								task.wait(1)
+							end
+						end)
+					end
+				else
+					return
+				end
+			end,
+			["client_get_data_for_server_use"] = function(arg1, _, _, arg4, _)
+				-- upvalues: (ref) v_u_load, (ref) v_u_players
+				local v_uimanager = v_u_load("UIManager")
+				if v_u_players.LocalPlayer == arg4 then
+					if arg1.lure then
+						if not arg1.lure.finished then
+							v_uimanager.apps.HintApp:hint({
+								["text"] = "Check back when the timer has finished!",
+								["length"] = 4
+							})
+						end
+						return false
+					else
+						local v1 = v_u_load("ClientToolManager").get_equipped_by_category("food")[1]
+						local v_u_inventorydb = v_u_load("InventoryDB")
+						local v2
+						if v1 then
+							v2 = v_u_inventorydb[v1.category][v1.kind]
+						else
+							v2 = v1
+						end
+						if v2 and v2.is_lure_bait then
+							return {
+								["bait_unique"] = v1.unique
+							}
+						else
+							local v_u_backpacklocktracker = v_u_load("BackpackLockTracker")
+							local v_pick_item = v_uimanager.apps.BackpackApp:pick_item({
+								["picking_source"] = "lures_bait_pick",
+								["visible_backpack_categories"] = { "food" },
+								["allow_callback"] = function(arg1)
+									-- upvalues: (copy) v_u_inventorydb, (copy) v_u_backpacklocktracker
+									if arg1.category == nil or arg1.kind == nil then
+										return false
+									else
+										local v1 = v_u_inventorydb[arg1.category][arg1.kind]
+										if v1 then
+											if v_u_backpacklocktracker.is_locked(arg1) then
+												return false
+											else
+												return v1.is_lure_bait == true
+											end
+										else
+											return false
+										end
+									end
+								end
+							})
+							if v_pick_item then
+								if v_uimanager.apps.DialogApp:dialog({
+									["text"] = ("Are you sure you want to use %*?"):format(v_u_inventorydb[v_pick_item.category][v_pick_item.kind].name),
+									["left"] = "No",
+									["right"] = "Yes"
+								}) == "Yes" then
+									return {
+										["bait_unique"] = v_pick_item.unique
+									}
+								end
+							end
+						end
+					end
+				else
+					v_uimanager.apps.HintApp:hint({
+						["text"] = "This isn\'t your Lure!",
+						["length"] = 4
+					})
+					return false
+				end
+			end,
+			["dont_automatically_mark_furniture_change_after_use"] = true,
+			["use_permissions"] = "HOUSE_OWNER",
+			["server_use"] = function(arg1, arg2, _, arg4, arg5)
+				-- upvalues: (ref) v_u_load, (copy) arg1
+				local v_datam = v_u_load("DataM")
+				if arg5 == arg1 then
+					local v_get_store = v_datam.get_store(arg5)
+					local v_get = v_get_store:get("lures_2023_lure_manager")
+					if arg2.lure and arg2.lure.finished then
+						v_get:claim_lure_reward(arg1)
+					elseif arg4 then
+						local v_bait_unique = arg4.bait_unique
+						if not v_bait_unique then
+							return
+						end
+						local v_get_item = v_get_store:get("inventory"):get_item(v_bait_unique)
+						if not v_get_item then
+							return
+						end
+						v_get:bait_lure(arg1, arg2.id, v_get_item)
+					end
+				else
+					return
+				end
+			end,
+			["render"] = function(arg1, arg2, _, _, _)
+				-- upvalues: (ref) v_u_load, (copy) v_u2, (copy) arg2
+				local v_itemmodelhelper = v_u_load("ItemModelHelper")
+				local v_inventorydb = v_u_load("InventoryDB")
+				if arg1.lure ~= nil then
+					local v_lure = arg1.lure
+					local _ = v_inventorydb.food[v_lure.bait_kind]
+					if not v_lure.finished then
+						v_itemmodelhelper.promise_download_item_model(v_lure.bait_kind):andThen(function(arg1)
+							-- upvalues: (ref) v_u2, (copy) arg2
+							v_u2(arg2, arg1, "food")
+							arg1.Parent = arg2
+						end)
+						return
+					end
+					local v_u_reward = v_lure.reward
+					if v_u_reward.category == "currency" and v_u_reward.kind == "money" then
+						local v_clone = game.ReplicatedStorage.Resources:FindFirstChild("Lures2023BucksBow"):Clone()
+						v_u2(arg2, v_clone, "currency")
+						v_clone.Parent = arg2
+						return
+					end
+					if v_u_reward.category == "stickers" then
+						local v_clone = game.ReplicatedStorage.Resources:FindFirstChild("Lures2023Sticker"):Clone()
+						v_u2(arg2, v_clone, "stickers")
+						v_clone.Parent = arg2
+						return
+					end
+					if v_u_reward.category == "pets" then
+						arg2(arg2)
+						return
+					end
+					local _ = v_inventorydb[v_u_reward.category][v_u_reward.kind]
+					v_itemmodelhelper.promise_download_item_model(v_u_reward.kind):andThen(function(arg1)
+						-- upvalues: (ref) v_u2, (copy) arg2, (copy) v_u_reward
+						v_u2(arg2, arg1, v_u_reward.category)
+						arg1.Parent = arg2
+					end)
+					local v_clone = game.ReplicatedStorage.Resources:FindFirstChild("Lures2023GoldAura"):Clone()
+					v_clone:PivotTo(arg2.VFXPosition:GetPivot())
+					v_clone.Parent = arg2
+				end
+			end,
+			["post_render"] = function(arg1, arg2, _, arg4, arg5)
+				-- upvalues: (ref) v_u_load, (copy) v_u1, (ref) v_u2, (ref) v_u_players
+				local v_u_soundplayer = v_u_load("SoundPlayer")
+				local v_u_music = v_u_load("Music")
+				local v_u_sounddb = v_u_load("SoundDB")
+				local v_inventorydb = v_u_load("InventoryDB")
+				if arg4 then
+					arg4 = arg4.lure
+				end
+				local v_lure = arg1.lure
+				if arg4 or not v_lure then
+					if arg4 and (v_lure and (not arg4.finished and v_lure.finished)) then
+						v_u1(arg2, 10)
+						v_u_soundplayer.FX:play("LureReveal", arg2.PrimaryPart)
+					elseif arg4 and (arg4.finished and not v_lure) then
+						local v_u_reward = arg4.reward
+						local v1 = v_inventorydb.food[arg4.bait_kind]
+						if v_u_reward.category == "pets" then
+							v_u1(arg2, 10, v1.lure_pet_reveal_effect)
+							v_u_soundplayer.FX:play(v1.lure_pet_reveal_sound or "LureReveal", arg2.PrimaryPart)
+							local v_u2 = v_inventorydb.pets[v_u_reward.kind]
+							if v_u_reward.kind == "lures_2023_blazing_lion" or v_u_reward.kind == "ice_dimension_2025_frostbite_bear" then
+								v_u_music.play(101, v_u_sounddb.Silence)
+								task.delay(0.5, function()
+									-- upvalues: (copy) v_u_soundplayer, (ref) v_u2, (copy) v_u_music, (copy) v_u_sounddb
+									local v_play = v_u_soundplayer.FX:play("LureLegendaryFlourish")
+									v_u2.fromEvent(v_play.Ended):andThen(function()
+										-- upvalues: (ref) v_u_music, (ref) v_u_sounddb
+										v_u_music.stop(101, v_u_sounddb.Silence)
+									end)
+								end)
+								if arg5.props.player == v_u_players.LocalPlayer then
+									local v_u_houseclient = v_u_load("HouseClient")
+									local v_u_uimanager = v_u_load("UIManager")
+									task.delay(3, function()
+										-- upvalues: (copy) v_u_uimanager, (copy) v_u2, (copy) v_u_houseclient, (copy) v_u_reward
+										if v_u_uimanager.apps.DialogApp:dialog({
+											["text"] = ("You caught a %*! Would you like to throw a party?"):format(v_u2.name),
+											["left"] = "No",
+											["right"] = "Yes"
+										}) == "Yes" then
+											v_u_houseclient.throw_party(v_u_reward.kind)
+										end
+									end)
+									return
+								end
+							end
+						else
+							v_u1(arg2, 10)
+							v_u_soundplayer.FX:play("LureReveal", arg2.PrimaryPart)
+						end
+					end
+				else
+					v_u1(arg2, 10)
+					v_u_soundplayer.FX:play("LureReveal", arg2.PrimaryPart)
+					return
+				end
+			end
+		}
+	end
+}

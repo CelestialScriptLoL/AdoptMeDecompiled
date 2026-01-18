@@ -1,0 +1,38 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u_petreactions = v_load("PetReactions")
+local v_u_stateconflictshelper = v_load("StateConflictsHelper")
+local v_u1 = v_load("package:Sift")
+return {
+	["optimization_run_only_for"] = "owned",
+	["step"] = function(arg1, _)
+		-- upvalues: (copy) v_u_petreactions, (copy) v_u_stateconflictshelper, (copy) v_u1
+		if arg1.client_has_control then
+			for v1, v2 in pairs(arg1.staged_reactions) do
+				local v3 = v_u_petreactions.reactions[v1]
+				if v_u_stateconflictshelper.can_reaction_coexist_with_state(v3, arg1.exclusive_state) then
+					local v4
+					if v3.init_reaction then
+						v4 = v3.init_reaction(arg1, v2)
+					else
+						v4 = nil
+					end
+					local v5 = v4 or {}
+					local v_active_reactions = arg1.active_reactions
+					local v6 = v_active_reactions[v1]
+					if v6 then
+						v6 = v_active_reactions[v1].on_despawn
+					end
+					if v6 then
+						v6()
+					end
+					arg1.active_reactions = v_u1.Dictionary.merge(arg1.active_reactions, {
+						[v1] = v5
+					})
+				end
+			end
+			arg1.staged_reactions = {}
+		end
+	end
+}

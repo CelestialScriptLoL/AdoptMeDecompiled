@@ -1,0 +1,34 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_u_collection = game:GetService("CollectionService")
+game:GetService("TweenService")
+return {
+	["optimization_prioritize"] = "owned",
+	["step"] = function(arg1, _)
+		-- upvalues: (copy) v_u_collection
+		local v_swarm_behavior = arg1.modifier_values_from_performances.swarm_behavior
+		if v_swarm_behavior then
+			local v_tag = v_swarm_behavior.tag
+			if v_tag and not arg1.base.root:HasTag(v_tag) then
+				arg1.base.root:AddTag(v_tag)
+			end
+			local v1 = Vector3.new(0, 0, 0)
+			local v2 = false
+			for _, v3 in v_u_collection:GetTagged(v_tag) do
+				if v3 ~= arg1.base.root and v_swarm_behavior.max_influence_dist >= ((arg1.base.root.CFrame.Position - v3.CFrame.Position) * Vector3.new(1, 0, 1)).Magnitude then
+					v1 = v1 + UNNAMED_1612046276984.Unit * (1 - UNNAMED_1612046277080 / v_swarm_behavior.max_influence_dist) * v_swarm_behavior.max_force
+					v2 = true
+				end
+			end
+			if v2 then
+				if v1.Magnitude > v_swarm_behavior.max_force then
+					v1 = v1.Unit * v_swarm_behavior.max_force
+				end
+				local v_move_state = arg1.move_state
+				v_move_state.move_vector = v_move_state.move_vector + v1
+			end
+		else
+			return
+		end
+	end
+}

@@ -1,0 +1,50 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u1 = v_load("new:AilmentsClient")
+local v_u2 = v_load("AdoptMeEnums/PetEntities/ExclusiveStateType")
+v_load("PetPerformances")
+local v_u_petreactions = v_load("PetReactions")
+local v_u_statemanagerclient = v_load("StateManagerClient")
+local v_u3 = {
+	["PetBeingRidden"] = v_u2.Mounted,
+	["PetBeingFlown"] = v_u2.Mounted,
+	["BabyBeingHeld"] = v_u2.Carried,
+	["BabyOnShoulder"] = v_u2.Carried,
+	["BabyOnStroller"] = v_u2.Carried,
+	["SitInVehicle"] = v_u2.Sitting,
+	["UseFurniture"] = v_u2.Sitting,
+	["SitInClientSeat"] = v_u2.Sitting,
+	["PetBeingFocused"] = v_u2.Focused
+}
+return {
+	["step"] = function(arg1)
+		-- upvalues: (copy) v_u1, (copy) v_u_petreactions, (copy) v_u2, (copy) v_u_statemanagerclient, (copy) v_u3
+		if arg1.is_npc_pet or not v_u1.is_relevant_to_local_ailments(arg1.base.char_wrapper.player) then
+			return
+		else
+			arg1.exclusive_state = nil
+			for v1, _ in arg1.active_reactions do
+				local v2 = v_u_petreactions.reactions[v1]
+				if v2.exclusive_state then
+					arg1.exclusive_state = v2.exclusive_state
+					return
+				end
+			end
+			if arg1.shared_cache.humanoid_state == Enum.HumanoidStateType.Swimming then
+				arg1.exclusive_state = v_u2.Swimming
+			else
+				local v_get = v_u_statemanagerclient.get(arg1.base.char)
+				if v_get then
+					for _, v3 in ipairs(v_get.states) do
+						local v4 = v_u3[v3.id]
+						if v4 then
+							arg1.exclusive_state = v4
+							return
+						end
+					end
+				end
+			end
+		end
+	end
+}

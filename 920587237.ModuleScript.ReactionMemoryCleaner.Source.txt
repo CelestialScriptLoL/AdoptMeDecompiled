@@ -1,0 +1,12 @@
+-- Decompiled with Bunni.lol Decompiler
+
+return {
+	["step"] = function(arg1)
+		local v_short_term_reaction_memory = arg1.short_term_reaction_memory
+		for v1, v2 in v_short_term_reaction_memory do
+			if v2.should_cleanup() then
+				v_short_term_reaction_memory[v1] = nil
+			end
+		end
+	end
+}

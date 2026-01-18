@@ -1,0 +1,221 @@
+-- Decompiled with Bunni.lol Decompiler
+
+game:GetService("ReplicatedStorage")
+local v_u_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u_statemanagerclient = v_u_load("StateManagerClient")
+local v_u_charwrapperclient = v_u_load("CharWrapperClient")
+local v_u_animationmanager = v_u_load("AnimationManager")
+local v_u_animationutil = v_u_load("AnimationUtil")
+local v1 = {}
+local function v_u2(arg1, arg2, arg3, arg4)
+	-- upvalues: (copy) v_u_animationutil, (copy) v_u_animationmanager
+	local v_u_animations = arg1.animations
+	local v1 = arg4 or arg1.base.entry.anims[arg2]
+	if v_u_animations.current_anim_name == v1 then
+		return
+	else
+		local v_animations = arg1.animations
+		if v_animations.current_track then
+			v_animations.current_anim_name = nil
+			v_animations.current_track:Stop(arg3)
+			v_animations.current_track:Destroy()
+		end
+		local v_u_animator = arg1.shared_cache.Animator
+		if v_u_animator and arg1.shared_cache.WorldRoot then
+			if not v_u_animations.model_transform_listener then
+				v_u_animations.model_transform_listener = v_u_animator.AnimationPlayed:Connect(function(self)
+					-- upvalues: (copy) v_u_animator, (copy) v_u_animations, (ref) v_u_animationutil, (copy) arg1
+					self:GetMarkerReachedSignal("ModelTransform"):Connect(function(arg1)
+						-- upvalues: (ref) v_u_animator, (ref) v_u_animations, (copy) self, (ref) v_u_animationutil, (ref) arg1
+						local v1 = nil
+						local v2 = nil
+						for _, v3 in v_u_animator:GetPlayingAnimationTracks() do
+							if not v1 or (v3.Priority.Value <= v1.Value or v3.Name == v_u_animations.current_anim_name) then
+								v1 = v3.Priority
+								v2 = v3
+							end
+						end
+						if not v2 or v2 == self then
+							v_u_animationutil.model_transform_handler(arg1.base.pet_model, arg1)
+						end
+					end)
+				end)
+			end
+			v_u_animations.current_anim_name = v1
+			v_u_animations.last_speed = 1
+			local _ = v_u_animations.current_track
+			v_u_animations.current_track = v_u_animator:LoadAnimation((v_u_animationmanager.get_track(v1)))
+			v_u_animations.current_track.Priority = Enum.AnimationPriority.Core
+			v_u_animations.current_track:Play(arg3)
+			v_u_animations.is_track_stopped = false
+			v_u_animations.track_stopped_connection_maid.stopped_connection = v_u_animations.current_track.Stopped:Connect(function()
+				-- upvalues: (copy) v_u_animations
+				v_u_animations.track_stopped_connection_maid:DoCleaning()
+				v_u_animations.is_track_stopped = true
+			end)
+		end
+	end
+end
+local function v_u3(arg1, arg2)
+	-- upvalues: (copy) v_u_load, (copy) v_u_animationmanager
+	local v_wings = arg2.shared_cache.Wings
+	if v_wings and (arg1 and not arg2.animations.wing_flap_track) then
+		local v_temp_wings_equipped = arg2.shared_cache.temp_wings_equipped
+		if v_temp_wings_equipped then
+			v_temp_wings_equipped:Destroy()
+		end
+		local v_petflyingwingflap = "PetFlyingWingFlap"
+		local v_custom_wings = arg2.base.char_wrapper.custom_wings
+		if v_custom_wings then
+			local v1 = v_u_load("InventoryDB").pet_accessories[v_custom_wings]
+			if v1 then
+				v_petflyingwingflap = v1.flap_animation or v_petflyingwingflap
+			end
+		end
+		local v_get_track = v_u_animationmanager.get_track(v_petflyingwingflap)
+		arg2.animations.wing_flap_track = v_wings:WaitForChild("AnimationController"):LoadAnimation(v_get_track)
+		arg2.animations.wing_flap_track:Play()
+	elseif not arg1 and arg2.animations.wing_flap_track then
+		arg2.animations.wing_flap_track:Stop()
+		arg2.animations.wing_flap_track:Destroy()
+		arg2.animations.wing_flap_track = nil
+	end
+end
+local function v_u4(arg1)
+	if arg1.client_has_control and not arg1.is_npc_pet then
+		if arg1.mount_state.is_mounted then
+			return arg1.mount_state.movement_speed
+		else
+			return (arg1.move_state.move_vector + arg1.speed_state.owner_move_vector).Magnitude
+		end
+	else
+		local v_flying_bodyvelocity = arg1.mount_state.flying_bodyvelocity
+		if v_flying_bodyvelocity then
+			return v_flying_bodyvelocity.Velocity.Magnitude
+		else
+			return (arg1.base.root.Velocity * Vector3.new(1, 0, 1)).Magnitude
+		end
+	end
+end
+function v1.cleanup(arg1)
+	local v_animations = arg1.animations
+	if v_animations.current_track then
+		v_animations.current_anim_name = nil
+		v_animations.current_track:Stop(nil)
+		v_animations.current_track:Destroy()
+	end
+	if arg1.animations.model_transform_listener then
+		arg1.animations.model_transform_listener:Disconnect()
+		arg1.animations.model_transform_listener = nil
+	end
+end
+v1.optimization_prioritize = "near"
+function v1.step(arg1, _)
+	-- upvalues: (copy) v_u3, (copy) v_u2, (copy) v_u4, (copy) v_u_statemanagerclient, (copy) v_u_charwrapperclient
+	if arg1.shared_cache.WorldRoot then
+		local v_base = arg1.base
+		local v_anims = v_base.entry.anims
+		local v_local_anim_name = arg1.modifier_values_from_performances.local_anim_name
+		if v_local_anim_name then
+			v_u2(arg1, nil, arg1.modifier_values_from_performances.anim_fade_time or 0.2, v_local_anim_name)
+			local v_local_anim_speed = arg1.modifier_values_from_performances.local_anim_speed
+			if v_local_anim_speed and (arg1.animations.current_track and arg1.animations.last_speed ~= v_local_anim_speed) then
+				arg1.animations.current_track:AdjustSpeed(v_local_anim_speed)
+				arg1.animations.last_speed = v_local_anim_speed
+			end
+		else
+			local v_idle_anim_speed = arg1.modifier_values_from_performances.idle_anim_speed
+			local v1 = v_u4(arg1)
+			local v_get = v_u_statemanagerclient.get(v_base.char)
+			local v2
+			if v_get then
+				v2 = v_u_statemanagerclient.has_state(v_get, "PetBeingFlown")
+			else
+				v2 = v_get
+			end
+			if v2 then
+				v_get = v2
+			elseif v_get then
+				v_get = v_u_statemanagerclient.has_state(v_get, "PetBeingRidden")
+			end
+			local v3 = arg1.shared_cache.humanoid_state == Enum.HumanoidStateType.Swimming
+			local v_stumble_time = arg1.modifier_values_from_performances.stumble_time
+			local v_get = v_u_charwrapperclient.get(v_base.char)
+			local v4 = v_get and v_get.use_low_anims or arg1.swim_state.enabled
+			if v_stumble_time ~= nil then
+				if v_stumble_time < 2 then
+					v_u2(arg1, nil, 0.2, "PenguinSit")
+				elseif v_stumble_time < 6 then
+					v_u2(arg1, nil, 0.2, "PenguinIdle")
+					if arg1.animations.current_track and arg1.animations.last_speed ~= 4 then
+						arg1.animations.current_track:AdjustSpeed(4)
+						arg1.animations.last_speed = 4
+					end
+				else
+					v_u2(arg1, nil, 0.2, "PenguinIdle")
+					if arg1.animations.current_track and arg1.animations.last_speed ~= 1 then
+						arg1.animations.current_track:AdjustSpeed(1)
+						arg1.animations.last_speed = 1
+					end
+				end
+			elseif (v2 or v1 < 0.5) and not (v2 and (v_base.entry.already_has_flying_wings or v_anims.flying)) then
+				if v3 then
+					v_u2(arg1, "running", 0.2)
+					local v5 = v_idle_anim_speed or 0.3
+					if arg1.animations.current_track and arg1.animations.last_speed ~= v5 then
+						arg1.animations.current_track:AdjustSpeed(v5)
+						arg1.animations.last_speed = v5
+					end
+				else
+					local v6 = v_anims.idle_mounted and v_get and "idle_mounted" or "idle"
+					if v4 and v_anims[v6 .. "_low"] then
+						v6 = v6 .. "_low"
+					end
+					v_u2(arg1, v6, 0.2)
+					local v7 = v_idle_anim_speed or 1
+					if arg1.animations.current_track and arg1.animations.last_speed ~= v7 then
+						arg1.animations.current_track:AdjustSpeed(v7)
+						arg1.animations.last_speed = v7
+					end
+				end
+			else
+				local v_running = "running"
+				local v_minimum_run_anim_speed = v_base.entry.minimum_run_anim_speed
+				local v_maximum_run_anim_speed = v_base.entry.maximum_run_anim_speed
+				if v_get then
+					if v2 and v_anims.flying then
+						v_minimum_run_anim_speed = v_base.entry.minimum_fly_anim_speed or 1
+						v_maximum_run_anim_speed = v_base.entry.maximum_fly_anim_speed or (1 / 0)
+						v1 = v1 * (v_base.entry.flying_move_anim_speed or 1)
+						v_running = "flying"
+					elseif v_anims.running_mounted then
+						v_running = "running_mounted"
+					elseif v_running == "running" then
+						v_minimum_run_anim_speed = math.max(v_minimum_run_anim_speed or 0, v_base.entry.minimum_mounted_anim_speed or 0)
+						v_maximum_run_anim_speed = math.min(v_maximum_run_anim_speed or (1 / 0), v_base.entry.maximum_mounted_anim_speed or (1 / 0))
+					end
+				end
+				if v4 and v_anims[v_running .. "_low"] then
+					v_running = v_running .. "_low"
+				end
+				v_u2(arg1, v_running, 0.2)
+				local v_clamp = math.clamp(v1 / 16, v_minimum_run_anim_speed or 0, v_maximum_run_anim_speed or (1 / 0))
+				if arg1.animations.current_track and arg1.animations.last_speed ~= v_clamp then
+					arg1.animations.current_track:AdjustSpeed(v_clamp)
+					arg1.animations.last_speed = v_clamp
+				end
+			end
+			v_u3(v2, arg1)
+		end
+	else
+		local v_animations = arg1.animations
+		if v_animations.current_track then
+			v_animations.current_anim_name = nil
+			v_animations.current_track:Stop(nil)
+			v_animations.current_track:Destroy()
+		end
+		v_u3(false, arg1)
+		return
+	end
+end
+return v1

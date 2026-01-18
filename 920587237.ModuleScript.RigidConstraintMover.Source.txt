@@ -1,0 +1,71 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_u_simpleevents = require(game.ReplicatedStorage.Fsys).load("SimpleEvents")
+local v_u_run = game:GetService("RunService")
+return {
+	["optimization_prioritize"] = "near",
+	["setup"] = function(self)
+		-- upvalues: (copy) v_u_simpleevents, (copy) v_u_run
+		local v_pet_model = self.base.pet_model
+		self.mock_parts = {
+			["enabled"] = true,
+			["attachments"] = {}
+		}
+		if not v_pet_model:FindFirstAncestorWhichIsA("WorldModel") then
+			local v_u_foreach_descendant_including_new = v_u_simpleevents.foreach_descendant_including_new(v_pet_model, function(arg1)
+				-- upvalues: (copy) self
+				if arg1:IsA("RigidConstraint") and (not arg1:GetAttribute("ignore_constraint") and (arg1.Attachment0 and (arg1.Attachment0.Parent and (arg1.Attachment0.Parent:IsA("Bone") and (arg1.Attachment1 and (arg1.Attachment1.Parent and (arg1.Attachment1.Parent:IsA("BasePart") and arg1.Name ~= "StateConnection"))))))) then
+					arg1.Enabled = false
+					arg1.Parent.Anchored = true
+					self.mock_parts.attachments[arg1] = {
+						["part"] = arg1.Parent,
+						["source"] = arg1.Attachment0,
+						["offset"] = arg1.Attachment1.CFrame:Inverse()
+					}
+				end
+			end)
+			local v_u_connection = self.base.char:GetAttributeChangedSignal("ScaleChanged"):Connect(function()
+				-- upvalues: (copy) self, (ref) v_u_run
+				self.mock_parts.enabled = false
+				for v1, v2 in self.mock_parts.attachments do
+					v2.part.Anchored = false
+					v1.Enabled = true
+				end
+				v_u_run.Heartbeat:Wait()
+				for v3, v4 in self.mock_parts.attachments do
+					local v5
+					if v3 and v3.Attachment1 then
+						v5 = v3.Attachment1.CFrame:Inverse()
+					else
+						v5 = v4.offset
+					end
+					v4.offset = v5
+					v4.part.Anchored = true
+					v3.Enabled = false
+				end
+				self.mock_parts.enabled = true
+			end)
+			function self.mock_parts.cleanup()
+				-- upvalues: (copy) v_u_foreach_descendant_including_new, (copy) v_u_connection, (copy) self
+				v_u_foreach_descendant_including_new:Disconnect()
+				v_u_connection:Disconnect()
+				for v1, v2 in self.mock_parts.attachments do
+					v2.part.Anchored = false
+					v1.Enabled = true
+				end
+			end
+		end
+	end,
+	["cleanup"] = function(arg1)
+		if arg1.mock_parts.cleanup then
+			arg1.mock_parts.cleanup()
+		end
+	end,
+	["step"] = function(arg1, _)
+		if arg1.mock_parts.enabled then
+			for _, v1 in arg1.mock_parts.attachments do
+				v1.part.CFrame = v1.source.WorldCFrame * v1.offset
+			end
+		end
+	end
+}

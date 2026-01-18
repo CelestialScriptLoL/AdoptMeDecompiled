@@ -1,0 +1,195 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_u_load = require(game.ReplicatedStorage.Fsys).load
+local v_u_policyhelper = v_u_load("PolicyHelper")
+local v_u1 = v_u_load("package:Promise")
+local v2 = v_u_load("package:t")
+local v_u_strictinterface = v2.strictInterface({
+	["min_price"] = v2.optional(v2.number),
+	["max_price"] = v2.optional(v2.number),
+	["max_time"] = v2.optional(v2.number),
+	["on_purchase"] = v2.optional(v2.callback),
+	["pre_buy_options"] = v2.map(v2.string, v2.any),
+	["purchase_failed_message_key"] = v2.optional(v2.string)
+})
+local v_u3 = {
+	["stand"] = "The stand has too many orders right now, come back later!",
+	["register"] = "This register seems overloaded right now! Try again later."
+}
+return {
+	["PAID_FURNITURE"] = function(arg1, arg2)
+		-- upvalues: (copy) v_u_strictinterface, (copy) v_u_load, (copy) v_u_policyhelper, (copy) v_u3, (copy) v_u1
+		local v_u1 = arg2 or {}
+		assert(v_u_strictinterface(v_u1))
+		local v_u2 = v_u1.min_price or 0
+		local v_u3 = v_u1.max_price or 100
+		local v_u4 = v_u1.max_time or nil
+		local v_u5 = v_u1.pre_buy_options or {
+			["prompt_confirmation"] = true
+		}
+		local v_u_init = arg1.init
+		local v_u_client_get_data_for_server_use = arg1.client_get_data_for_server_use
+		local v_u_server_use = arg1.server_use
+		local v_u_use_text = arg1.use_text
+		arg1.team_whitelist = { "Parents", "Pets" }
+		arg1.force_player = true
+		function arg1.get_override_choices(arg1, arg2, arg3)
+			if game.Players.LocalPlayer == arg2 then
+				table.insert(arg3, {
+					["text"] = "Set Price",
+					["on_selected"] = function()
+						-- upvalues: (copy) arg1
+						return arg1("set_price")
+					end
+				})
+			end
+			return arg3
+		end
+		function arg1.use_text(arg1, _, _, arg4)
+			-- upvalues: (copy) v_u_use_text
+			return arg1.price ~= 0 and game.Players.LocalPlayer ~= arg4:get_house_owner() and {
+				["display_mode"] = "buy_with_icon",
+				["item_row_text"] = v_u_use_text,
+				["item_cost"] = ("$%*"):format(arg1.price),
+				["icon"] = "rbxassetid://3577407233"
+			} or v_u_use_text
+		end
+		function arg1.init(arg1, arg2, arg3, arg4)
+			-- upvalues: (copy) v_u_init, (copy) v_u2, (copy) v_u3
+			if v_u_init then
+				v_u_init(arg1, arg2, arg3, arg4)
+			end
+			arg1.price = arg1.price or v_u2
+			if v_u3 < arg1.price then
+				arg1.price = v_u3
+			elseif arg1.price < v_u2 then
+				arg1.price = v_u2
+			end
+		end
+		function arg1.client_get_data_for_server_use(arg1, arg2, arg3, arg4, arg5, arg6, arg7)
+			-- upvalues: (ref) v_u_load, (copy) v_u3, (copy) v_u5, (copy) v_u_client_get_data_for_server_use
+			local v_uimanager = v_u_load("UIManager")
+			local v_shopm = v_u_load("ShopM")
+			local v_price = arg1.price
+			if game.Players.LocalPlayer == arg4 then
+				if arg7 == "set_price" then
+					local v_is_trading_prohibited, v1 = v_u_load("PolicyHelper").is_trading_prohibited(game.Players.LocalPlayer)
+					if v1 then
+						v_uimanager.apps.DialogApp:dialog({
+							["text"] = v1,
+							["button"] = "Okay"
+						})
+					end
+					if v_is_trading_prohibited then
+						return nil
+					end
+					local v_free_response_dialog, v2 = v_uimanager.apps.DialogApp:free_response_dialog({
+						["text"] = ("Enter price (limit is $%*)"):format(v_u3),
+						["left"] = "Cancel",
+						["right"] = "Set"
+					})
+					local v3 = tonumber(v2)
+					if v_free_response_dialog == "Set" then
+						if v3 then
+							return {
+								["set_price"] = true,
+								["price"] = v3
+							}
+						end
+						v_uimanager.apps.HintApp:hint({
+							["text"] = "You can\'t set the price to that"
+						})
+					end
+					return nil
+				end
+			elseif v_price > 0 and not v_shopm.pre_buy(v_price, v_u5) then
+				return nil
+			end
+			local v4 = not v_u_client_get_data_for_server_use and {} or v_u_client_get_data_for_server_use(arg1, arg2, arg3, arg4, arg5, arg6, arg7)
+			v4.expected_price = v_price
+			return v4
+		end
+		function arg1.server_use(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8)
+			-- upvalues: (ref) v_u_load, (copy) v_u2, (copy) v_u3, (ref) v_u_policyhelper, (ref) v_u3, (ref) v_u1, (copy) v_u4, (ref) v_u1, (copy) v_u_server_use
+			local v_u_characterwrapper = v_u_load("CharacterWrapper")
+			local v_msgbridge = v_u_load("MsgBridge")
+			if arg4 then
+				local v1
+				if arg2.placeable then
+					v1 = arg2.player
+				else
+					v1 = arg5
+				end
+				if arg1 == v1 and arg4.set_price then
+					local v_clamp = math.clamp(arg4.price, v_u2, v_u3)
+					if v_clamp == arg4.price then
+						arg2.price = v_clamp
+						arg3()
+						v_msgbridge.hint(arg1, {
+							["text"] = ("Price was set to $%*!"):format(v_clamp)
+						})
+					else
+						v_msgbridge.hint(arg1, {
+							["text"] = "You can\'t set the price to that"
+						})
+					end
+				else
+					arg2.occupied = arg2.occupied or {}
+					if not arg2.occupied[arg7] then
+						if arg1 ~= v1 and arg2.price > 0 then
+							if arg4.expected_price ~= arg2.price then
+								v_msgbridge.dialog(arg1, {
+									["text"] = "The price at the stand has changed, try again!",
+									["button"] = "Okay"
+								})
+								return
+							end
+							local v_is_trading_prohibited_between_players, v2 = v_u_policyhelper.is_trading_prohibited_between_players(arg1, v1)
+							if v2 then
+								v_msgbridge.dialog(arg1, {
+									["text"] = v2,
+									["button"] = "Okay"
+								})
+							end
+							if v_is_trading_prohibited_between_players then
+								return
+							end
+							local v3 = v_u_load("PlayerToPlayerTransaction")
+							if not v3.player_can_make_transaction_with_owner(arg1, v1) then
+								v_msgbridge.dialog(arg1, {
+									["text"] = v_u3[v_u1.purchase_failed_message_key or "stand"],
+									["button"] = "Okay"
+								})
+								return
+							end
+							if not v3.pay_player(arg1, v1, arg2.price, "furniture_vendor", arg2.id) then
+								return
+							end
+						end
+						if v_u1.on_purchase then
+							v_u1.on_purchase(arg1, v1, arg6, arg2)
+						end
+						local v4
+						if v_u4 then
+							v4 = v_u1.delay(v_u4):andThen(function()
+								-- upvalues: (copy) v_u_characterwrapper, (copy) arg6
+								v_u_characterwrapper.get(arg6).state_manager:exit_all_states("UseFurniture")
+							end)
+						else
+							v4 = nil
+						end
+						if v_u_server_use then
+							v_u_server_use(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8)
+						end
+						if v4 then
+							v4:cancel()
+						end
+					end
+				end
+			else
+				return
+			end
+		end
+		return arg1
+	end
+}

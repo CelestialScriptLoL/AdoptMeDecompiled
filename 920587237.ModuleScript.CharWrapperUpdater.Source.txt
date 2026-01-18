@@ -1,0 +1,17 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_u_charwrapperclient = require(game.ReplicatedStorage:WaitForChild("Fsys")).load("CharWrapperClient")
+local v_u_players = game:GetService("Players")
+return {
+	["step"] = function(arg1, _)
+		-- upvalues: (copy) v_u_charwrapperclient, (copy) v_u_players
+		local v_get = v_u_charwrapperclient.get(arg1.base.char)
+		arg1.base.char_wrapper = v_get
+		arg1.client_has_control = v_get == nil and true or v_get.entity_controller == v_u_players.LocalPlayer
+		arg1.is_npc_pet = v_get == nil
+		arg1.is_in_workspace = arg1.shared_cache.WorldRoot == workspace
+		if arg1.debug_override_client_has_control ~= nil then
+			arg1.client_has_control = arg1.debug_override_client_has_control
+		end
+	end
+}

@@ -1,0 +1,416 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_u_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u_characterhider = v_u_load("CharacterHider")
+local v_u_customeyesanimator = v_u_load("CustomEyesAnimator")
+local v_u_defaulteyesanimator = v_u_load("DefaultEyesAnimator")
+local v_u_maid = v_u_load("Maid")
+local v_u1 = v_u_load("PetAccessoryEquipHelper")
+local v_u_petcolorhelper = v_u_load("PetColorHelper")
+local v_u_petentityhelper = v_u_load("PetEntityHelper")
+local v_u2 = v_u_load("new:PetEntryHelper")
+local v_u_petperformancename = v_u_load("PetPerformanceName")
+local v_u3 = v_u_load("new:PetRigs")
+local v_u_tweenpromise = v_u_load("TweenPromise")
+local v_u4 = v_u_load("package:Sift")
+local v5 = {
+	["optimization_prioritize"] = "owned"
+}
+local function v_u6(arg1, arg2, arg3)
+	-- upvalues: (copy) v_u1, (copy) v_u4, (copy) v_u_petcolorhelper, (copy) v_u_tweenpromise
+	local v_entry = arg1.base.entry
+	local v_pet_model = arg1.base.pet_model
+	local v1
+	if arg1.base.char_wrapper then
+		v1 = arg1.base.char_wrapper.mega_neon
+	else
+		v1 = arg1.mega_neon.force_visible
+	end
+	local v2 = v1 and v_entry.mega_neon_parts or v_entry.neon_parts
+	local v3 = arg2 == v_entry.transforming_pet.default_form
+	local v_forms = v_entry.transforming_pet.forms
+	if v_forms then
+		v_forms = v_entry.transforming_pet.forms[arg2]
+	end
+	local v4 = v_forms and v_forms.part_properties or {}
+	local v5 = {}
+	local v6
+	if v_u1.get_has_shoes(v_pet_model) then
+		v6 = v_u1.get_shoe_hide_parts_name_set(v_pet_model) or nil
+	else
+		v6 = nil
+	end
+	local v_transparency = arg1.base.char:GetAttribute("Transparency")
+	if v_transparency == 0 then
+		v_transparency = nil
+	end
+	for v7, v8 in v_entry.transforming_pet.forms do
+		if v8.parts then
+			for _, v9 in v8.parts do
+				local v_gsub = v9:gsub("_Geo$", "")
+				if v7 == arg2 and not (v6 and v6[v_gsub]) then
+					v5[v9] = {
+						["Transparency"] = 0
+					}
+				else
+					v5[v9] = {
+						["Transparency"] = 1
+					}
+				end
+			end
+		end
+	end
+	local v_joindeep = v_u4.Dictionary.joinDeep(v4, v5)
+	for _, v10 in v_pet_model:GetChildren() do
+		local v11 = v_joindeep[v10.Name]
+		local v12 = {}
+		if v10:IsA("BasePart") then
+			local v_is_neon_transformed = v10:GetAttribute("is_neon_transformed")
+			if v_is_neon_transformed and v2 then
+				for v13, v14 in v2[v10.Name] do
+					if v13 == "Color" or v3 then
+						v12[v13] = v14
+					end
+				end
+			end
+			if v_is_neon_transformed and v1 then
+				v12.Color = v_u4.None
+			else
+				local v15 = v_u_petcolorhelper.get_paint_color_of_body_part(v10) or v_u_petcolorhelper.get_sealed_color_of_body_part(v10)
+				if v15 then
+					v12.Color = v_u_petcolorhelper.get_clamped_neon_color(v10, v15)
+				end
+			end
+		end
+		local v_joindeep = v_u4.Dictionary.joinDeep(v11, v12)
+		if v_joindeep then
+			for v16, v18 in v_joindeep do
+				if v16 == "Color" then
+					v_u_tweenpromise.new(v10, TweenInfo.new(arg3 and 0 or 0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), {
+						["Color"] = v18
+					})
+				elseif v16 == "Transparency" then
+					if not (v6 and v6[v10.Name]) then
+						if v_transparency then
+							local v18 = v18 + (1 - v18) * v_transparency
+						end
+						goto l58
+					end
+				else
+					::l58::
+					v10[v16] = v18
+				end
+			end
+		end
+	end
+end
+local function v_u7(arg1, arg2, arg3)
+	-- upvalues: (copy) v_u6, (copy) v_u1, (copy) v_u4, (copy) v_u_petcolorhelper, (copy) v_u_tweenpromise
+	if arg1.base.entry.kind == "halloween_2025_slimingo" then
+		return v_u6(arg1, arg2, arg3)
+	end
+	local v_entry = arg1.base.entry
+	local v_pet_model = arg1.base.pet_model
+	local v1
+	if v_entry.transforming_pet.share_form_paints then
+		v1 = nil
+	else
+		v1 = arg2
+	end
+	local v2
+	if arg1.base.char_wrapper then
+		v2 = arg1.base.char_wrapper.mega_neon
+	else
+		v2 = arg1.mega_neon.force_visible
+	end
+	local v3 = v2 and v_entry.mega_neon_parts or v_entry.neon_parts
+	local v_forms = v_entry.transforming_pet.forms
+	if v_forms then
+		v_forms = v_entry.transforming_pet.forms[arg2]
+	end
+	local v4 = v_forms and v_forms.part_properties or {}
+	local v5 = {}
+	local v6
+	if v_u1.get_has_shoes(v_pet_model) then
+		v6 = v_u1.get_shoe_hide_parts_name_set(v_pet_model) or nil
+	else
+		v6 = nil
+	end
+	local v_transparency = arg1.base.char:GetAttribute("Transparency")
+	if v_transparency == 0 then
+		v_transparency = nil
+	end
+	for v7, v8 in v_entry.transforming_pet.forms do
+		if v8.parts then
+			for _, v9 in v8.parts do
+				local v_gsub = v9:gsub("_Geo$", "")
+				if v7 == arg2 and not (v6 and v6[v_gsub]) then
+					v5[v9] = {
+						["Transparency"] = 0
+					}
+				else
+					v5[v9] = {
+						["Transparency"] = 1
+					}
+				end
+			end
+		end
+	end
+	local v_joindeep = v_u4.Dictionary.joinDeep(v4, v5)
+	for _, v10 in v_pet_model:GetChildren() do
+		local v_is_neon_transformed = v10:GetAttribute("is_neon_transformed")
+		local v11 = v_joindeep[v10.Name]
+		if v10:IsA("BasePart") and not (v_is_neon_transformed and v2) then
+			local v_get_clamped_neon_color = v_u_petcolorhelper.get_clamped_neon_color(v10, v_u_petcolorhelper.get_paint_color_of_body_part(v10, v1) or v_u_petcolorhelper.get_sealed_color_of_body_part(v10, v1) or (v_u_petcolorhelper.get_paint_color_of_body_part(v10) or v_u_petcolorhelper.get_sealed_color_of_body_part(v10)))
+			if v_is_neon_transformed and (not v_get_clamped_neon_color and v3) then
+				v11 = v11 or {}
+				for v12, v13 in v3[v10.Name] do
+					v11[v12] = v13
+				end
+			end
+			local v14 = v_get_clamped_neon_color or (v11 and v11.Color or v_u_petcolorhelper.get_original_color_of_body_part(v10, v1))
+			if v14 then
+				v11 = v11 or {}
+				v11.Color = v14
+			end
+		end
+		if v11 then
+			for v15, v17 in v11 do
+				if v15 == "Color" then
+					v_u_tweenpromise.new(v10, TweenInfo.new(arg3 and 0 or 0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), {
+						["Color"] = v17
+					})
+				elseif v15 == "Transparency" then
+					if not (v6 and v6[v10.Name]) then
+						if v_transparency then
+							local v17 = v17 + (1 - v17) * v_transparency
+						end
+						goto l68
+					end
+				else
+					::l68::
+					v10[v15] = v17
+				end
+			end
+		end
+	end
+end
+local function v_u8(arg1, arg2)
+	-- upvalues: (copy) v_u3, (copy) v_u4, (copy) v_u_defaulteyesanimator, (copy) v_u_customeyesanimator
+	if arg1.base.entry.is_egg then
+		return
+	elseif not arg1.base.entry.no_eyes then
+		local v_entry = arg1.base.entry
+		local v1 = v_entry.transforming_pet.forms[arg2].eyes or v_entry.eyes
+		local v_pet_model = arg1.base.pet_model
+		local v_get_geo_part = v_u3.get(v_pet_model).get_geo_part(v_pet_model, v1[1])
+		arg1.default_eyes.rig_appearance = {
+			["color"] = v_get_geo_part.Color,
+			["material"] = v_get_geo_part.Material,
+			["transparency"] = arg1.base.entry.eye_transparency
+		}
+		for _, v2 in v_entry.eyes do
+			v_u_defaulteyesanimator.set_eye_enabled(arg1, v2, v_u4.List.find(v1, v2) ~= nil)
+		end
+		v_u_customeyesanimator.force_rerender(arg1)
+	end
+end
+local function v_u9(arg1, arg2)
+	-- upvalues: (copy) v_u1, (copy) v_u_load
+	local v_get_equipped_accessories_from_pet_model = v_u1.get_equipped_accessories_from_pet_model(arg1.base.pet_model)
+	local v_humanoidrootpart = arg1.base.pet_model:FindFirstChild("HumanoidRootPart")
+	local v_root_bone = arg1.base.entry.transforming_pet.forms[arg2].root_bone
+	local v1
+	if v_root_bone then
+		v1 = v_humanoidrootpart:FindFirstChild(v_root_bone, true)
+	else
+		v1 = v_humanoidrootpart:FindFirstChildWhichIsA("Bone")
+	end
+	for _, v2 in v_get_equipped_accessories_from_pet_model do
+		if v2.model then
+			for _, v6 in v2.model:GetDescendants() do
+				if v6:IsA("RigidConstraint") then
+					local v_attachment0 = v6.Attachment0
+					local v_model = v2.model
+					local v4
+					if v6 == nil or v_model == nil then
+						v4 = nil
+					else
+						local v5 = v6
+						while true do
+							if not v6 then
+								v6 = v5
+								v4 = nil
+								break
+							end
+							local v_parent = v6.Parent
+							if v_parent == v_model then
+								v4 = v6
+								v6 = v5
+								break
+							end
+							if v_parent == nil then
+								v6 = v5
+								v4 = nil
+								break
+							end
+							local v6 = v_parent
+						end
+					end
+					if v_attachment0.Name == "shoe_attachment" then
+						if v_attachment0:IsDescendantOf(v1) then
+							for _, v7 in v4:GetDescendants() do
+								if v7:IsA("BasePart") then
+									v7.Transparency = 0
+								end
+							end
+						else
+							for _, v8 in v4:GetDescendants() do
+								if v8:IsA("BasePart") then
+									v8.Transparency = 1
+								end
+							end
+						end
+					elseif not v_attachment0:IsDescendantOf(v1) then
+						local v9 = v1:FindFirstChild(v_attachment0.Name, true)
+						v6.Attachment0 = v9
+						local v_accessoryscale = v_attachment0:FindFirstChild("AccessoryScale")
+						local v10
+						if v9 then
+							v10 = v9:FindFirstChild("AccessoryScale")
+						else
+							v10 = v9
+						end
+						local v11 = v_accessoryscale and v_accessoryscale.Value or 1
+						local v12 = v11 == 0 and 1 or (v10 and v10.Value or 1) / v11
+						if v12 ~= 1 then
+							local v_attachment1 = v6.Attachment1
+							if v_attachment1 and v4 then
+								v_u_load("ResizeM").scale(v4, v12, v_attachment1.WorldPosition)
+								for _, v13 in ipairs(v4:GetDescendants()) do
+									if v13:IsA("NumberValue") and v13.Name == "AccessoryScale" then
+										v13.Value = v13.Value * v12
+									end
+								end
+								local v_accessorynetscale = v4:GetAttribute("AccessoryNetScale")
+								if typeof(v_accessorynetscale) == "number" then
+									v4:SetAttribute("AccessoryNetScale", v_accessorynetscale * v12)
+								end
+							end
+						end
+						local v_mock_parts = arg1.mock_parts
+						if v_mock_parts and v_mock_parts.attachments then
+							local v14 = v_mock_parts.attachments[v6]
+							if v14 then
+								v14.source = v9
+								v14.offset = v6.Attachment1.CFrame:Inverse()
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+end
+local function v_u10(arg1, arg2, arg3)
+	-- upvalues: (copy) v_u7, (copy) v_u9, (copy) v_u8
+	if arg1.base.root then
+		arg1.transforming_pet.last_form = arg2
+		v_u7(arg1, arg2, arg3)
+		v_u9(arg1, arg2)
+		v_u8(arg1, arg2)
+		local v_entry = arg1.base.entry
+		arg1.base.entry.anims = v_entry.transforming_pet.forms[arg2].anims
+		arg1.base.entry.tricks = v_entry.transforming_pet.forms[arg2].tricks
+		if arg1.head_rotation then
+			arg1.head_rotation.needs_setup = true
+			arg1.head_rotation.setup_attempts_remaining = 10
+			arg1.head_rotation.head_motors = nil
+			arg1.head_rotation.head_bones = nil
+			arg1.head_rotation.feet_motors = nil
+			arg1.head_rotation.feet_bones = nil
+		end
+		local v1 = not arg3 and arg1.base.entry.transforming_pet.transformation_effects
+		if v1 then
+			v1(arg1, arg2)
+		end
+		task.delay(arg3 and 0 or 0.5, function()
+			-- upvalues: (copy) arg1, (copy) arg2
+			arg1.base.pet_model:SetAttribute("TransformingPetForm", arg2)
+		end)
+	end
+end
+function v5.setup(self)
+	-- upvalues: (copy) v_u_maid, (copy) v_u7, (copy) v_u_characterhider, (copy) v_u8, (copy) v_u10
+	if self.base.entry.transforming_pet then
+		local v_new = v_u_maid.new()
+		local v_u_char = self.base.char
+		local v_u_pet_model = self.base.pet_model
+		v_new:GiveTask(v_u_char:GetAttributeChangedSignal("last_sealed_timestamp"):Connect(function()
+			-- upvalues: (copy) v_u_pet_model, (copy) self, (ref) v_u7
+			v_u7(self, v_u_pet_model:GetAttribute("TransformingPetForm") or self.modifier_values_from_performances.current_form, true)
+		end))
+		v_new:GiveTask(v_u_char:GetAttributeChangedSignal("last_pet_paint_time"):Connect(function()
+			-- upvalues: (copy) v_u_pet_model, (copy) self, (ref) v_u7
+			v_u7(self, v_u_pet_model:GetAttribute("TransformingPetForm") or self.modifier_values_from_performances.current_form, true)
+		end))
+		v_new:GiveTask(v_u_characterhider.get_char_unhidden_signal():Connect(function(arg1)
+			-- upvalues: (copy) v_u_char, (copy) self, (ref) v_u7, (ref) v_u8
+			if arg1 == v_u_char then
+				local v_current_form = self.modifier_values_from_performances.current_form
+				v_u7(self, v_current_form, true)
+				v_u8(self, v_current_form)
+			end
+		end))
+		v_new:GiveTask(v_u_char:GetAttributeChangedSignal("Transparency"):Connect(function()
+			-- upvalues: (copy) v_u_pet_model, (copy) self, (ref) v_u7
+			v_u7(self, v_u_pet_model:GetAttribute("TransformingPetForm") or self.modifier_values_from_performances.current_form, true)
+		end))
+		v_new:GiveTask(v_u_pet_model.ChildAdded:Connect(function(arg1)
+			-- upvalues: (ref) v_u10, (copy) self
+			if arg1:GetAttribute("PetAvatarItemKind") then
+				v_u10(self, self.modifier_values_from_performances.current_form, true)
+			end
+		end))
+		v_new:GiveTask(v_u_pet_model.ChildRemoved:Connect(function(arg1)
+			-- upvalues: (ref) v_u10, (copy) self
+			if arg1:GetAttribute("PetAvatarItemKind") then
+				v_u10(self, self.modifier_values_from_performances.current_form, true)
+			end
+		end))
+		self.transforming_pet.maid = v_new
+	end
+end
+function v5.step(arg1)
+	-- upvalues: (copy) v_u_petentityhelper, (copy) v_u_petperformancename, (copy) v_u2, (copy) v_u10
+	local v_entry = arg1.base.entry
+	if v_entry.transforming_pet then
+		if (arg1.client_has_control or arg1.is_npc_pet) and not (v_u_petentityhelper.has_performance(arg1, v_u_petperformancename.Transform) or arg1.staged_performances[v_u_petperformancename.Transform]) then
+			v_u_petentityhelper.stage_performance(arg1, {
+				["name"] = v_u_petperformancename.Transform
+			})
+		end
+		local v_get_desired_form = v_u2.get_desired_form(arg1)
+		if arg1.transforming_pet.needs_setup then
+			v_u10(arg1, v_get_desired_form, true)
+			arg1.transforming_pet.needs_setup = false
+		else
+			local v_last_form = arg1.transforming_pet.last_form
+			if not v_entry.transforming_pet.transforms_locally then
+				v_get_desired_form = arg1.modifier_values_from_performances.current_form
+			end
+			if v_get_desired_form and v_get_desired_form ~= v_last_form then
+				v_u10(arg1, v_get_desired_form)
+			end
+		end
+	else
+		return
+	end
+end
+function v5.cleanup(arg1)
+	if arg1.transforming_pet.maid then
+		arg1.transforming_pet.maid:DoCleaning()
+	end
+	arg1.transforming_pet.maid = nil
+end
+return v5

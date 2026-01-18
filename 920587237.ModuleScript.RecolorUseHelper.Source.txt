@@ -1,0 +1,188 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_u1 = require(script.Parent.NPCHelper)
+local v_u_load = require(game.ReplicatedStorage.Fsys).load
+local v2 = v_u_load("package:t")
+local v_u3 = v_u_load("package:Sift")
+local v_u_strictinterface = v2.strictInterface({
+	["unique"] = v2.string,
+	["chosen_rgb"] = v2.optional(v2.Color3)
+})
+local v_u_strictinterface = v2.strictInterface({
+	["name"] = v2.string,
+	["price"] = v2.integer,
+	["visible_backpack_categories"] = v2.array(v2.string),
+	["no_results_text"] = v2.optional(v2.string)
+})
+local function v_u4(arg1)
+	-- upvalues: (copy) v_u_load
+	local v_u_inventorydb = v_u_load("InventoryDB")
+	return v_u_load("UIManager").apps.BackpackApp:pick_item({
+		["visible_backpack_categories"] = arg1.visible_backpack_categories,
+		["no_results_text"] = arg1.no_results_text,
+		["allow_callback"] = function(arg1)
+			-- upvalues: (copy) v_u_inventorydb
+			return v_u_inventorydb[arg1.category][arg1.kind].colorable
+		end
+	})
+end
+return {
+	["RECOLOR_NPC"] = function(self)
+		-- upvalues: (copy) v_u_strictinterface, (copy) v_u1, (copy) v_u3, (copy) v_u_load, (copy) v_u4, (copy) v_u_strictinterface
+		assert(v_u_strictinterface(self))
+		local v_u_price = self.price
+		local v_npc = v_u1.NPC({
+			["name"] = self.name
+		})
+		local v1 = {
+			["use_permissions"] = "EVERYONE",
+			["dont_automatically_mark_furniture_change_after_use"] = true,
+			["caregiver_assist"] = false,
+			["team_whitelist"] = { "Parents", "Babies" },
+			["use_text"] = {
+				["display_mode"] = "buy_with_icon",
+				["item_row_text"] = "Change Color",
+				["item_cost"] = ("$%i"):format(v_u_price),
+				["icon"] = "rbxassetid://3577407233"
+			},
+			["client_get_data_for_server_use"] = function()
+				-- upvalues: (ref) v_u_load, (copy) v_u_price, (ref) v_u4, (copy) self
+				local v_downloadclient = v_u_load("DownloadClient")
+				local v_inventorydb = v_u_load("InventoryDB")
+				local v_uimanager = v_u_load("UIManager")
+				if not v_u_load("ShopM").try_prompt_not_enough_money("money", v_u_price) then
+					return
+				end
+				local v1 = v_u4(self)
+				if not v1 then
+					return nil
+				end
+				local v2 = v_inventorydb[v1.category][v1.kind]
+				local v_color = v1.properties.color
+				local v_u3
+				if v_color then
+					v_u3 = Color3.new(unpack(v_color))
+				else
+					v_u3 = v2.default_color
+				end
+				local v4 = {}
+				local v5 = nil
+				for _, v6 in v_downloadclient.promise_download_copy("Vehicles", v1.kind):expect():GetDescendants() do
+					if v6:IsA("BasePart") and v6.Name == "Colorable" then
+						v5 = v6
+						break
+					end
+				end
+				if v_u3 then
+					v4 = { v5.Color }
+				else
+					v_u3 = v5.Color
+				end
+				local v_pick_color = v_uimanager.apps.ColorPickerApp:pick_color({
+					["no_advanced"] = true,
+					["starter_color"] = v_u3,
+					["additional_colors"] = v4,
+					["preview_entry"] = v2,
+					["confirm_text"] = ("BUY ($%i)"):format(v_u_price),
+					["validate_confirm"] = function(arg1)
+						-- upvalues: (ref) v_u3
+						return arg1 ~= v_u3
+					end
+				})
+				if not v_pick_color then
+					return nil
+				end
+				local v7 = {
+					["unique"] = v1.unique
+				}
+				if v_pick_color == v5.Color then
+					v_pick_color = nil
+				end
+				v7.chosen_rgb = v_pick_color
+				return v7
+			end,
+			["server_use"] = function(arg1, _, _, arg4)
+				-- upvalues: (ref) v_u_strictinterface, (ref) v_u_load, (copy) v_u_price
+				assert(v_u_strictinterface(arg4))
+				local v_datam = v_u_load("DataM")
+				local v_inventorydb = v_u_load("InventoryDB")
+				local v_msgbridge = v_u_load("MsgBridge")
+				local v_savehelper = v_u_load("SaveHelper")
+				local v1 = v_u_load("package:Stash")
+				local v_u2 = arg4.chosen_rgb or nil
+				local v_u_unique = arg4.unique
+				local v_u_get_store = v_datam.get_store(arg1)
+				local v_u3
+				if v_u_get_store then
+					v_u3 = v_u_get_store:get("inventory_manager")
+				else
+					v_u3 = v_u_get_store
+				end
+				if v_u_get_store then
+					v_u_get_store = v_u_get_store:get("currency_manager")
+				end
+				assert(v_u3 and v_u_get_store, "Store or managers did not exist")
+				assert(v_u_price <= v_u_get_store:get("bucks"), "Not enough Bucks")
+				local v_get_item_copy = v_u3:on_staged():get_item_copy(v_u_unique)
+				assert(v_get_item_copy, "Item did not exist")
+				local v4 = v_inventorydb[v_get_item_copy.category][v_get_item_copy.kind]
+				local v5
+				if v4 then
+					v5 = v4.colorable
+				else
+					v5 = v4
+				end
+				assert(v5, "Item is not colorable")
+				local v_color = v_get_item_copy.properties.color
+				local v6
+				if v_color then
+					v6 = Color3.new(unpack(v_color))
+				else
+					v6 = v4.default_color
+				end
+				v_savehelper.transact({ v_savehelper.main_file(arg1) }, {
+					["stage"] = function()
+						-- upvalues: (copy) v_u3, (copy) v_u_unique, (copy) v_u2, (copy) v_u_get_store, (ref) v_u_price
+						v_u3:on_staged():set_property(v_u_unique, "color", v_u2 and { v_u2.R, v_u2.G, v_u2.B } or nil)
+						v_u_get_store:modify_staged("bucks", -v_u_price)
+					end,
+					["commit"] = function()
+						-- upvalues: (copy) v_u_get_store, (copy) v_u3
+						v_u_get_store:commit_staged()
+						v_u3:commit_staged()
+					end,
+					["rollback"] = function()
+						-- upvalues: (copy) v_u_get_store, (copy) v_u3
+						v_u_get_store:rollback_staged()
+						v_u3:rollback_staged()
+					end
+				})
+				v_msgbridge.hint(arg1, {
+					["text"] = "The item was recolored successfully!"
+				})
+				local v_item_recolored = "item_recolored"
+				local v7 = {
+					["user_id"] = arg1.UserId,
+					["item_category"] = v4.category,
+					["item_kind"] = v4.kind
+				}
+				local v8
+				if v_u2 then
+					v8 = v_u2:ToHex()
+				else
+					v8 = nil
+				end
+				v7.color = v8
+				local v9
+				if v6 then
+					v9 = v6:ToHex()
+				else
+					v9 = nil
+				end
+				v7.previous_color = v9
+				v1:log(v_item_recolored, v7)
+			end
+		}
+		return v_u3.Dictionary.join(v_npc, v1)
+	end
+}

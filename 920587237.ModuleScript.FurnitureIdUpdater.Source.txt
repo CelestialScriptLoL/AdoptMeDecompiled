@@ -1,0 +1,26 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_u_statemanagerclient = require(game.ReplicatedStorage:WaitForChild("Fsys")).load("StateManagerClient")
+return {
+	["step"] = function(arg1, _)
+		-- upvalues: (copy) v_u_statemanagerclient
+		local v_get = v_u_statemanagerclient.get(arg1.base.char)
+		local v1 = nil
+		local v2 = nil
+		if v_get then
+			for _, v3 in pairs(v_get.states) do
+				if v3.furniture_id then
+					v1 = v3.furniture_id
+				end
+				if v3.furniture_use_id then
+					v2 = v3.furniture_use_id
+				end
+				if v1 and v2 then
+					break
+				end
+			end
+		end
+		arg1.current_furniture_id = v1
+		arg1.current_furniture_use_id = v2
+	end
+}

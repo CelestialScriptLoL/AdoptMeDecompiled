@@ -1,0 +1,129 @@
+-- Decompiled with Bunni.lol Decompiler
+
+local v_load = require(game.ReplicatedStorage:WaitForChild("Fsys")).load
+local v_u_petvisualeffectsdb = v_load("PetVisualEffectsDB")
+local v_u_characterhider = v_load("CharacterHider")
+local v_u_characterscale = v_load("CharacterScale")
+local v_u_tableutil = v_load("TableUtil")
+local v_u1 = v_load("new:PetRigs")
+local v_u2 = v_load("package:Promise")
+local v_u3 = v_load("package:Sift")
+local v_u_petvisualeffects = game:GetService("ReplicatedStorage").Resources.PetVisualEffects
+local v_u_attachmentsfolder = v_u_petvisualeffects.AttachmentsFolder
+local function v_u4(arg1)
+	for _, v1 in ipairs(arg1.base.pet_model:GetDescendants()) do
+		if v1:IsA("Attachment") and v1.Name == "Mouth" then
+			return v1
+		end
+	end
+	return nil
+end
+local v_u5 = {
+	["setup"] = function(arg1)
+		-- upvalues: (copy) v_u4
+		local v_visual_effects = arg1.visual_effects
+		v_visual_effects._prev_staged_effects = v_visual_effects._staged_effects
+		v_visual_effects.pet_model_attachments = {
+			["mouth"] = v_u4(arg1)
+		}
+	end,
+	["create_effect"] = function(arg1, arg2)
+		-- upvalues: (copy) v_u_petvisualeffectsdb, (copy) v_u_characterscale, (copy) v_u_petvisualeffects, (copy) v_u_attachmentsfolder, (copy) v_u1, (copy) v_u2
+		local v_visual_effects = arg1.visual_effects
+		local v1 = v_u_petvisualeffectsdb[arg2]
+		assert(v1, "Effect entry doesn\'t exist: " .. tostring(arg2))
+		if v_visual_effects.instances[arg2] then
+			warn("[VisualEffectCreator] Effect", arg2, "already exists. From:\n" .. debug.traceback())
+		else
+			local v2 = v_u_characterscale.get_scale_param(arg1.base.char, "scale") or 1
+			local v3 = {}
+			for _, v4 in pairs(v1.asset_names) do
+				local v5 = v_u_petvisualeffects:FindFirstChild(v4) or v_u_attachmentsfolder:FindFirstChild(v4)
+				assert(v5, "Effect asset doesn\'t exist: " .. tostring(v4))
+				local v_clone = v5:Clone()
+				local v6 = v1.parent_override or (arg1.base.entry.head_part_for_reactions or "Head")
+				local v_pet_model = arg1.base.pet_model
+				local v_reactionpartoverride = v_pet_model:FindFirstChild("ReactionPartOverride")
+				local v_humanoidrootpart = v_pet_model:FindFirstChild("HumanoidRootPart")
+				v_clone.Parent = v_reactionpartoverride and v_reactionpartoverride.Value or (v_u1.get(v_pet_model).get_part(v_pet_model, v6) or v_humanoidrootpart:FindFirstChild(v6, true))
+				v3[v4] = v_clone
+				v_u_characterscale.register_prescaled_instance(v_clone, 1)
+				v_u_characterscale.apply_scale_to_instance(v_clone, v2)
+			end
+			v_visual_effects.instances[arg2] = v3
+			if v1.on_create then
+				v_u2.try(v1.on_create, v3, arg1)
+			end
+		end
+	end,
+	["reconcile_scale"] = function(arg1)
+		-- upvalues: (copy) v_u_characterscale
+		local v_visual_effects = arg1.visual_effects
+		local v1 = v_u_characterscale.get_scale_param(arg1.base.char, "scale") or 1
+		if v1 ~= v_visual_effects.last_scale then
+			v_visual_effects.last_scale = v1
+			for _, v2 in pairs(v_visual_effects.instances) do
+				for _, v3 in pairs(v2) do
+					v_u_characterscale.apply_scale_to_instance(v3, v1)
+				end
+			end
+		end
+	end,
+	["destroy_effect"] = function(arg1, arg2)
+		-- upvalues: (copy) v_u_petvisualeffectsdb, (copy) v_u2
+		local v_visual_effects = arg1.visual_effects
+		local v_u1 = v_u_petvisualeffectsdb[arg2]
+		local v_u2 = v_visual_effects.instances[arg2]
+		if v_u2 then
+			v_u2.try(function()
+				-- upvalues: (copy) v_u1, (ref) v_u2, (copy) v_u2
+				if v_u1.pre_destroy then
+					v_u2.try(v_u1.pre_destroy, v_u2):catch(warn):expect()
+				end
+				for _, v1 in pairs(v_u2) do
+					v1:Destroy()
+				end
+			end)
+			v_visual_effects.instances[arg2] = nil
+		end
+	end,
+	["reconcile_changes"] = function(arg1, arg2, arg3)
+		-- upvalues: (copy) v_u3, (copy) v_u_characterhider, (copy) v_u5
+		local v_toset = v_u3.List.toSet(arg2)
+		local v_toset = v_u3.List.toSet(arg3)
+		if v_u_characterhider.is_char_hidden(arg1.base.char) then
+			for v1, _ in arg1.visual_effects.instances do
+				v_u5.destroy_effect(arg1, v1)
+			end
+		else
+			for v2, _ in pairs(v_toset) do
+				if not v_toset[v2] then
+					v_u5.create_effect(arg1, v2)
+				end
+			end
+			for v3, _ in pairs(v_toset) do
+				if not v_toset[v3] then
+					v_u5.destroy_effect(arg1, v3)
+				end
+			end
+		end
+	end,
+	["optimization_prioritize"] = "near",
+	["step"] = function(arg1)
+		-- upvalues: (copy) v_u5, (copy) v_u_tableutil
+		local v_visual_effects = arg1.visual_effects
+		local v1 = arg1.modifier_values_from_performances.effects or {}
+		v_u5.reconcile_scale(arg1)
+		if not v_u_tableutil.shallow_equal(v1, v_visual_effects.current_effects) then
+			v_u5.reconcile_changes(arg1, v1, v_visual_effects.current_effects)
+			v_visual_effects.current_effects = v1
+		end
+	end,
+	["cleanup"] = function(arg1)
+		-- upvalues: (copy) v_u5
+		for v1, _ in arg1.visual_effects.current_effects do
+			v_u5.destroy_effect(arg1, v1)
+		end
+	end
+}
+return v_u5
